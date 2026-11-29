@@ -501,6 +501,7 @@ body.drawer-open .drawer{transform:translateX(0)}
 </style><script src="./ascii-coffee-mug.js"></script></head><body><div id="shade" class="shade"></div><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Athletic Era menu" aria-hidden="true"><div class="shell"><h2 id="drawerTitle">Menu</h2><button id="closeDrawer" class="gear" aria-label="Close menu">×</button></div>
 <nav class="drawerNav" aria-label="Menu pages">
   <button id="weeklyReviewNav" type="button" aria-current="page">Weekly Review</button>
+  <button id="recipesNav" type="button">Recipes</button>
   <button id="drawerSettingsNav" type="button">Settings</button>
 </nav>
 <section id="weeklyReviewPage" aria-label="Weekly training review">
@@ -511,6 +512,7 @@ body.drawer-open .drawer{transform:translateX(0)}
   </div>
   <div id="reviewContent" aria-live="polite"></div>
 </section>
+<section id="recipesPage" hidden aria-label="Vegetarian recipes"><p class="fine">Four lower-carb vegetarian meal-prep recipes. Each makes two servings. Protein varies by package; use labels to calculate and log your portion. Rice is optional. Refrigerate leftovers promptly and eat within 3–4 days.</p><details class="panel"><summary style="cursor:pointer;font-weight:750">Spicy Korean tofu bowls<span class="hint" style="display:block">25 min · 2 servings · Vegetarian</span></summary><h3>Ingredients</h3><ul><li>1 block firm tofu</li><li>1 cup shelled edamame</li><li>2 cups cabbage</li><li>½ cucumber</li><li>1 tbsp gochujang</li><li>1 tbsp soy sauce</li><li>1 tsp sesame oil</li><li>scallions</li></ul><h3>Instructions</h3><ol><li>Press and cube tofu.</li><li>Air-fry at 400°F for 15–20 min.</li><li>Cook edamame according to package.</li><li>Mix gochujang, soy sauce and oil.</li><li>Toss tofu and serve over cabbage with cucumber, edamame and scallions.</li></ol><p class="fine">Protein per serving = (protein in all ingredients) ÷ 2. Check sauces for fish or meat ingredients.</p></details><details class="panel"><summary style="cursor:pointer;font-weight:750">Mushroom miso soup<span class="hint" style="display:block">20 min · 2 servings · Vegetarian</span></summary><h3>Ingredients</h3><ul><li>1 block firm tofu</li><li>1 cup edamame</li><li>2 tbsp miso</li><li>4 cups water</li><li>1 cup shiitake</li><li>2 baby bok choy</li><li>scallions</li></ul><h3>Instructions</h3><ol><li>Simmer mushrooms in water for 5 min.</li><li>Add cubed tofu, edamame and chopped bok choy; simmer until edamame is cooked.</li><li>Remove from heat, dissolve miso and garnish.</li></ol><p class="fine">Protein per serving = (protein in all ingredients) ÷ 2. Check sauces for fish or meat ingredients.</p></details><details class="panel"><summary style="cursor:pointer;font-weight:750">Crispy garlic tempeh stir-fry<span class="hint" style="display:block">20 min · 2 servings · Vegetarian</span></summary><h3>Ingredients</h3><ul><li>1 package tempeh</li><li>1 cup edamame</li><li>2 cups cabbage</li><li>1 cup mushrooms</li><li>2 garlic cloves</li><li>1 tbsp soy sauce</li><li>1 tsp gochujang</li><li>1 tsp oil</li></ul><h3>Instructions</h3><ol><li>Slice tempeh and pan-fry until golden and cooked according to package.</li><li>Add garlic, cabbage and mushrooms.</li><li>Stir in cooked edamame, soy sauce and gochujang; cook 3–5 min.</li></ol><p class="fine">Protein per serving = (protein in all ingredients) ÷ 2. Check sauces for fish or meat ingredients.</p></details><details class="panel"><summary style="cursor:pointer;font-weight:750">Creamy spicy coconut tofu<span class="hint" style="display:block">25 min · 2 servings · Vegetarian</span></summary><h3>Ingredients</h3><ul><li>1 block firm tofu</li><li>1 cup edamame</li><li>½ cup coconut milk</li><li>½ cup water</li><li>1 tbsp gochujang</li><li>1 tsp miso</li><li>bok choy</li><li>mushrooms</li><li>garlic</li></ul><h3>Instructions</h3><ol><li>Cube tofu and pan-fry.</li><li>Sauté garlic and mushrooms.</li><li>Add coconut milk, water and gochujang.</li><li>Add tofu, edamame and bok choy; simmer 10 min or until cooked.</li><li>Stir in miso off heat.</li></ol><p class="fine">Protein per serving = (protein in all ingredients) ÷ 2. Check sauces for fish or meat ingredients.</p></details></section>
 <div id="settingsBody" hidden>
 <section class="reminderSettings" aria-label="Notification settings">
  <div class="nudgeHeading"><span>REMINDERS</span></div>
@@ -618,7 +620,7 @@ body.drawer-open .drawer{transform:translateX(0)}
   <p>Offline-ready once installed from an HTTPS host. This standalone app stores data only in the browser on your device; it does not sync between devices.</p>
  </section>
 </div></main><script>
-const APP_VERSION='1.11.6';
+const APP_VERSION='1.11.7';
 const PLAN=[
 {d:'Mon',title:'Climbing + Arms & Abs',type:'CLIMBING',duration:'70–85 min',focus:'Warm fingers progressively, then climb first at a relaxed, technique-focused intensity. After climbing, complete three Momo-inspired circuits: two rounds each, moderate loads, about 45–60 seconds between rounds. Avoid training to failure so Tuesday dynos can stay sharp.',cardio:'5–8 min easy',ex:[['Easy bike + shoulder circles','5 min cardio and gentle arm movement','check'],['Technique bouldering','25–30 min easy/moderate; 3 silent-feet climbs + controlled hip turns; avoid max dynos today','check'],['Incline bench Arnold press','Circuit A: 2 × 10–12','lift',2,10,12,2.5,'CIRCUIT A · SHOULDERS · 2 ROUNDS'],['Dumbbell lateral raises','Circuit A: 2 × 10–12','lift',2,10,12,2.5,'CIRCUIT A · SHOULDERS · 2 ROUNDS'],['Hammer curls','Circuit B: 2 × 12–15','lift',2,12,15,2.5,'CIRCUIT B · ARMS · 2 ROUNDS'],['Dumbbell skull crushers','Circuit B: 2 × 12–15','lift',2,12,15,2.5,'CIRCUIT B · ARMS · 2 ROUNDS'],['Cable crunch','Circuit C: 2 × 15–20','lift',2,15,20,2.5,'CIRCUIT C · ABS · 2 ROUNDS'],['Decline reverse crunch','Circuit C: 2 × 10–15','check',0,0,0,0,'CIRCUIT C · ABS · 2 ROUNDS'],['Easy walk or bike','5–8 min at conversational pace','check'],['Finger tendon glides + wrist circles','10 smooth tendon glides and 10 wrist circles each direction; no forceful stretches','check'],['Feet-supported large-edge finger primer','3 × 7 sec on a comfortable 20–25 mm edge with feet on ground, open hand/half crimp, easy 3/10 effort; 30 sec rest','check'],['Scapular pulls on large jugs','2 × 5 reps; elbows mostly straight, shoulders engaged, feet-assisted as needed','check']]},
 {d:'Tue',title:'Climbing + Dynos',type:'CLIMBING',duration:'55–65 min',focus:'Foot precision, explosive coordination and landing control. If hands, elbows or shoulders are fatigued after Monday, make this an easy technique session instead of max-power dynos.',cardio:'10 min easy',ex:[['Bike + very easy jug routes','5 min bike + 10 min big-hold climbing; gradually increase demand','check'],['Dyno timing and landing practice','4–6 high-quality attempts at submaximal intensity with 2–3 min rest; soft landing, stop as power fades','check'],['Coordination climbing','10–15 min: momentum from legs/hips, eyes on target, quiet catches','check'],['Overhang technique','15 min hips / precise feet','check'],['Easy bike or walk','10 min','check'],['Tendon glides + band shoulder warm-up','10 gentle finger glides + 10 band external rotations; avoid aggressive finger stretching','check'],['Feet-on edge recruitment','3 × 5 sec gently loading a large 20–25 mm edge, open hand or half crimp; no max effort','check'],['Silent-feet warm-up','2 easy traverses: place feet precisely without scraping or readjusting','check'],['Controlled deadpoint drill','3 × 3 moves: drive from toes, pause at the high point, catch comfortably','check']]},
@@ -770,15 +772,18 @@ let reviewWeekOffset=0;
 function switchDrawerPage(name){
  const isReview=name==='review';
  $('weeklyReviewPage').hidden=!isReview;
- $('settingsBody').hidden=isReview;
+ $('settingsBody').hidden=name!=='settings';
+ $('recipesPage').hidden=name!=='recipes';
+ $('recipesNav').setAttribute('aria-current',name==='recipes'?'page':'false');
  $('weeklyReviewNav').setAttribute('aria-current',isReview?'page':'false');
- $('drawerSettingsNav').setAttribute('aria-current',isReview?'false':'page');
- $('drawerTitle').textContent=isReview?'Weekly Review':'Settings';
+ $('drawerSettingsNav').setAttribute('aria-current',name==='settings'?'page':'false');
+ $('drawerTitle').textContent=isReview?'Weekly Review':name==='recipes'?'Recipes':'Settings';
  if(isReview)renderWeeklyReview();
  drawerEl.scrollTop=0;
 }
 $('weeklyReviewNav').onclick=()=>switchDrawerPage('review');
 $('drawerSettingsNav').onclick=()=>switchDrawerPage('settings');
+$('recipesNav').onclick=()=>switchDrawerPage('recipes');
 $('reviewPrev').onclick=()=>{reviewWeekOffset--;renderWeeklyReview()};
 $('reviewNext').onclick=()=>{if(reviewWeekOffset<0)reviewWeekOffset++;renderWeeklyReview()};
 function reviewWeekStart(){
