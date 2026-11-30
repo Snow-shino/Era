@@ -498,6 +498,8 @@ body.training-info-open{overflow:hidden}
 /* v1.11.6 side menu from left, horizontal content navigation from both directions */
 .drawer{left:0;right:auto;border-left:0;border-right:1px solid #454958;transform:translateX(-105%)}
 body.drawer-open .drawer{transform:translateX(0)}
+ 
+.eraBottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,620px);z-index:25;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--panel);border:1px solid var(--stroke);border-radius:16px 16px 0 0;padding:7px 3px calc(7px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px #0005}.eraBottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;background:transparent;border:0;color:var(--muted);border-radius:10px;font-size:10px;padding:5px 0}.eraBottom button[aria-selected=true]{color:var(--orange);background:var(--panel2)}.eraBottom svg{width:23px;height:23px}.eraBottom button:focus-visible{outline:2px solid var(--orange)}main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}.eraWork input,.eraWork textarea,.eraWork select{display:block;width:100%;background:var(--bg);color:var(--text);border:1px solid var(--stroke);border-radius:9px;padding:10px;margin:5px 0 10px;font:inherit}.eraWork label{font-size:12px;color:var(--muted)}.eraWork textarea{min-height:80px;resize:vertical}.eraWork .panel h3{margin:0 0 10px}.eraWork summary{cursor:pointer;font-weight:700;overflow-wrap:anywhere}.eraWork .checkrow{display:flex;gap:8px;align-items:flex-start;padding:8px 0;color:var(--text);font-size:14px}.eraWork .checkrow input{width:auto;margin:3px 0;accent-color:var(--orange)}.eraWork .checkrow span{flex:1}.eraWork .checkrow input:checked+span{text-decoration:line-through;color:var(--muted)}body.workMode .dashboardHero,body.workMode .trainingNudges{display:none!important}
 </style><script src="./ascii-coffee-mug.js"></script></head><body><div id="shade" class="shade"></div><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Athletic Era menu" aria-hidden="true"><div class="shell"><h2 id="drawerTitle">Menu</h2><button id="closeDrawer" class="gear" aria-label="Close menu">×</button></div>
 <nav class="drawerNav" aria-label="Menu pages">
   <button id="weeklyReviewNav" type="button" aria-current="page">Weekly Review</button>
@@ -575,7 +577,7 @@ body.drawer-open .drawer{transform:translateX(0)}
     <div id="nudgeList" aria-live="polite"></div>
   </section>
 </div>
-<nav class="tabs folderTabs" role="tablist" aria-label="Training sections"><span class="folderSlider" aria-hidden="true"></span><button id="physicalTab" role="tab" aria-selected="true" aria-controls="physicalView">Physical</button><button id="nutritionTab" role="tab" aria-selected="false" aria-controls="nutritionView">Nutrition</button><button id="bodyTab" role="tab" aria-selected="false" aria-controls="bodyView">Body</button></nav><div id="physicalView" role="tabpanel"><div class="top physicalIntro"><div><div class="eyebrow">YOUR 16-WEEK PROGRAM</div><h1>Move with purpose.</h1><p class="sub">Climb · Strength · Cardio · Recovery</p></div><span class="pill">PHASE 01</span></div><div class="stats"><div class="stat"><small>WORKOUTS</small><b id="completed">0</b><small>this week</small></div><div class="stat"><small>CARDIO</small><b id="cardioSum">0</b><small>minutes this week</small></div><div class="stat"><small>PHASE</small><b id="phase">1</b><small>of 16 weeks</small></div></div><div class="week"><button class="btn small" id="prev" aria-label="Previous training week">‹</button><span id="weekLabel"></span><button class="btn small" id="next" aria-label="Next training week">›</button></div><div class="days" id="days"></div><section class="panel workoutSessionPanel"><div class="heading"><div><div class="eyebrow" id="type"></div><h2 id="dayTitle"></h2></div><span class="pill" id="duration"></span></div><div class="heading"><small class="muted">SESSION COMPLETION</small><small id="progressLabel"></small></div><div class="bar"><div id="progressBar"></div></div><div id="exerciseList"></div><div class="cardio"><label><span>♥ Cardio minutes today <small class="muted" id="cardioGoal"></small></span><input type="number" min="0" max="240" step="1" inputmode="numeric" id="cardioInput" aria-label="Cardio minutes" /></label></div><div class="actions"><button class="btn main" id="finish">Mark session complete</button><button class="btn" id="clear">Reset today's checks</button></div><button id="openTrainingInfo" type="button" class="trainingInfoButton" aria-label="Training information and app notes" aria-haspopup="dialog" aria-expanded="false">ⓘ</button></section></div><div id="nutritionView" role="tabpanel" hidden>
+<nav class="eraBottom" role="tablist" aria-label="Era sections"><button id="physicalTab" role="tab" aria-selected="true" aria-controls="physicalView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M6 5v14M18 5v14M3 9v6M21 9v6M6 12h12'/></svg><span>Physical</span></button><button id="nutritionTab" role="tab" aria-selected="false" aria-controls="nutritionView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4 3v7a3 3 0 0 0 6 0V3M7 3v18M19 3c-4 3-4 9 0 9v9M19 3v9'/></svg><span>Nutrition</span></button><button id="boardsTab" role="tab" aria-selected="false" aria-controls="boardsView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M9 7v10M15 7v6'/></svg><span>Boards</span></button><button id="videosTab" role="tab" aria-selected="false" aria-controls="videosView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='5' width='18' height='14' rx='3'/><path d='m10 9 5 3-5 3z'/></svg><span>Videos</span></button><button id="studioTab" role="tab" aria-selected="false" aria-controls="studioView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-4 7v-3h2v3'/></svg><span>Studio</span></button></nav><div id="physicalSubnav" class="actions" style="margin:0 0 14px"><button id="trainingSubTab" class="btn small" type="button" aria-pressed="true">Training</button><button id="bodyTab" class="btn small" type="button" aria-pressed="false" aria-controls="bodyView">Body progression</button></div><div id="physicalView" role="tabpanel"><div class="top physicalIntro"><div><div class="eyebrow">YOUR 16-WEEK PROGRAM</div><h1>Move with purpose.</h1><p class="sub">Climb · Strength · Cardio · Recovery</p></div><span class="pill">PHASE 01</span></div><div class="stats"><div class="stat"><small>WORKOUTS</small><b id="completed">0</b><small>this week</small></div><div class="stat"><small>CARDIO</small><b id="cardioSum">0</b><small>minutes this week</small></div><div class="stat"><small>PHASE</small><b id="phase">1</b><small>of 16 weeks</small></div></div><div class="week"><button class="btn small" id="prev" aria-label="Previous training week">‹</button><span id="weekLabel"></span><button class="btn small" id="next" aria-label="Next training week">›</button></div><div class="days" id="days"></div><section class="panel workoutSessionPanel"><div class="heading"><div><div class="eyebrow" id="type"></div><h2 id="dayTitle"></h2></div><span class="pill" id="duration"></span></div><div class="heading"><small class="muted">SESSION COMPLETION</small><small id="progressLabel"></small></div><div class="bar"><div id="progressBar"></div></div><div id="exerciseList"></div><div class="cardio"><label><span>♥ Cardio minutes today <small class="muted" id="cardioGoal"></small></span><input type="number" min="0" max="240" step="1" inputmode="numeric" id="cardioInput" aria-label="Cardio minutes" /></label></div><div class="actions"><button class="btn main" id="finish">Mark session complete</button><button class="btn" id="clear">Reset today's checks</button></div><button id="openTrainingInfo" type="button" class="trainingInfoButton" aria-label="Training information and app notes" aria-haspopup="dialog" aria-expanded="false">ⓘ</button></section></div><div id="nutritionView" role="tabpanel" hidden>
 <div class="nutritionhero"><div class="eyebrow">FUEL YOUR ATHLETIC ERA</div><h2>Nutrition</h2><p>Realistic food for climbing, cardio, muscle and recovery. Start with consistency, not perfection.</p><span class="pill">Personal starter plan</span></div>
 <section class="panel"><div class="heading"><h2>Today's nutrition</h2><span class="pill" id="nutritionDate"></span></div><p class="sub">Record your daily protein and water. Estimates are fine. Your entries save automatically on this phone.</p>
 <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><small>PROTEIN</small><b id="proteinSum">0 g</b><small>of 100 g starting goal</small></div><div class="stat"><small>WATER</small><b id="waterSum">0 mL</b><small>log fluids through the day</small></div></div>
@@ -619,8 +621,8 @@ body.drawer-open .drawer{transform:translateX(0)}
   <h3>About your data</h3>
   <p>Offline-ready once installed from an HTTPS host. This standalone app stores data only in the browser on your device; it does not sync between devices.</p>
  </section>
-</div></main><script>
-const APP_VERSION='1.11.8';
+</div><section id="boardsView" role="tabpanel" hidden></section><section id="videosView" role="tabpanel" hidden></section><section id="studioView" role="tabpanel" hidden></section></main><script>
+const APP_VERSION='1.12.0';
 const PLAN=[
 {d:'Mon',title:'Climbing + Arms & Abs',type:'CLIMBING',duration:'70–85 min',focus:'Warm fingers progressively, then climb first at a relaxed, technique-focused intensity. After climbing, complete three Momo-inspired circuits: two rounds each, moderate loads, about 45–60 seconds between rounds. Avoid training to failure so Tuesday dynos can stay sharp.',cardio:'5–8 min easy',ex:[['Easy bike + shoulder circles','5 min cardio and gentle arm movement','check'],['Technique bouldering','25–30 min easy/moderate; 3 silent-feet climbs + controlled hip turns; avoid max dynos today','check'],['Incline bench Arnold press','Circuit A: 2 × 10–12','lift',2,10,12,2.5,'CIRCUIT A · SHOULDERS · 2 ROUNDS'],['Dumbbell lateral raises','Circuit A: 2 × 10–12','lift',2,10,12,2.5,'CIRCUIT A · SHOULDERS · 2 ROUNDS'],['Hammer curls','Circuit B: 2 × 12–15','lift',2,12,15,2.5,'CIRCUIT B · ARMS · 2 ROUNDS'],['Dumbbell skull crushers','Circuit B: 2 × 12–15','lift',2,12,15,2.5,'CIRCUIT B · ARMS · 2 ROUNDS'],['Cable crunch','Circuit C: 2 × 15–20','lift',2,15,20,2.5,'CIRCUIT C · ABS · 2 ROUNDS'],['Decline reverse crunch','Circuit C: 2 × 10–15','check',0,0,0,0,'CIRCUIT C · ABS · 2 ROUNDS'],['Easy walk or bike','5–8 min at conversational pace','check'],['Finger tendon glides + wrist circles','10 smooth tendon glides and 10 wrist circles each direction; no forceful stretches','check'],['Feet-supported large-edge finger primer','3 × 7 sec on a comfortable 20–25 mm edge with feet on ground, open hand/half crimp, easy 3/10 effort; 30 sec rest','check'],['Scapular pulls on large jugs','2 × 5 reps; elbows mostly straight, shoulders engaged, feet-assisted as needed','check']]},
 {d:'Tue',title:'Climbing + Dynos',type:'CLIMBING',duration:'55–65 min',focus:'Foot precision, explosive coordination and landing control. If hands, elbows or shoulders are fatigued after Monday, make this an easy technique session instead of max-power dynos.',cardio:'10 min easy',ex:[['Bike + very easy jug routes','5 min bike + 10 min big-hold climbing; gradually increase demand','check'],['Dyno timing and landing practice','4–6 high-quality attempts at submaximal intensity with 2–3 min rest; soft landing, stop as power fades','check'],['Coordination climbing','10–15 min: momentum from legs/hips, eyes on target, quiet catches','check'],['Overhang technique','15 min hips / precise feet','check'],['Easy bike or walk','10 min','check'],['Tendon glides + band shoulder warm-up','10 gentle finger glides + 10 band external rotations; avoid aggressive finger stretching','check'],['Feet-on edge recruitment','3 × 5 sec gently loading a large 20–25 mm edge, open hand or half crimp; no max effort','check'],['Silent-feet warm-up','2 easy traverses: place feet precisely without scraping or readjusting','check'],['Controlled deadpoint drill','3 × 3 moves: drive from toes, pause at the high point, catch comfortably','check']]},
@@ -978,23 +980,24 @@ $('bodyFront').onclick=()=>{$('bodyFigure').src='./body-figure.svg';$('bodyFront
 $('bodyBack').onclick=()=>{$('bodyFigure').src='./body-figure-back.svg';$('bodyFront').setAttribute('aria-pressed','false');$('bodyBack').setAttribute('aria-pressed','true')};
 
 function switchTab(n){
- const mode=['physical','nutrition','body'].includes(n)?n:'physical';
- for(const item of ['physical','nutrition','body']){
-  $(item+'View').hidden=item!==mode;
-  $(item+'Tab').setAttribute('aria-selected',String(item===mode));
- }
- const tabs=document.querySelector('.folderTabs');
- tabs.classList.toggle('nutritionSelected',mode==='nutrition');
- tabs.classList.toggle('bodySelected',mode==='body');
+ const mode=['physical','nutrition','body','boards','videos','studio'].includes(n)?n:'physical';
+ const primary=mode==='body'?'physical':mode;
+ for(const item of ['physical','nutrition','body','boards','videos','studio']) $(item+'View').hidden=item!==mode;
+ for(const item of ['physical','nutrition','boards','videos','studio']) $(item+'Tab').setAttribute('aria-selected',String(item===primary));
+ $('physicalSubnav').hidden=primary!=='physical';
+ $('trainingSubTab').setAttribute('aria-pressed',String(mode==='physical'));
+ $('bodyTab').setAttribute('aria-pressed',String(mode==='body'));
  document.body.classList.toggle('bodyMode',mode==='body');
- const shown=$(mode+'View');
- shown.classList.remove('paneEnter');void shown.offsetWidth;shown.classList.add('paneEnter');
+ document.body.classList.toggle('workMode',['boards','videos','studio'].includes(mode));
+ const shown=$(mode+'View');shown.classList.remove('paneEnter');void shown.offsetWidth;shown.classList.add('paneEnter');
  if(mode==='body')renderBodyProgress();
+ if(['boards','videos','studio'].includes(mode))renderEraWork(mode);
 }
-$('physicalTab').onclick=()=>switchTab('physical');$('nutritionTab').onclick=()=>switchTab('nutrition');$('bodyTab').onclick=()=>switchTab('body');
+for(const n of ['physical','nutrition','body','boards','videos','studio']) $(n+'Tab').onclick=()=>switchTab(n);
+$('trainingSubTab').onclick=()=>switchTab('physical');
 /* Swipe navigation: left-edge -> menu; content -> previous/next tab; left swipe closes menu. */
 let swipe=null;
-const ERA_TAB_ORDER=['physical','nutrition','body'];
+const ERA_TAB_ORDER=['physical','nutrition','boards','videos','studio'];
 document.addEventListener('touchstart',e=>{
  if(e.touches.length!==1){swipe=null;return}
  const t=e.touches[0],target=e.target;
@@ -1231,6 +1234,54 @@ window.addEventListener('pageshow',()=>{renderNudges();maybeNotifyOnOpen()});
  $('trainingInfoBackdrop').addEventListener('click',()=>setOpen(false));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden){e.stopImmediatePropagation();setOpen(false)}});
 })();
+
+
+/* Era personal workspace: independent local storage; training history remains untouched. */
+const ERA_WORK_KEY='era-workspace-v1';
+const eraSeed={boards:[],videos:[
+{title:'I’m Making a Dark Fantasy RPG Where the World Ends Below You',format:'Devlog',hook:'The world ends below you.',notes:'Introduce the abyss, Gloom and Ravenskeep.',status:'Idea',date:''},
+{title:'I Want Every Sword Swing to Matter',format:'Devlog',hook:'I hate when swords feel like pool noodles.',notes:'Directional combat and weapon mastery.',status:'Idea',date:''},
+{title:'Building a Village at the Edge of the World',format:'Devlog',hook:'A village hanging over an endless abyss.',notes:'Hideout, weather and atmosphere.',status:'Idea',date:''},
+{title:'How I’m Making Exploration Terrifying',format:'Devlog',hook:'What is waiting below?',notes:'Dungeon ambience and discoveries.',status:'Idea',date:''},
+...['Every time you die, you lose a little more of yourself.','I built a village that hangs over an endless abyss.','What if rain actually mattered in RPGs?','I hate when swords feel like pool noodles.','What if your sword’s direction actually mattered?','I want players to feel safe here. Almost.','Your character gets better at what you actually do.','I’m building my dream RPG after working a 9-to-5.'].map(title=>({title,format:'Short',hook:title,notes:'Capture only features demonstrated in the current build.',status:'Idea',date:''}))],
+studio:[
+{title:'Nov 30 – Dec 6',tasks:['Close existing commitments','Audit Arete launch requirements','Publish comeback video']},
+{title:'Dec 7 – 13',tasks:['Test and document Arete','Record plugin showcase','Publish Ravenskeep devlog']},
+{title:'Dec 14 – 20',tasks:['Submit or publish Arete','Promote launch','Start Udemy recording']},
+{title:'Dec 21 – 31',tasks:['Batch record Udemy','Publish Ravenskeep content','Address launch feedback']},
+{title:'By February 1',tasks:['Arete released','Udemy published','8 long-form videos','24 shorts','Consistent Ravenskeep progress','Track product revenue']}
+].map(x=>({title:x.title,tasks:x.tasks.map(text=>({text,done:false}))})),revenue:[]};
+let eraWork;try{eraWork=JSON.parse(localStorage.getItem(ERA_WORK_KEY))||eraSeed}catch{eraWork=eraSeed}
+function eraSave(){try{localStorage.setItem(ERA_WORK_KEY,JSON.stringify(eraWork));return true}catch{alert('Unable to save workspace on this device.');return false}}
+function renderEraWork(mode){
+ const root=$(mode+'View');root.classList.add('eraWork');root.replaceChildren();
+ const el=(tag,text,parent=root)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
+ const button=(text,parent,fn)=>{const b=el('button',text,parent);b.type='button';b.className='btn small';b.onclick=fn;return b};
+ const panel=(title,parent=root)=>{const p=el('section',undefined,parent);p.className='panel';if(title)el('h3',title,p);return p};
+ const field=(parent,label,value,fn,type='text',options)=>{const l=el('label',label,parent);const input=el(options?'select':type==='textarea'?'textarea':'input',undefined,l);if(options)for(const x of options){const o=el('option',x,input);o.value=x}else if(type!=='textarea')input.type=type;input.value=value||'';input.onchange=()=>{fn(input.value);eraSave()};return input};
+ const redraw=()=>{eraSave();renderEraWork(mode)};
+ const remove=(arr,index)=>{if(confirm('Delete this entry?')){arr.splice(index,1);redraw()}};
+ el('div',mode==='videos'?'CREATOR STUDIO':mode==='studio'?'ARETE STUDIOS':'PERSONAL WORKSPACE').className='eyebrow';
+ el('h1',mode==='videos'?'Snowshino':mode==='studio'?'Company roadmap':'Boards');
+ if(mode==='videos'){
+  el('p','One devlog + three shorts each week. Capture once, publish across formats.');
+  const stats=panel('Publishing progress');el('p',eraWork.videos.filter(x=>x.status==='Published').length+' published · '+eraWork.videos.length+' planned',stats);
+  button('+ New video',stats,()=>{eraWork.videos.unshift({title:'Untitled video',format:'Devlog',hook:'',notes:'',status:'Idea',date:'',url:'',views:''});redraw()});
+  eraWork.videos.forEach((v,i)=>{const p=panel();const d=el('details',undefined,p);el('summary',v.title+' · '+v.status,d);field(d,'Title',v.title,x=>v.title=x);field(d,'Format',v.format,x=>v.format=x,'text',['Devlog','Short','Tutorial','Other']);field(d,'Hook',v.hook,x=>v.hook=x);field(d,'Script / footage / thumbnail notes',v.notes,x=>v.notes=x,'textarea');field(d,'Status',v.status,x=>v.status=x,'text',['Idea','Ready','Recorded','Editing','Scheduled','Published']);field(d,'Publish date',v.date,x=>v.date=x,'date');field(d,'Video URL',v.url,x=>v.url=x,'url');field(d,'Views',v.views,x=>v.views=x,'number');button('Save & close',d,redraw);button('Delete',d,()=>remove(eraWork.videos,i))});
+ }else if(mode==='studio'){
+  el('p','Ravenskeep · Arete DiaQuest · Udemy · Snowshino');
+  const overview=panel('Current priorities');el('p','Ship Arete, rebuild YouTube, then publish Udemy. Keep Ravenskeep moving.',overview);
+  const all=eraWork.studio.flatMap(x=>x.tasks);el('p',all.filter(x=>x.done).length+' / '+all.length+' milestones complete',overview);
+  button('+ Milestone group',overview,()=>{const title=prompt('Milestone group name');if(title){eraWork.studio.push({title,tasks:[]});redraw()}});
+  eraWork.studio.forEach((g,i)=>{const p=panel(g.title);field(p,'Milestone group',g.title,x=>g.title=x);g.tasks.forEach((t,j)=>{const line=el('div',undefined,p);line.className='checkrow';const c=el('input',undefined,line);c.type='checkbox';c.checked=t.done;c.setAttribute('aria-label',t.text);el('span',t.text,line);c.onchange=()=>{t.done=c.checked;redraw()};button('Edit',line,()=>{const v=prompt('Milestone',t.text);if(v){t.text=v;redraw()}});button('×',line,()=>remove(g.tasks,j))});button('+ Task',p,()=>{const text=prompt('New milestone');if(text){g.tasks.push({text,done:false});redraw()}});button('Delete group',p,()=>remove(eraWork.studio,i))});
+  const rev=panel('Revenue');button('+ Entry',rev,()=>{eraWork.revenue.push({product:'',date:'',amount:'',currency:'USD'});redraw()});eraWork.revenue.forEach((v,i)=>{const p=panel('Revenue entry',rev);field(p,'Product',v.product,x=>v.product=x);field(p,'Date',v.date,x=>v.date=x,'date');field(p,'Amount',v.amount,x=>v.amount=x,'number');field(p,'Currency',v.currency,x=>v.currency=x);button('Delete',p,()=>remove(eraWork.revenue,i))});
+ }else{
+  el('p','A lightweight place for notes, ideas and tasks.');
+  button('+ Board',root,()=>{const title=prompt('Board name');if(title){eraWork.boards.push({title,cards:[]});redraw()}});
+  eraWork.boards.forEach((b,i)=>{const p=panel(b.title);field(p,'Board name',b.title,x=>b.title=x);button('+ Card',p,()=>{b.cards.push({title:'Untitled',notes:'',status:'To do'});redraw()});b.cards.forEach((c,j)=>{const d=el('details',undefined,p);el('summary',c.title+' · '+c.status,d);field(d,'Title',c.title,x=>c.title=x);field(d,'Notes',c.notes,x=>c.notes=x,'textarea');field(d,'Column',c.status,x=>c.status=x,'text',['To do','Doing','Done']);button('Save & close',d,redraw);button('Delete',d,()=>remove(b.cards,j))});button('Delete board',p,()=>remove(eraWork.boards,i))});
+ }
+ el('p','Saved locally on this device. No cross-device sync.').className='fine';
+}
 
 renderNutrition();
 render();
