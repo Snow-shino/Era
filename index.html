@@ -500,7 +500,7 @@ body.training-info-open{overflow:hidden}
 body.drawer-open .drawer{transform:translateX(0)}
  
 .eraBottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,620px);z-index:25;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--panel);border:1px solid var(--stroke);border-radius:16px 16px 0 0;padding:7px 3px calc(7px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px #0005}.eraBottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;background:transparent;border:0;color:var(--muted);border-radius:10px;font-size:10px;padding:5px 0}.eraBottom button[aria-selected=true]{color:var(--orange);background:var(--panel2)}.eraBottom svg{width:23px;height:23px}.eraBottom button:focus-visible{outline:2px solid var(--orange)}main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}.eraWork input,.eraWork textarea,.eraWork select{display:block;width:100%;background:var(--bg);color:var(--text);border:1px solid var(--stroke);border-radius:9px;padding:10px;margin:5px 0 10px;font:inherit}.eraWork label{font-size:12px;color:var(--muted)}.eraWork textarea{min-height:80px;resize:vertical}.eraWork .panel h3{margin:0 0 10px}.eraWork summary{cursor:pointer;font-weight:700;overflow-wrap:anywhere}.eraWork .checkrow{display:flex;gap:8px;align-items:flex-start;padding:8px 0;color:var(--text);font-size:14px}.eraWork .checkrow input{width:auto;margin:3px 0;accent-color:var(--orange)}.eraWork .checkrow span{flex:1}.eraWork .checkrow input:checked+span{text-decoration:line-through;color:var(--muted)}body.workMode .dashboardHero,body.workMode .trainingNudges{display:none!important}
-</style><script src="./ascii-coffee-mug.js"></script></head><body><div id="shade" class="shade"></div><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Athletic Era menu" aria-hidden="true"><div class="shell"><h2 id="drawerTitle">Menu</h2><button id="closeDrawer" class="gear" aria-label="Close menu">×</button></div>
+</style><script src="./ascii-coffee-mug.js"></script><link rel="stylesheet" href="./custom-workouts.css"></head><body><div id="shade" class="shade"></div><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Athletic Era menu" aria-hidden="true"><div class="shell"><h2 id="drawerTitle">Menu</h2><button id="closeDrawer" class="gear" aria-label="Close menu">×</button></div>
 <nav class="drawerNav" aria-label="Menu pages">
   <button id="weeklyReviewNav" type="button" aria-current="page">Weekly Review</button>
   <button id="recipesNav" type="button">Recipes</button>
@@ -577,7 +577,7 @@ body.drawer-open .drawer{transform:translateX(0)}
     <div id="nudgeList" aria-live="polite"></div>
   </section>
 </div>
-<nav class="eraBottom" role="tablist" aria-label="Era sections"><button id="physicalTab" role="tab" aria-selected="true" aria-controls="physicalView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M6 5v14M18 5v14M3 9v6M21 9v6M6 12h12'/></svg><span>Physical</span></button><button id="nutritionTab" role="tab" aria-selected="false" aria-controls="nutritionView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4 3v7a3 3 0 0 0 6 0V3M7 3v18M19 3c-4 3-4 9 0 9v9M19 3v9'/></svg><span>Nutrition</span></button><button id="boardsTab" role="tab" aria-selected="false" aria-controls="boardsView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M9 7v10M15 7v6'/></svg><span>Boards</span></button><button id="videosTab" role="tab" aria-selected="false" aria-controls="videosView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='5' width='18' height='14' rx='3'/><path d='m10 9 5 3-5 3z'/></svg><span>Videos</span></button><button id="studioTab" role="tab" aria-selected="false" aria-controls="studioView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-4 7v-3h2v3'/></svg><span>Studio</span></button></nav><div id="physicalSubnav" class="actions" style="margin:0 0 14px"><button id="trainingSubTab" class="btn small" type="button" aria-pressed="true">Training</button><button id="bodyTab" class="btn small" type="button" aria-pressed="false" aria-controls="bodyView">Body progression</button></div><div id="physicalView" role="tabpanel"><div class="top physicalIntro"><div><div class="eyebrow">YOUR 16-WEEK PROGRAM</div><h1>Move with purpose.</h1><p class="sub">Climb · Strength · Cardio · Recovery</p></div><span class="pill">PHASE 01</span></div><div class="stats"><div class="stat"><small>WORKOUTS</small><b id="completed">0</b><small>this week</small></div><div class="stat"><small>CARDIO</small><b id="cardioSum">0</b><small>minutes this week</small></div><div class="stat"><small>PHASE</small><b id="phase">1</b><small>of 16 weeks</small></div></div><div class="week"><button class="btn small" id="prev" aria-label="Previous training week">‹</button><span id="weekLabel"></span><button class="btn small" id="next" aria-label="Next training week">›</button></div><div class="days" id="days"></div><section class="panel workoutSessionPanel"><div class="heading"><div><div class="eyebrow" id="type"></div><h2 id="dayTitle"></h2></div><span class="pill" id="duration"></span></div><div class="heading"><small class="muted">SESSION COMPLETION</small><small id="progressLabel"></small></div><div class="bar"><div id="progressBar"></div></div><div id="exerciseList"></div><div class="cardio"><label><span>♥ Cardio minutes today <small class="muted" id="cardioGoal"></small></span><input type="number" min="0" max="240" step="1" inputmode="numeric" id="cardioInput" aria-label="Cardio minutes" /></label></div><div class="actions"><button class="btn main" id="finish">Mark session complete</button><button class="btn" id="clear">Reset today's checks</button></div><button id="openTrainingInfo" type="button" class="trainingInfoButton" aria-label="Training information and app notes" aria-haspopup="dialog" aria-expanded="false">ⓘ</button></section></div><div id="nutritionView" role="tabpanel" hidden>
+<nav class="eraBottom" role="tablist" aria-label="Era sections"><button id="physicalTab" role="tab" aria-selected="true" aria-controls="physicalView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M6 5v14M18 5v14M3 9v6M21 9v6M6 12h12'/></svg><span>Physical</span></button><button id="nutritionTab" role="tab" aria-selected="false" aria-controls="nutritionView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4 3v7a3 3 0 0 0 6 0V3M7 3v18M19 3c-4 3-4 9 0 9v9M19 3v9'/></svg><span>Nutrition</span></button><button id="boardsTab" role="tab" aria-selected="false" aria-controls="boardsView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M9 7v10M15 7v6'/></svg><span>Boards</span></button><button id="videosTab" role="tab" aria-selected="false" aria-controls="videosView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='5' width='18' height='14' rx='3'/><path d='m10 9 5 3-5 3z'/></svg><span>Videos</span></button><button id="studioTab" role="tab" aria-selected="false" aria-controls="studioView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-4 7v-3h2v3'/></svg><span>Studio</span></button></nav><div id="physicalSubnav" class="actions" style="margin:0 0 14px"><button id="trainingSubTab" class="btn small" type="button" aria-pressed="true">Training</button><button id="bodyTab" class="btn small" type="button" aria-pressed="false" aria-controls="bodyView">Body progression</button></div><div id="physicalView" role="tabpanel"><div class="top physicalIntro"><div><div class="eyebrow">YOUR 16-WEEK PROGRAM</div><h1>Move with purpose.</h1><p class="sub">Climb · Strength · Cardio · Recovery</p></div><span class="pill">PHASE 01</span></div><div class="stats"><div class="stat"><small>WORKOUTS</small><b id="completed">0</b><small>this week</small></div><div class="stat"><small>CARDIO</small><b id="cardioSum">0</b><small>minutes this week</small></div><div class="stat"><small>PHASE</small><b id="phase">1</b><small>of 16 weeks</small></div></div><div class="week"><button class="btn small" id="prev" aria-label="Previous training week">‹</button><span id="weekLabel"></span><button class="btn small" id="next" aria-label="Next training week">›</button></div><div class="days" id="days"></div><section class="panel workoutSessionPanel"><div class="heading"><div><div class="eyebrow" id="type"></div><h2 id="dayTitle"></h2></div><span class="pill" id="duration"></span></div><div class="heading"><small class="muted">SESSION COMPLETION</small><small id="progressLabel"></small></div><div class="bar"><div id="progressBar"></div></div><div id="exerciseList"></div><div class="cardio"><label><span>♥ Cardio minutes today <small class="muted" id="cardioGoal"></small></span><input type="number" min="0" max="240" step="1" inputmode="numeric" id="cardioInput" aria-label="Cardio minutes" /></label></div><div class="actions"><button class="btn main" id="finish">Mark session complete</button><button class="btn" id="clear">Reset today's checks</button></div><section class="loggedWorkouts" aria-labelledby="loggedHeading"><div class="loggedHead"><h3 id="loggedHeading">Logged workouts</h3><button class="btn small main" id="openLogWorkout" type="button" aria-haspopup="dialog">+ Log workout</button></div><div id="loggedList"></div></section><button id="openTrainingInfo" type="button" class="trainingInfoButton" aria-label="Training information and app notes" aria-haspopup="dialog" aria-expanded="false">ⓘ</button></section></div><div id="nutritionView" role="tabpanel" hidden>
 <div class="nutritionhero"><div class="eyebrow">FUEL YOUR ATHLETIC ERA</div><h2>Nutrition</h2><p>Realistic food for climbing, cardio, muscle and recovery. Start with consistency, not perfection.</p><span class="pill">Personal starter plan</span></div>
 <section class="panel"><div class="heading"><h2>Today's nutrition</h2><span class="pill" id="nutritionDate"></span></div><p class="sub">Record your daily protein and water. Estimates are fine. Your entries save automatically on this phone.</p>
 <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><small>PROTEIN</small><b id="proteinSum">0 g</b><small>of 100 g starting goal</small></div><div class="stat"><small>WATER</small><b id="waterSum">0 mL</b><small>log fluids through the day</small></div></div>
@@ -622,7 +622,7 @@ body.drawer-open .drawer{transform:translateX(0)}
   <p>Offline-ready once installed from an HTTPS host. This standalone app stores data only in the browser on your device; it does not sync between devices.</p>
  </section>
 </div><section id="boardsView" role="tabpanel" hidden></section><section id="videosView" role="tabpanel" hidden></section><section id="studioView" role="tabpanel" hidden></section></main><script>
-const APP_VERSION='1.12.4';
+const APP_VERSION='1.13.0';
 const PLAN=[
 {d:'Mon',title:'Climbing + Arms & Abs',type:'CLIMBING',duration:'70–85 min',focus:'Warm fingers progressively, then climb first at a relaxed, technique-focused intensity. After climbing, complete three Momo-inspired circuits: two rounds each, moderate loads, about 45–60 seconds between rounds. Avoid training to failure so Tuesday dynos can stay sharp.',cardio:'5–8 min easy',ex:[['Easy bike + shoulder circles','5 min cardio and gentle arm movement','check'],['Technique bouldering','25–30 min easy/moderate; 3 silent-feet climbs + controlled hip turns; avoid max dynos today','check'],['Incline bench Arnold press','Circuit A: 2 × 10–12','lift',2,10,12,2.5,'CIRCUIT A · SHOULDERS · 2 ROUNDS'],['Dumbbell lateral raises','Circuit A: 2 × 10–12','lift',2,10,12,2.5,'CIRCUIT A · SHOULDERS · 2 ROUNDS'],['Hammer curls','Circuit B: 2 × 12–15','lift',2,12,15,2.5,'CIRCUIT B · ARMS · 2 ROUNDS'],['Dumbbell skull crushers','Circuit B: 2 × 12–15','lift',2,12,15,2.5,'CIRCUIT B · ARMS · 2 ROUNDS'],['Cable crunch','Circuit C: 2 × 15–20','lift',2,15,20,2.5,'CIRCUIT C · ABS · 2 ROUNDS'],['Decline reverse crunch','Circuit C: 2 × 10–15','check',0,0,0,0,'CIRCUIT C · ABS · 2 ROUNDS'],['Easy walk or bike','5–8 min at conversational pace','check'],['Finger tendon glides + wrist circles','10 smooth tendon glides and 10 wrist circles each direction; no forceful stretches','check'],['Feet-supported large-edge finger primer','3 × 7 sec on a comfortable 20–25 mm edge with feet on ground, open hand/half crimp, easy 3/10 effort; 30 sec rest','check'],['Scapular pulls on large jugs','2 × 5 reps; elbows mostly straight, shoulders engaged, feet-assisted as needed','check']]},
 {d:'Tue',title:'Climbing + Dynos',type:'CLIMBING',duration:'55–65 min',focus:'Foot precision, explosive coordination and landing control. If hands, elbows or shoulders are fatigued after Monday, make this an easy technique session instead of max-power dynos.',cardio:'10 min easy',ex:[['Bike + very easy jug routes','5 min bike + 10 min big-hold climbing; gradually increase demand','check'],['Dyno timing and landing practice','4–6 high-quality attempts at submaximal intensity with 2–3 min rest; soft landing, stop as power fades','check'],['Coordination climbing','10–15 min: momentum from legs/hips, eyes on target, quiet catches','check'],['Overhang technique','15 min hips / precise feet','check'],['Easy bike or walk','10 min','check'],['Tendon glides + band shoulder warm-up','10 gentle finger glides + 10 band external rotations; avoid aggressive finger stretching','check'],['Feet-on edge recruitment','3 × 5 sec gently loading a large 20–25 mm edge, open hand or half crimp; no max effort','check'],['Silent-feet warm-up','2 easy traverses: place feet precisely without scraping or readjusting','check'],['Controlled deadpoint drill','3 × 3 moves: drive from toes, pause at the high point, catch comfortably','check']]},
@@ -702,7 +702,7 @@ orderedIndices.forEach(i=>{
     parent=circuitBody;
   } else if(!movementSection) {lastCircuit='';circuitBody=null;}
   const wrap=make('div',{class:'exercise'},parent);const top=make('div',{class:'ex-top'},wrap);const name=make('div',{},top);name.append(text('div','ex-title',ex[0]),text('div','hint',ex[1]));const btn=make('button',{class:'done'+(s.done[i]?' yes':''),text:s.done[i]?'✓ Done':'Mark done'},top);btn.onclick=()=>{s.done[i]=!s.done[i];s.complete=false;save();render()};if(ex[2]==='lift'){const prev=text('div','compare',suggestion(ex,i));wrap.append(prev);if(!s.sets[i])s.sets[i]=Array.from({length:ex[3]},()=>({reps:'',weight:''}));const table=make('table',{class:'sets'},wrap),head=make('thead',{},table),tr=make('tr',{},head);['Set','Reps','Weight (lb)',''].forEach(x=>tr.append(text('th','',x)));const tbody=make('tbody',{},table);s.sets[i].forEach((st,si)=>{const row=make('tr',{},tbody);row.append(text('td','',String(si+1)));for(const field of ['reps','weight']){const td=make('td',{},row);const inp=make('input',{type:'number',inputmode:'decimal',min:'0',step:field==='reps'?'1':'0.5','aria-label':`${ex[0]} set ${si+1} ${field}`},td);inp.value=st[field]??'';inp.addEventListener('change',()=>{st[field]=inp.value;save();prev.textContent=suggestion(ex,i)})}const td=make('td',{},row);const rm=make('button',{class:'iconbtn',text:'×','aria-label':'Remove set'},td);rm.onclick=()=>{if(s.sets[i].length<=1)return;s.sets[i].splice(si,1);save();render()}});const add=make('button',{class:'btn small',text:'+ Add set'},wrap);add.onclick=()=>{s.sets[i].push({reps:'',weight:''});save();render()}}});const all=p.ex.filter((_,i)=>s.done[i]).length;const percentage=Math.round(all/p.ex.length*100);$('progressLabel').textContent=all+'/'+p.ex.length;$('progressBar').style.width=percentage+'%';let count=0,cardio=0;PLAN.forEach(item=>{const v=data(item.d);if(v.complete)count++;cardio+=Number(v.cardio)||0});$('completed').textContent=count;$('cardioSum').textContent=cardio;$('finish').textContent=s.complete?'✓ Session completed':'Mark session complete'}
-$('cardioInput').addEventListener('change',e=>{data().cardio=e.target.value;save();render()});$('finish').onclick=()=>{const s=data();s.complete=!s.complete;if(s.complete)PLAN.find(p=>p.d===selected).ex.forEach((_,i)=>s.done[i]=true);save();render()};$('clear').onclick=()=>{if(confirm('Clear this day’s completion checks? Logged weights and reps will stay.')){data().done={};data().complete=false;save();render()}};$('prev').onclick=()=>{week.setDate(week.getDate()-7);render()};$('next').onclick=()=>{week.setDate(week.getDate()+7);render()};function download(name,blob){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}$('export').onclick=()=>download('athletic-era-backup-'+iso(today)+'.json',new Blob([JSON.stringify({version:2,exportedAt:new Date().toISOString(),sessions:storage.sessions,nutrition:storage.nutrition||{},waterGoalOz:waterGoalOz()},null,2)],{type:'application/json'}));$('importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.sessions||typeof obj.sessions!=='object'||Array.isArray(obj.sessions))throw Error('Missing sessions');if(confirm('Import this backup? This replaces workout records on this device.')){storage={sessions:obj.sessions,nutrition:obj.nutrition&&typeof obj.nutrition==='object'&&!Array.isArray(obj.nutrition)?obj.nutrition:{},waterGoalOz:(Number(obj.waterGoalOz)>=32&&Number(obj.waterGoalOz)<=160)?Number(obj.waterGoalOz):80};save();render();renderNutrition()}}catch(err){alert('Could not read backup: '+err.message)}e.target.value=''};$('exportCsv').onclick=()=>{const lines=[['date','day','exercise','set','reps','weight_lb','completed','cardio_minutes'].join(',')];for(const [date,s] of Object.entries(storage.sessions)){const day=PLAN[(new Date(date+'T12:00:00').getDay()+6)%7];day.ex.forEach((ex,i)=>{const sets=s.sets?.[i]||[{}];sets.forEach((st,j)=>lines.push([date,day.d,'"'+ex[0].replaceAll('"','""')+'"',j+1,st.reps??'',st.weight??'',s.done?.[i]?'yes':'no',s.cardio??''].join(',')))})}download('athletic-era-workouts.csv',new Blob([lines.join('\n')],{type:'text/csv'}))};// Update service worker in place. Records remain in localStorage under the original storage key.
+$('cardioInput').addEventListener('change',e=>{data().cardio=e.target.value;save();render()});$('finish').onclick=()=>{const s=data();s.complete=!s.complete;if(s.complete)PLAN.find(p=>p.d===selected).ex.forEach((_,i)=>s.done[i]=true);save();render()};$('clear').onclick=()=>{if(confirm('Clear this day’s completion checks? Logged weights and reps will stay.')){data().done={};data().complete=false;save();render()}};$('prev').onclick=()=>{week.setDate(week.getDate()-7);render()};$('next').onclick=()=>{week.setDate(week.getDate()+7);render()};function download(name,blob){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}$('export').onclick=()=>download('athletic-era-backup-'+iso(today)+'.json',new Blob([JSON.stringify({version:3,exportedAt:new Date().toISOString(),sessions:storage.sessions,nutrition:storage.nutrition||{},waterGoalOz:waterGoalOz(),custom:Array.isArray(storage.custom)?storage.custom:[],runLogs:reminderPrefs.runLogs||{},workspace:eraWork},null,2)],{type:'application/json'}));$('importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.sessions||typeof obj.sessions!=='object'||Array.isArray(obj.sessions))throw Error('Missing sessions');if(confirm('Import this backup? This replaces workout records on this device (and boards, videos and studio data if the backup includes them).')){storage={sessions:obj.sessions,nutrition:obj.nutrition&&typeof obj.nutrition==='object'&&!Array.isArray(obj.nutrition)?obj.nutrition:{},waterGoalOz:(Number(obj.waterGoalOz)>=32&&Number(obj.waterGoalOz)<=160)?Number(obj.waterGoalOz):80,custom:Array.isArray(obj.custom)?obj.custom:[]};save();if(obj.runLogs&&typeof obj.runLogs==='object'&&!Array.isArray(obj.runLogs)){reminderPrefs.runLogs=obj.runLogs;saveReminderPrefs()}if(obj.workspace&&typeof obj.workspace==='object'&&Array.isArray(obj.workspace.boards)){eraWork=obj.workspace;eraSave()}render();renderNutrition()}}catch(err){alert('Could not read backup: '+err.message)}e.target.value=''};$('exportCsv').onclick=()=>{const lines=[['date','day','exercise','set','reps','weight_lb','completed','cardio_minutes'].join(',')];for(const [date,s] of Object.entries(storage.sessions)){const day=PLAN[(new Date(date+'T12:00:00').getDay()+6)%7];day.ex.forEach((ex,i)=>{const sets=s.sets?.[i]||[{}];sets.forEach((st,j)=>lines.push([date,day.d,'"'+ex[0].replaceAll('"','""')+'"',j+1,st.reps??'',st.weight??'',s.done?.[i]?'yes':'no',s.cardio??''].join(',')))})}for(const w of Array.isArray(storage.custom)?storage.custom:[]){const label=(ERA_ACTIVITIES[w.type]?.name||w.type)+(w.title?' – '+w.title:'');const q=t=>'"'+String(t).replaceAll('"','""')+'"';if(w.type==='strength'&&w.exercises?.length){w.exercises.forEach(ex=>(ex.sets?.length?ex.sets:[{}]).forEach((st,j)=>lines.push([w.date,'Logged',q(label+': '+ex.name),j+1,st.reps??'',st.weight??'','yes',w.minutes??''].join(','))))}else lines.push([w.date,'Logged',q(label),'','','','yes',w.minutes??''].join(','))}download('athletic-era-workouts.csv',new Blob([lines.join('\n')],{type:'text/csv'}))};// Update service worker in place. Records remain in localStorage under the original storage key.
 const updateStatus=$('updateStatus'),checkUpdate=$('checkUpdate'),applyUpdate=$('applyUpdate');
 $('appVersion').textContent='v'+APP_VERSION;
 let swRegistration=null, refreshing=false, updateRequested=false;
@@ -798,7 +798,7 @@ function renderWeeklyReview(){
  $('reviewNext').disabled=reviewWeekOffset>=0;
  root.replaceChildren();
  const dayNames=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
- let completed=0,climbDays=0,liftDays=0,liftSets=0,cardioMinutes=0,runMinutes=0,protein=0,water=0,proteinDays=0,waterDays=0,activityDays=0;
+ let completed=0,climbDays=0,liftDays=0,liftSets=0,cardioMinutes=0,runMinutes=0,protein=0,water=0,proteinDays=0,waterDays=0,activityDays=0,loggedCount=0,loggedMinutes=0,enteredSetsExtra=0;
  const dayData=[];
  for(let i=0;i<7;i++){
   const d=new Date(begin);d.setDate(d.getDate()+i);const date=iso(d);
@@ -815,11 +815,16 @@ function renderWeeklyReview(){
   if(dw>0)waterDays++;
   protein+=dp;water+=dw;
   const run=Number(reminderPrefs?.runLogs?.[date])||0;
-  const hasActivity=finished||doneCount>0||enteredSets>0||minutes>0||run>0;
+  const extras=(Array.isArray(storage.custom)?storage.custom:[]).filter(w=>w&&w.date===date);
+  loggedCount+=extras.length;loggedMinutes+=extras.reduce((n,w)=>n+(Number(w.minutes)>0?Number(w.minutes):0),0);
+  const extraSets=extras.reduce((n,w)=>n+(w.type==='strength'?(w.exercises||[]).reduce((m,ex)=>m+(ex.stretch?0:validSetCount(ex.sets)),0):0),0);
+  enteredSetsExtra+=extraSets;
+  runMinutes+=extras.filter(w=>w.type==='run').reduce((n,w)=>n+(Number(w.minutes)>0?Number(w.minutes):0),0);
+  const hasActivity=finished||doneCount>0||enteredSets>0||minutes>0||run>0||extras.length>0;
   if(hasActivity)activityDays++;
   if(finished)completed++;
-  if(climbed)climbDays++;
-  if(lifted)liftDays++;
+  if(climbed||extras.some(w=>w.type==='climb'))climbDays++;
+  if(lifted||extraSets>0)liftDays++;
   liftSets+=enteredSets;
   cardioMinutes+=minutes;
   runMinutes+=run;
@@ -841,7 +846,8 @@ function renderWeeklyReview(){
 };
  stat('Climbing',climbDays,'days logged');
  stat('Lifting',liftDays,'days logged');
- stat('Strength sets',liftSets,'sets with reps + weight');
+ stat('Strength sets',liftSets+enteredSetsExtra,'plan sets with reps + weight, plus sets in logged workouts');
+ stat('Logged workouts',loggedCount,loggedMinutes+' minutes of hikes, runs, lifts and other logged workouts');
  stat('Cardio',cardioMinutes+'m','logged minutes');
  stat('Running',runMinutes+'m','explicit run logs');
  stat('Protein',Math.round(protein)+'g',proteinDays+' logged days');
@@ -871,35 +877,127 @@ const BODY_GROUPS=[
  {key:'triceps',name:'Triceps'},
  {key:'quads',name:'Quads'},
  {key:'hamstrings',name:'Hamstrings'},
+ {key:'glutes',name:'Glutes'},
+ {key:'hips',name:'Hips'},
  {key:'calves',name:'Calves'},
  {key:'back',name:'Back'},
  {key:'chest',name:'Chest'},
  {key:'grip',name:'Grip'}
 ];
 let selectedBodyMuscle=null;
-function bodyMusclesForExercise(ex,day){
- const n=String(ex?.[0]||'').toLowerCase(),hits=[];
- const add=(...groups)=>groups.forEach(key=>{if(!hits.includes(key))hits.push(key)});
- if(/warm.up|wrist circles|tendon glides|easy bike|treadmill|cool.down|mobility|rest and recover/.test(n))return hits;
- if(/arnold press|lateral raise|shoulder press/.test(n))add('shoulders','triceps');
- if(/bench|hex press|chest fly|incline push/.test(n))add('chest','triceps','shoulders');
- if(/hammer curl|concentration curl|rope curl|reverse curl|ez bar curl/.test(n))add('biceps');
- if(/skull crusher|tricep|overhead rope extension/.test(n))add('triceps');
- if(/chest.supported row|pendlay row|kneeling cable row|pulldown|pull.over|pull.up|scapular pull|offset pull|lat pump/.test(n))add('back','biceps');
- if(/glute bridge|romanian deadlift/.test(n))add('hamstrings','quads');
- if(/leg curl/.test(n))add('hamstrings');
- if(/leg press|bulgarian|split squat|squat|lunge/.test(n))add('quads');
- if(/calf raise/.test(n))add('calves');
- if(/cable crunch|reverse crunch|hollow|plank|v.up|sit.up/.test(n))add('core');
- if(/fingerboard|large.edge|feet.on edge|finger primer|finger strength|grip/.test(n))add('grip');
- if(/boulder|climb|overhang|dyno|deadpoint|silent.feet|hip.turn|flagging|footwork/.test(n))add('grip','back','core');
- if(/single.arm scapular/.test(n))add('back','grip');
- return hits;
+/* XP model (v1.13). Primary movers earn full XP; secondary muscles earn half.
+   Strength: 9 XP per logged set (max 6 sets) + 6 for a checked exercise, capped at 32 per exercise.
+   Activities: minutes × intensity rate (easy .6 / moderate .8 / hard 1.0), capped at 45 per workout (about 55 moderate minutes),
+   plus up to 20 XP for glutes and quads from elevation gain (1 XP per 100 ft).
+   Warm-ups, cool-downs, mobility and stretching earn no muscle XP. See docs/exercise-data.md. */
+const XP_RULES={perSet:9,maxSets:6,checkBonus:6,exerciseCap:32,secondaryShare:.5,rates:{easy:.6,moderate:.8,hard:1},activityCap:45,elevationPer100ft:1,elevationCap:20};
+// free-exercise-db muscle names -> Era body groups. Neck has no group and earns nothing.
+const DB_TO_GROUP={abdominals:'core',abductors:'hips',adductors:'hips',biceps:'biceps',calves:'calves',chest:'chest',forearms:'grip',glutes:'glutes',hamstrings:'hamstrings',lats:'back','lower back':'back','middle back':'back',quadriceps:'quads',shoulders:'shoulders',traps:'back',triceps:'triceps'};
+function dbMusclesToGroups(primary,secondary){
+ const p=[...new Set((primary||[]).map(m=>DB_TO_GROUP[m]).filter(Boolean))];
+ const s=[...new Set((secondary||[]).map(m=>DB_TO_GROUP[m]).filter(g=>g&&!p.includes(g)))];
+ return {p,s};
+}
+const ERA_ACTIVITIES={
+ hike:{name:'Hike',icon:'⛰',p:['quads','glutes','calves'],s:['hamstrings','hips','core'],elevation:true,distance:true,intensity:'moderate'},
+ run:{name:'Run',icon:'🏃',p:['quads','hamstrings','glutes','calves'],s:['core','hips'],elevation:true,distance:true,intensity:'moderate'},
+ walk:{name:'Walk',icon:'🚶',p:['calves','glutes'],s:['quads','hamstrings'],elevation:true,distance:true,intensity:'easy'},
+ bike:{name:'Bike',icon:'🚴',p:['quads','glutes'],s:['hamstrings','calves'],elevation:true,distance:true,intensity:'moderate'},
+ climb:{name:'Climb',icon:'🧗',p:['grip','back'],s:['biceps','core','shoulders'],intensity:'moderate'},
+ ski:{name:'Ski / board',icon:'🎿',p:['quads','glutes'],s:['core','hips','hamstrings'],intensity:'moderate'},
+ snowshoe:{name:'Snowshoe',icon:'❄',p:['quads','glutes','calves'],s:['hips','hamstrings','core'],elevation:true,distance:true,intensity:'moderate'},
+ swim:{name:'Swim',icon:'🏊',p:['back','shoulders'],s:['chest','triceps','core'],distance:true,intensity:'moderate'},
+ row:{name:'Row',icon:'🚣',p:['back','quads'],s:['glutes','hamstrings','biceps','core'],distance:true,intensity:'moderate'},
+ yoga:{name:'Yoga',icon:'🧘',p:['core'],s:['shoulders','hips'],intensity:'easy'},
+ other:{name:'Other',icon:'＋',p:[],s:[],intensity:'moderate'}
+};
+// Audited muscle map for the built-in plan. Anything not listed (warm-ups, cardio, mobility) earns no XP.
+const CLIMB_MUSCLES={p:['grip','back'],s:['biceps','core','shoulders']};
+const PLAN_MUSCLES={
+ 'technique bouldering':CLIMB_MUSCLES,
+ 'incline bench arnold press':{p:['shoulders'],s:['triceps']},
+ 'dumbbell lateral raises':{p:['shoulders'],s:[]},
+ 'hammer curls':{p:['biceps'],s:['grip']},
+ 'dumbbell skull crushers':{p:['triceps'],s:[]},
+ 'cable crunch':{p:['core'],s:[]},
+ 'decline reverse crunch':{p:['core'],s:[]},
+ 'feet-supported large-edge finger primer':{p:['grip'],s:[]},
+ 'scapular pulls on large jugs':{p:['back'],s:['grip']},
+ 'dyno timing and landing practice':{p:['grip','back'],s:['core','shoulders','quads','glutes']},
+ 'coordination climbing':CLIMB_MUSCLES,
+ 'overhang technique':{p:['grip','back','core'],s:['biceps','shoulders']},
+ 'feet-on edge recruitment':{p:['grip'],s:[]},
+ 'controlled deadpoint drill':CLIMB_MUSCLES,
+ 'dumbbell bulgarian split squat':{p:['quads','glutes'],s:['hamstrings','hips']},
+ 'leg press':{p:['quads','glutes'],s:['hamstrings']},
+ 'lying leg curl':{p:['hamstrings'],s:[]},
+ 'barbell glute bridge':{p:['glutes'],s:['hamstrings']},
+ 'dumbbell romanian deadlift':{p:['hamstrings','glutes'],s:['back','grip']},
+ 'standing calf raises':{p:['calves'],s:[]},
+ 'silent-feet + hip-turn drills':CLIMB_MUSCLES,
+ 'overhang tension climbing':{p:['grip','back','core'],s:['biceps','shoulders']},
+ 'lock-off positioning / deadpoints':{p:['grip','back','biceps'],s:['core','shoulders']},
+ 'hollow body holds':{p:['core'],s:[]},
+ 'feet-supported fingerboard isometrics':{p:['grip'],s:[]},
+ 'feet-assisted single-arm scapular engagement':{p:['back'],s:['grip']},
+ 'assisted offset pull-up foundation':{p:['back','biceps'],s:['grip']},
+ 'incline dumbbell bench':{p:['chest'],s:['shoulders','triceps']},
+ 'chest-supported row':{p:['back'],s:['biceps','shoulders']},
+ 'rope straight-arm pushdown':{p:['back'],s:['triceps','core']},
+ 'assisted pull-ups':{p:['back'],s:['biceps','grip']},
+ 'dumbbell pullovers':{p:['back','chest'],s:['triceps']},
+ 'close-grip lat pulldown':{p:['back'],s:['biceps']}
+};
+function bodyMusclesForExercise(ex){
+ const n=String(ex?.[0]||'').toLowerCase().trim();
+ return PLAN_MUSCLES[n]||{p:[],s:[]};
+}
+function addMuscleXP(totals,recent,inWindow,muscles,base){
+ if(!(base>0))return;
+ const second=Math.round(base*XP_RULES.secondaryShare);
+ for(const g of muscles.p||[])if(g in totals){totals[g]+=base;if(inWindow)recent[g]+=base}
+ for(const g of muscles.s||[])if(g in totals&&!(muscles.p||[]).includes(g)){totals[g]+=second;if(inWindow)recent[g]+=second}
+}
+function strengthXP(loggedSets,checked){
+ return Math.min(XP_RULES.exerciseCap,Math.min(XP_RULES.maxSets,loggedSets)*XP_RULES.perSet+(checked?XP_RULES.checkBonus:0));
+}
+function activityXP(minutes,intensity){
+ const mins=Number(minutes),rate=XP_RULES.rates[intensity]||XP_RULES.rates.moderate;
+ if(!Number.isFinite(mins)||mins<=0)return 0;
+ return Math.min(XP_RULES.activityCap,Math.round(Math.min(mins,1440)*rate));
+}
+function elevationXP(feet){
+ const ft=Number(feet);
+ if(!Number.isFinite(ft)||ft<=0)return 0;
+ return Math.min(XP_RULES.elevationCap,Math.floor(ft/100)*XP_RULES.elevationPer100ft);
+}
+function validSetCount(sets){
+ return Array.isArray(sets)?sets.filter(x=>x&&Number(x.reps)>0).length:0;
+}
+/* XP earned by one custom workout, as [{muscles,base}] awards. Shared by the body map and the log preview. */
+function customWorkoutAwards(w){
+ const out=[];
+ if(!w||typeof w!=='object')return out;
+ if(w.type==='strength'){
+  for(const ex of Array.isArray(w.exercises)?w.exercises:[]){
+   if(!ex||ex.stretch)continue;
+   const base=strengthXP(validSetCount(ex.sets),false);
+   if(base>0)out.push({muscles:{p:ex.p||[],s:ex.s||[]},base});
+  }
+  return out;
+ }
+ const act=ERA_ACTIVITIES[w.type];if(!act)return out;
+ const muscles=w.type==='other'?{p:Array.isArray(w.muscles)?w.muscles:[],s:[]}:{p:act.p,s:act.s};
+ const base=activityXP(w.minutes,w.intensity||act.intensity);
+ if(base>0)out.push({muscles,base});
+ if(act.elevation){const bonus=elevationXP(w.elevation);if(bonus>0)out.push({muscles:{p:['glutes','quads'],s:[]},base:bonus})}
+ return out;
 }
 function bodyXPData(){
  const xp=Object.fromEntries(BODY_GROUPS.map(g=>[g.key,0]));
  const weekXP=Object.fromEntries(BODY_GROUPS.map(g=>[g.key,0]));
  const cutoff=new Date();cutoff.setHours(0,0,0,0);cutoff.setDate(cutoff.getDate()-27);
+ const inWindow=date=>new Date(date+'T12:00:00')>=cutoff;
  for(const [date,s] of Object.entries(storage.sessions||{})){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!s||typeof s!=='object')continue;
   const dayDate=new Date(date+'T12:00:00');if(!Number.isFinite(dayDate.getTime()))continue;
@@ -907,28 +1005,24 @@ function bodyXPData(){
   // Do not translate old exercise-index layouts into new muscle categories.
   if(['Mon','Wed','Fri'].includes(plan.d)&&s.planRevision!==3)continue;
   for(let i=0;i<plan.ex.length;i++){
-   const ex=plan.ex[i],groups=bodyMusclesForExercise(ex,plan.d);
-   if(groups.length===0)continue;
+   const ex=plan.ex[i],muscles=bodyMusclesForExercise(ex);
+   if(!muscles.p.length)continue;
    const sets=Array.isArray(s.sets?.[i])?s.sets[i]:[];
-   const loggedSets=ex[2]==='lift'?Math.min(6,sets.filter(x=>x&&Number(x.reps)>0&&x.weight!==''&&x.weight!=null).length):0;
+   const loggedSets=ex[2]==='lift'?sets.filter(x=>x&&Number(x.reps)>0&&x.weight!==''&&x.weight!=null).length:0;
    const checked=s.done?.[i]===true;
    if(!checked&&!loggedSets)continue;
-   // Logging working sets earns more XP than checking a single exercise.
-   const exerciseXP=Math.min(32,loggedSets*9+(checked?6:0));
-   for(const group of groups){
-    xp[group]+=exerciseXP;
-    if(dayDate>=cutoff)weekXP[group]+=exerciseXP;
-   }
+   addMuscleXP(xp,weekXP,dayDate>=cutoff,muscles,strengthXP(loggedSets,checked));
   }
  }
- // Explicit running entries add lower-body XP. Other cardio isn't assumed to be running.
+ // Quick run logs from the reminders panel use the same Run model as a logged run.
  const runLogs=typeof reminderPrefs!=='undefined'?reminderPrefs.runLogs||{}:{};
  for(const [date,minutesRaw] of Object.entries(runLogs)){
-  const mins=Number(minutesRaw);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(mins)||mins<=0)continue;
-  const earned=Math.min(35,Math.round(mins*.8));
-  xp.quads+=earned;xp.calves+=earned;
-  if(new Date(date+'T12:00:00')>=cutoff){weekXP.quads+=earned;weekXP.calves+=earned}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;
+  addMuscleXP(xp,weekXP,inWindow(date),ERA_ACTIVITIES.run,activityXP(minutesRaw,'moderate'));
+ }
+ for(const w of Array.isArray(storage.custom)?storage.custom:[]){
+  if(!w||!/^\d{4}-\d{2}-\d{2}$/.test(w.date||''))continue;
+  for(const award of customWorkoutAwards(w))addMuscleXP(xp,weekXP,inWindow(w.date),award.muscles,award.base);
  }
  const total=Object.values(xp).reduce((a,b)=>a+b,0);
  return {xp,weekXP,total};
@@ -946,7 +1040,7 @@ function renderBodyProgress(){
  $('bodyNextLevel').textContent=overall.current+' / '+overall.needed+' XP';
  $('bodyLevelFill').style.width=overall.percent+'%';
  const map=$('bodyMapStats');map.replaceChildren();
- const layout=['biceps','shoulders','core','triceps','quads','hamstrings','calves','back','chest','grip'];
+ const layout=['biceps','shoulders','core','triceps','quads','hamstrings','glutes','hips','calves','back','chest','grip'];
  for(const key of layout){
   const meta=BODY_GROUPS.find(g=>g.key===key),tier=bodyTier(xp[key]);
   const card=make('button',{class:'muscleCallout'+(selectedBodyMuscle===key?' isSelected':''),type:'button','aria-label':meta.name+' level '+tier.level+' '+tier.percent+' percent to next level'},map);
@@ -974,7 +1068,7 @@ function renderBodyProgress(){
   $('bodyDetailCopy').textContent=xp[meta.key]+' total XP · '+weekXP[meta.key]+' XP earned in the past 28 days. Earn more by logging exercises that train this muscle group.';
  }else detail.hidden=true;
 }
-$('bodyInfo').onclick=()=>alert('Body XP comes from the exercises and sets you log. Each 200 XP advances a muscle level. Percentages track progress to the next level, not actual muscle growth or body fat. Training balance uses the past 28 days.');
+$('bodyInfo').onclick=()=>alert('Body XP comes from the exercises, sets and workouts you log. Main muscles earn full XP and supporting muscles earn half. Each 200 XP advances a muscle level. Percentages track progress to the next level, not actual muscle growth or body fat. Training balance uses the past 28 days.');
 $('bodyInsight').onclick=()=>{const stats=bodyXPData().weekXP;const sorted=BODY_GROUPS.slice().sort((a,b)=>stats[a.key]-stats[b.key]);selectedBodyMuscle=sorted[0].key;renderBodyProgress();$('bodyDetail').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('bodyFront').onclick=()=>{$('bodyFigure').src='./body-figure.svg';$('bodyFront').setAttribute('aria-pressed','true');$('bodyBack').setAttribute('aria-pressed','false')};
 $('bodyBack').onclick=()=>{$('bodyFigure').src='./body-figure-back.svg';$('bodyFront').setAttribute('aria-pressed','false');$('bodyBack').setAttribute('aria-pressed','true')};
@@ -1290,4 +1384,4 @@ function renderEraWork(mode){
 
 renderNutrition();
 render();
-</script></body></html>
+</script><script src="./custom-workouts.js"></script></body></html>
