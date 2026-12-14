@@ -23,6 +23,7 @@
 ## XP rules (v1.13)
 - **Main muscles get full XP and supporting muscles get half.** Before v1.13, every listed muscle got the same XP.
 - **Strength:** 9 XP per set with reps (max 6 sets), plus 6 XP for checking off a plan exercise. Capped at 32 per exercise. Weight is optional for custom logs, so bodyweight work counts.
+- **Timed blocks** inside a lifting workout (wall time, HIIT) use the activity formula below.
 - **Activities:** minutes × effort (easy 0.6, moderate 0.8, hard 1.0), capped at 45 per workout. Moderate 45 minutes gives about the same XP as the old run log.
 - **Elevation:** 1 XP per 100 ft of gain goes to glutes and quads, up to 20. This applies to hikes, runs, walks, bikes and snowshoeing.
 - **No XP** for warm-ups, cool-downs, mobility, rest or stretches. This matches the original app.
@@ -54,6 +55,7 @@ Each checked strength item counts as its 3 sets (27 XP to main muscles). The run
 | Swim | Back, Shoulders | Chest, Triceps, Core |
 | Row | Back, Quads | Glutes, Hamstrings, Biceps, Core |
 | Yoga | Core | Shoulders, Hips |
+| Boxing | Shoulders, Core | Back, Chest, Triceps, Calves |
 | Other | You pick | — |
 
 ## Audit of the built-in plan (fixed in v1.13)
@@ -78,7 +80,7 @@ Glutes and Hips are new groups on the body map, so existing history now earns XP
 - **Calves removed** as a supporting muscle on squats, deadlifts, leg press, hip thrusts, bridges and swings. Calves only stabilise in these. They're kept for lunges, step-ups and jumps.
 - **Box jumps, tuck jumps and hops** changed from hamstring-primary to quads and glutes.
 - **Grip added** to pull-ups and chin-ups.
-- **Specific fixes:** Barbell Deadlift (was lower-back only), Mountain Climbers (core is primary), Kettlebell Thruster (legs are a main mover).
+- **Specific fixes:** Barbell Deadlift (was lower-back only), Mountain Climbers (core is primary), Kettlebell Thruster (legs are a main mover), Dumbbell Floor Press (chest is a main mover, not only triceps), Hanging Leg Raise (grip added).
 - **Duplicate muscles removed.**
 
 Every changed entry is listed below as primary / secondary.
@@ -115,6 +117,7 @@ Every changed entry is listed below as primary / secondary.
 | Deadlift with Bands | lower back / forearms, glutes, hamstrings, middle back, quadriceps, traps | lower back, glutes / forearms, hamstrings, middle back, quadriceps, traps | Hip hinges and bridges are glute-dominant. |
 | Deadlift with Chains | lower back / forearms, glutes, hamstrings, middle back, quadriceps, traps | lower back, glutes / forearms, hamstrings, middle back, quadriceps, traps | Hip hinges and bridges are glute-dominant. |
 | Deficit Deadlift | lower back / forearms, glutes, hamstrings, middle back, quadriceps, traps | lower back, glutes / forearms, hamstrings, middle back, quadriceps, traps | Hip hinges and bridges are glute-dominant. |
+| Dumbbell Floor Press | triceps / chest, shoulders | chest, triceps / shoulders | A floor press is a chest press with a shortened range; chest and triceps share the work. |
 | Dumbbell Lunges | quadriceps / calves, glutes, hamstrings | quadriceps, glutes / calves, hamstrings | Glutes are a prime mover in squats, lunges and leg press. |
 | Dumbbell Rear Lunge | quadriceps / calves, glutes, hamstrings | quadriceps, glutes / calves, hamstrings | Glutes are a prime mover in squats, lunges and leg press. |
 | Dumbbell Squat | quadriceps / calves, glutes, hamstrings, lower back | quadriceps, glutes / hamstrings, lower back | Glutes are a prime mover in squats, lunges and leg press; calves only stabilise here. |
@@ -132,6 +135,7 @@ Every changed entry is listed below as primary / secondary.
 | Good Morning off Pins | hamstrings / abdominals, glutes, lower back | hamstrings, glutes / abdominals, lower back | Hip hinges and bridges are glute-dominant. |
 | Hack Squat | quadriceps / calves, glutes, hamstrings | quadriceps, glutes / hamstrings | Glutes are a prime mover in squats, lunges and leg press; calves only stabilise here. |
 | Hanging Bar Good Morning | hamstrings / abdominals, glutes, lower back | hamstrings, glutes / abdominals, lower back | Hip hinges and bridges are glute-dominant. |
+| Hanging Leg Raise | abdominals / — | abdominals / forearms | Hanging from the bar loads grip. |
 | Hurdle Hops | hamstrings / abductors, adductors, calves, glutes, hamstrings | quadriceps, glutes / hamstrings, abductors, adductors, calves | Jumps are driven by quads and glutes. |
 | Jefferson Squats | quadriceps / calves, glutes, hamstrings, lower back, traps | quadriceps, glutes / hamstrings, lower back, traps | Glutes are a prime mover in squats, lunges and leg press; calves only stabilise here. |
 | Jerk Dip Squat | quadriceps / abdominals, calves | quadriceps / abdominals | Calves only stabilise here. |

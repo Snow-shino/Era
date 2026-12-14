@@ -4,7 +4,7 @@
 (function(){
  if(!Array.isArray(storage.custom))storage.custom=[];
  const GROUP_NAME=Object.fromEntries(BODY_GROUPS.map(g=>[g.key,g.name]));
- const ORDER=['hike','run','walk','bike','climb','ski','snowshoe','swim','row','yoga','strength','other'];
+ const ORDER=['hike','run','walk','bike','climb','ski','snowshoe','swim','row','yoga','boxing','strength','other'];
  const TYPE_META=Object.assign({strength:{name:'Lifting',icon:'🏋'}},ERA_ACTIVITIES);
  const ALIASES={rdl:'romanian deadlift',ohp:'overhead press',db:'dumbbell',bb:'barbell',kb:'kettlebell',pullup:'pullups',pushup:'pushups',bench:'bench press',dips:'dips'};
  // Everyday gym staples float to the top of search results.
@@ -81,7 +81,7 @@
   return {weight,reps};
  }
  function isPR(ex,date,hist){
-  if(ex.stretch)return false;
+  if(ex.stretch||ex.timed)return false;
   const sets=(ex.sets||[]).filter(st=>Number(st.reps)>0);if(!sets.length)return false;
   const prior=hist.filter(h=>h.date<date);if(!prior.length)return false; // first log is a baseline, not a PR
   const best=bestBefore(hist,date);
@@ -116,7 +116,7 @@
    if(w.minutes)bits.push(w.minutes+' min');
    if(w.distance)bits.push(w.distance+' mi');
    if(w.elevation)bits.push(Number(w.elevation).toLocaleString()+' ft gain');
-   if(w.type==='strength')bits.push((w.exercises||[]).length+' exercise'+((w.exercises||[]).length===1?'':'s'));
+   if(w.type==='strength')bits.push((w.exercises||[]).length+' item'+((w.exercises||[]).length===1?'':'s'));
    make('strong',{text:meta.name+(w.title?' · '+w.title:'')},body);
    make('span',{class:'loggedMeta',text:bits.join(' · ')},body);
    make('span',{class:'loggedXp',text:xpLine(w)},body);
@@ -173,6 +173,22 @@
  function drawSheet(){
   const root=$('logBody');root.replaceChildren();
   const w=draft,act=ERA_ACTIVITIES[w.type];
+  if(typeof ERA_ROUTINES!=='undefined'){
+   const lab=make('label',{class:'logField routinePick'},root);make('span',{text:'Start from a routine'},lab);
+   const sel=make('select',{'aria-label':'Start from a routine'},lab);
+   make('option',{value:'',text:w.routine?'— keep current —':'None, log from scratch'},sel);
+   const groups={};
+   for(const r of ERA_ROUTINES){const g=groups[r.group]||(groups[r.group]=make('optgroup',{label:r.group},sel));make('option',{value:r.id,text:r.name},g)}
+   sel.value='';
+   sel.onchange=()=>{const r=ERA_ROUTINES.find(x=>x.id===sel.value);if(r)applyRoutine(r)};
+   const r=ERA_ROUTINES.find(x=>x.id===w.routine);
+   if(r){
+    const g=make('details',{class:'routineGuide'},root);g.open=!!r.guide;
+    make('summary',{text:r.name},g);
+    make('p',{class:'fine',text:r.focus},g);
+    if(r.guide){const ol=make('ol',{},g);r.guide.forEach(t=>make('li',{text:t},ol))}
+   }
+  }
   // type picker
   const types=make('div',{class:'typeGrid',role:'radiogroup','aria-label':'Workout type'},root);
   for(const t of ORDER){
@@ -223,19 +239,29 @@
    const t=make('div',{},top);
    make('strong',{text:ex.name},t);
    make('div',{class:'fine',text:ex.stretch?'Stretch · no muscle XP':muscleText(ex)},t);
-   const hist=exerciseHistory(ex.name,editingId),prev=hist.filter(h=>h.date<=w.date).slice(-1)[0];
-   if(prev&&!ex.stretch)make('div',{class:'exLast',text:'Last ('+shortDate(prev.date)+'): '+fmtSets(prev.sets)},t);
-   if(!ex.stretch){const best=bestBefore(hist,'9999-12-31');if(best.weight>0)make('div',{class:'exLast',text:'Best: '+best.weight+' lb'},t)}
+   const hist=ex.timed?[]:exerciseHistory(ex.name,editingId),prev=hist.filter(h=>h.date<=w.date).slice(-1)[0];
+   if(prev&&!ex.stretch&&!ex.timed)make('div',{class:'exLast',text:'Last ('+shortDate(prev.date)+'): '+fmtSets(prev.sets)},t);
+   if(!ex.stretch&&!ex.timed){const best=bestBefore(hist,'9999-12-31');if(best.weight>0)make('div',{class:'exLast',text:'Best: '+best.weight+' lb'},t)}
    const prTag=make('div',{class:'exPr','aria-live':'polite'},t);prTag.dataset.ex=String(i);
    const rm=make('button',{class:'iconbtn',type:'button','aria-label':'Remove '+ex.name,text:'×'},top);
    rm.onclick=()=>{w.exercises.splice(i,1);drawSheet()};
+   if(ex.target||ex.note)make('div',{class:'exTarget',text:[ex.target?'Target: '+(ex.sets?.length||'')+' × '+ex.target:'',ex.note||''].filter(Boolean).join(' · ')},t);
+   if(ex.timed){
+    const row=make('div',{class:'exTimed'},card);
+    const lab=make('label',{class:'logField'},row);make('span',{text:'Minutes'},lab);
+    const inp=make('input',{type:'number',min:'0',max:'600',step:'1',inputmode:'numeric','aria-label':ex.name+' minutes'},lab);
+    inp.value=ex.minutes??'';inp.oninput=()=>{ex.minutes=inp.value===''?'':Number(inp.value);updatePreview()};
+    if(ex.p?.length){const chips=make('div',{class:'logChips',role:'group','aria-label':ex.name+' effort'},row);
+     for(const [v,label] of [['easy','Easy'],['moderate','Moderate'],['hard','Hard']]){const c=make('button',{class:'chip',type:'button','aria-pressed':String(ex.intensity===v),text:label},chips);c.onclick=()=>{ex.intensity=v;drawSheet()}}}
+    return;
+   }
    const table=make('div',{class:'exSets'},card);
    if(ex.sets.length){const h=make('div',{class:'exSetRow exSetHead','aria-hidden':'true'},table);for(const t of ['','Reps / sec','Weight (lb)',''])make('span',{class:'fine',text:t},h)}
    ex.sets.forEach((st,j)=>{
     const row=make('div',{class:'exSetRow'},table);
     make('span',{class:'fine',text:'Set '+(j+1)},row);
     for(const [k,label,step] of [['reps','Reps or sec','1'],['weight','lb','0.5']]){
-     const inp=make('input',{type:'number',min:'0',max:k==='reps'?'1000':'2000',step,inputmode:k==='reps'?'numeric':'decimal',placeholder:label,'aria-label':ex.name+' set '+(j+1)+' '+label},row);
+     const inp=make('input',{type:'number',min:'0',max:k==='reps'?'1000':'2000',step,inputmode:k==='reps'?'numeric':'decimal',placeholder:k==='reps'&&ex.target?ex.target:label,'aria-label':ex.name+' set '+(j+1)+' '+label},row);
      inp.value=st[k]??'';inp.oninput=()=>{st[k]=inp.value===''?'':Number(inp.value);updatePreview()};
     }
     const x=make('button',{class:'iconbtn',type:'button','aria-label':'Remove set '+(j+1),text:'−'},row);
@@ -283,6 +309,16 @@
    draft.exercises.push({id:'custom-'+uid(),name,p:[...picked],s:[],custom:true,sets:[{reps:'',weight:''}]});drawSheet();
   };
  }
+ function applyRoutine(r){
+  const keep={date:draft.date,notes:draft.notes,id:draft.id};
+  draft=Object.assign(blank(r.type),keep,{type:r.type,routine:r.id,title:r.name.replace(/^Day \d+ · /,'').replace(/^Boxing workout (\d) · .*/,'Boxing $1').slice(0,60)});
+  if(r.intensity)draft.intensity=r.intensity;
+  if(r.minutes)draft.minutes=r.minutes;
+  if(r.items)draft.exercises=r.items.map(it=>it.timed
+   ?{id:'routine-'+uid(),name:it.name,timed:true,minutes:it.minutes,intensity:it.intensity,p:it.p,s:it.s,note:it.note||''}
+   :{id:'routine-'+uid(),name:it.name,p:it.p,s:it.s,target:it.target,note:it.note||'',sets:Array.from({length:it.sets},()=>({reps:'',weight:''}))});
+  drawSheet();
+ }
  function updatePreview(){
   if(draft?.type==='strength')sheet.querySelectorAll('.exPr').forEach(tag=>{const ex=draft.exercises[Number(tag.dataset.ex)];tag.textContent=ex&&isPR(ex,draft.date,exerciseHistory(ex.name,editingId))?'🏆 New PR':''});
   const el=$('logPreview');if(!el||!draft)return;
@@ -318,7 +354,8 @@
   const act=ERA_ACTIVITIES[w.type];
   if(act){out.intensity=XP_RULES.rates[w.intensity]?w.intensity:act.intensity;if(act.distance)out.distance=num(w.distance,500);if(act.elevation)out.elevation=num(w.elevation,30000)}
   if(w.type==='other')out.muscles=w.muscles.filter(g=>GROUP_NAME[g]);
-  if(w.type==='strength')out.exercises=w.exercises.map(ex=>Object.assign({},ex,{sets:ex.sets.map(st=>({reps:num(st.reps,1000),weight:num(st.weight,2000)})).filter(st=>st.reps!==''||st.weight!=='')}));
+  if(w.routine)out.routine=w.routine;
+  if(w.type==='strength')out.exercises=w.exercises.map(ex=>ex.timed?Object.assign({},ex,{minutes:num(ex.minutes,600),intensity:XP_RULES.rates[ex.intensity]?ex.intensity:'moderate'}):Object.assign({},ex,{sets:(ex.sets||[]).map(st=>({reps:num(st.reps,1000),weight:num(st.weight,2000)})).filter(st=>st.reps!==''||st.weight!=='')}));
   return out;
  }
  function saveDraft(){

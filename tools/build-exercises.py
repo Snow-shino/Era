@@ -12,6 +12,8 @@ def setm(x,p,s,why):
 OVERRIDE={
  'Barbell Deadlift':(['hamstrings','glutes','lower back'],['quadriceps','forearms','lats','middle back','traps'],'Conventional deadlift is a hip-extension lift: glutes, hamstrings and spinal erectors are all prime movers.'),
  'Mountain Climbers':(['abdominals'],['quadriceps','shoulders','chest'],'Trunk stabilisation is the main demand; legs and shoulders assist.'),
+ 'Dumbbell Floor Press':(['chest','triceps'],['shoulders'],'A floor press is a chest press with a shortened range; chest and triceps share the work.'),
+ 'Hanging Leg Raise':(['abdominals'],['forearms'],'Hanging from the bar loads grip.'),
  'Kettlebell Thruster':(['shoulders','quadriceps'],['glutes','triceps'],'Thruster drives from a squat, so legs are a prime mover.'),
 }
 for x in d:
