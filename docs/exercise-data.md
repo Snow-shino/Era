@@ -34,6 +34,8 @@ XP from challenges is worked out from your logs, so each one pays once and nothi
 - **Daily (two a day):** full Daily Grind +10 (Mon–Sat) plus one of: protein goal +4 to every muscle (Mon, Sun), dyno you haven't stuck before +20, tap to claim (Tue), finish the session +15 to that day's muscles (Wed, Fri), water goal +3 to every muscle (Thu), extra run/hike/ride 20+ min +10 (Sat), recovery walk 20+ min +10 (Sun).
 - **Weekly (Mon–Sun):** Daily Grind 6/6 +25 · protein goal 6 of 7 days +8 to every muscle · 4 plan sessions +10 to every muscle · 4 weigh-ins +4 to every muscle · dead hang 5 sec longer than last week's best +25 to grip.
 - **Monthly tests:** max dead hang, max pull-ups, broad jump, plank. First result +15, then +40 for a new record once per 4-week phase.
+- **Steps:** a third daily challenge every day: hit your step goal (default 8,000) for +8 to calves and glutes. Log steps on the Today card after 5 PM, or the next morning.
+- **Habit streaks:** steps (+6 to +75 to legs), protein and water (+2 to +25 to every muscle) at 3, 7, 14, 30, 60 and 100 days in a row.
 - **Daily Grind streak:** milestones at 3, 6, 12, 24, 48 and 96 days (+10 to +80). Sundays don't count or break it.
 - No XP for losing weight or eating less, and no penalties.
 

@@ -60,6 +60,22 @@
   {const tw=storage.weights?.[st.date];const b=make('button',{class:'todayTile weighTile'+(tw?' full':''),type:'button','aria-label':tw?'Weight today '+tw+' pounds. Tap to change.':'Log today’s weight'},tiles);
    make('span',{class:'weighIcon','aria-hidden':'true',text:'⚖'},b);const t=make('span',{class:'tileText'},b);make('strong',{text:tw?String(tw):'—'},t);make('span',{text:tw?'lb today':'weigh in'},t);
    b.onclick=()=>{window.eraLogWeight?.();renderToday()}}
+  {
+   if(!storage.steps||typeof storage.steps!=='object')storage.steps={};
+   const goal=Number(storage.stepGoal)||8000,h=new Date().getHours(),yd=iso(new Date(Date.now()-864e5));
+   const target=h>=17?st.date:(!storage.steps[yd]?yd:null);
+   if(target){
+    const have=storage.steps[target];
+    const row=make('div',{class:'stepsRow'},card);
+    const lab=make('label',{class:'stepsLabel'},row);
+    make('span',{text:(target===st.date?'Today’s steps':'Yesterday’s steps')+(have?' · '+(have>=goal?'goal hit ✓':Math.round(have/goal*100)+'% of '+goal.toLocaleString()):' · goal '+goal.toLocaleString())},lab);
+    const inp=make('input',{type:'number',inputmode:'numeric',min:'0',max:'100000',step:'1',placeholder:'From Garmin','aria-label':(target===st.date?'Today’s':'Yesterday’s')+' steps'},lab);
+    if(have)inp.value=have;
+    const b=make('button',{class:'btn small main',type:'button',text:have?'Update':'Save'},row);
+    const go=()=>{const v=Math.round(Number(inp.value));if(inp.value===''||!Number.isFinite(v)||v<0||v>100000){alert('Enter your step count.');return}storage.steps[target]=v;save();buzz();showToast(v>=goal?'👟 Step goal hit: '+v.toLocaleString():'👟 '+v.toLocaleString()+' steps saved');render()};
+    b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+   }
+  }
   const nu=nextUp(st);
   const next=make('div',{class:'todayNext'},card);
   if(!nu){make('strong',{text:'Everything for today is done. Nice work.'},next)}

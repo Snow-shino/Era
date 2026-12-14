@@ -41,8 +41,11 @@
   bonus:{name:'Log an extra run, hike or ride (20+ min)',xp:10,muscles:{p:['quads','glutes','calves'],s:['hamstrings']},check:d=>!!extra(d,['run','hike','bike','walk','snowshoe','ski','row','swim'],20)},
   walk:{name:'Recovery walk or hike (20+ min)',xp:10,muscles:{p:['calves','glutes'],s:['quads','hamstrings']},check:d=>!!extra(d,['walk','hike','snowshoe'],20)}
  };
+ const stepGoal=()=>Number(storage.stepGoal)||8000;
+ const stepsHit=d=>Number(storage.steps?.[d])>=stepGoal();
+ D.steps={name:'',xp:8,muscles:{p:['calves','glutes'],s:['quads','hamstrings']},check:stepsHit};
  const DAILY_BY_DAY={Mon:['grind','protein'],Tue:['grind','dyno'],Wed:['grind','session'],Thu:['grind','water'],Fri:['grind','session'],Sat:['grind','bonus'],Sun:['walk','protein']};
- const dailyFor=d=>(DAILY_BY_DAY[codeOf(d)]||[]).map(k=>{const c=D[k],key=k+':'+d;const done=c.manual?claimed(key):c.check(d);return {k,key,date:d,name:c.name,xp:c.xp,manual:!!c.manual,done,muscles:c.muscles||dayMuscles(d)}});
+ const dailyFor=d=>[...(DAILY_BY_DAY[codeOf(d)]||[]),'steps'].map(k=>{const c=D[k],key=k+':'+d;const done=c.manual?claimed(key):c.check(d);return {k,key,date:d,name:k==='steps'?'Hit '+stepGoal().toLocaleString()+' steps (log them tonight)':c.name,xp:c.xp,manual:!!c.manual,done,muscles:c.muscles||dayMuscles(d)}});
 
  /* ---------- weekly quests (Mon–Sun) ---------- */
  const weekDays=mon=>Array.from({length:7},(_,i)=>addDays(mon,i));
@@ -55,6 +58,8 @@
   q.push({k:'grind6',name:'Daily Grind 6/6',need:6,have:count(grindFull),xp:25,muscles:GRIND_M,doneOn:firstWhere(grindFull,6)});
   q.push({k:'protein6',name:'Protein goal on 6 of 7 days',need:6,have:count(proteinHit),xp:8,muscles:ALL,doneOn:firstWhere(proteinHit,6)});
   q.push({k:'sessions4',name:'Finish 4 plan sessions',need:4,have:count(sessionDone),xp:10,muscles:ALL,doneOn:firstWhere(sessionDone,4)});
+  const stepGoal=Number(storage.stepGoal)||8000,stepHit=d=>Number(storage.steps?.[d])>=stepGoal;
+  q.push({k:'steps5',name:'Hit '+stepGoal.toLocaleString()+' steps on 5 days',need:5,have:count(stepHit),xp:12,muscles:{p:['calves','glutes'],s:['quads','hamstrings']},doneOn:firstWhere(stepHit,5)});
   q.push({k:'weigh4',name:'Weigh in 4 times',need:4,have:count(weighed),xp:4,muscles:ALL,doneOn:firstWhere(weighed,4)});
   const last=hangMax(weekDays(addDays(mon,-7))),target=last?last+5:35,best=hangMax(days);
   const hangDay=days.find(d=>(Number(storage.grind?.[d]?.hangSec)||0)>=target)||null;
@@ -84,6 +89,22 @@
   return out;
  }
 
+ /* ---------- habit streaks: steps, protein and water count every day ---------- */
+ const HABITS=[
+  {k:'steps',icon:'👟',name:'Steps',check:stepsHit,muscles:{p:['calves','glutes'],s:['quads','hamstrings']},ms:[[3,6],[7,12],[14,20],[30,35],[60,50],[100,75]]},
+  {k:'protein',icon:'🥩',name:'Protein',check:proteinHit,muscles:ALL,ms:[[3,2],[7,4],[14,8],[30,12],[60,18],[100,25]]},
+  {k:'water',icon:'💧',name:'Water',check:waterHit,muscles:ALL,ms:[[3,2],[7,3],[14,6],[30,10],[60,15],[100,20]]}
+ ];
+ function habitStreak(h){
+  const first=Object.keys(h.k==='steps'?storage.steps||{}:storage.nutrition||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort()[0];
+  const awards=[];let run=0;
+  if(first)for(let d=first;d<=todayIso();d=addDays(d,1)){
+   if(h.check(d)){run++;const m=h.ms.find(x=>x[0]===run);if(m)awards.push({id:'streak-'+h.k+':'+d,date:d,muscles:h.muscles,base:m[1]})}
+   else if(d<todayIso()&&!(h.k==='steps'&&d===addDays(todayIso(),-1)&&!(Number(storage.steps?.[d])>0)))run=0; // today (and yesterday's unlogged steps) are still in progress
+  }
+  return {current:run,next:h.ms.find(x=>x[0]>run),awards};
+ }
+
  /* ---------- Daily Grind streak (Sundays don't count or break it) ---------- */
  const MILESTONES=[[3,10],[6,15],[12,25],[24,40],[48,60],[96,80]];
  function streakInfo(){
@@ -109,7 +130,7 @@
    for(let d=first;d<=todayIso();d=addDays(d,1))for(const c of dailyFor(d))if(c.done)out.push({id:c.key,date:d,muscles:c.muscles,base:c.xp});
    for(let m=iso(monday(new Date(first+'T12:00:00')));m<=todayIso();m=addDays(m,7))for(const q of weeklyFor(m))if(q.done)out.push({id:q.key,date:q.doneOn,muscles:q.muscles,base:q.xp});
   }
-  out.push(...testAwards(),...streakInfo().awards);
+  out.push(...testAwards(),...streakInfo().awards,...HABITS.flatMap(h=>habitStreak(h).awards));
   return out;
  };
  const xpText=(base,m)=>{const n=(m.p||[]).length;return '+'+base+' XP'+(n===BODY_GROUPS.length?' to every muscle':n?' · '+m.p.map(g=>BODY_GROUPS.find(x=>x.key===g)?.name).join(', '):'')};
@@ -136,8 +157,10 @@
   card.replaceChildren();
   const head=make('div',{class:'heading'},card);
   make('h2',{id:'chTitle',text:'Challenges'},head);
-  make('span',{class:'pill streakPill'+(st.current?' hot':''),text:'🔥 '+st.current+'-day streak'},head);
-  if(st.next)make('p',{class:'fine',text:'Finish the Daily Grind '+(st.next[0]-st.current)+' more day'+(st.next[0]-st.current===1?'':'s')+' in a row for +'+st.next[1]+' XP. Sundays don’t break it.'},card);
+  make('span',{class:'pill streakPill'+(st.current?' hot':''),text:'🔥 Grind '+st.current},head);
+  const sr=make('div',{class:'streakRow','aria-label':'Streaks'},card);
+  for(const h of HABITS){const hs=habitStreak(h);make('span',{class:'pill streakPill'+(hs.current?' hot':''),title:hs.next?hs.next[0]-hs.current+' more days for +'+hs.next[1]+' XP':'',text:h.icon+' '+h.name+' '+hs.current},sr)}
+  if(st.next)make('p',{class:'fine',text:'Finish the Daily Grind '+(st.next[0]-st.current)+' more day'+(st.next[0]-st.current===1?'':'s')+' in a row for +'+st.next[1]+' XP. Sundays don’t break it. Steps, protein and water streaks pay XP at 3, 7, 14, 30, 60 and 100 days.'},card);
   make('div',{class:'logLabel',text:'TODAY'},card);
   for(const c of daily)row(card,{name:c.name,done:c.done,xp:c.xp,muscles:c.muscles,manual:c.manual,onClaim:()=>{storage.challenges.claims[c.key]=!c.done;if(!storage.challenges.claims[c.key])delete storage.challenges.claims[c.key];save();refresh()}});
   make('div',{class:'logLabel',text:'THIS WEEK'},card);
