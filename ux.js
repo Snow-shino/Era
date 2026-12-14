@@ -39,7 +39,7 @@
  function scrollToEl(el){if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
  function nextUp(st){
   for(const item of st.gItems)if(st.gDone[item.key]!==true)return {kind:'grind',label:item.name,detail:item.dayDetail?.[st.code]||item.detail,key:item.key};
-  const order=({Mon:[0,9,10,11,1,2,3,4,5,12,6,7,8],Tue:[0,5,6,7,1,8,2,3,4],Thu:[0,6,7,1,8,9,2,3,4,5],Fri:[0,1,2,3,9,6,10,7,8]})[st.code]||st.plan.ex.map((_,i)=>i);
+  const order=DISPLAY_ORDER[st.code]||st.plan.ex.map((_,i)=>i);
   for(const i of order){if(!st.vis.includes(i)||st.s.done?.[i])continue;const ex=st.plan.ex[i];return {kind:'session',label:ex[0],detail:ex[1],ix:i,lift:ex[2]==='lift'}}
   return null;
  }

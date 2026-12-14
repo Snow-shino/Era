@@ -116,6 +116,7 @@
   const meals=make('div',{class:'planMeals'},planPanel);make('h3',{text:'A training day'},meals);
   for(const [name,share,food] of split){const m=make('div',{class:'nutrition-meal'},meals);make('b',{text:name+(share?' · ~'+Math.round(t.protein*share/5)*5+' g protein':'')},m);make('p',{text:food},m)}
   make('p',{class:'fine',text:'Rest day (Sunday): same protein, skip the pre-training snack and keep rice/pasta portions smaller.'},meals);
+  make('p',{class:'fine',text:'Tuesday is dyno day: don’t cut that day. Eat the pre-climb snack and a normal dinner; take your deficit on other days so you jump fresh.'},meals);
   // weigh-in
   const wi=make('div',{class:'weighIn'},planPanel);make('h3',{text:'Weigh-in'},wi);
   const row=make('div',{class:'weighRow'},wi);

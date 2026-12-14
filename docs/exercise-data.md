@@ -58,6 +58,13 @@ Each checked strength item counts as its 3 sets (27 XP to main muscles). The run
 | Boxing | Shoulders, Core | Back, Chest, Triceps, Calves |
 | Other | You pick | — |
 
+## Plan changes in v1.17 (lose weight, jump higher, get stronger, grip)
+- Tuesday is dyno day: deadpoints, then no-impact dynos (touch and let go), then full dynos with cues. Pull-up progression moved to Wed/Fri/Sat so arms are fresh.
+- Wednesday adds box jumps (3 × 4 max height) before the split squats, while legs are fresh.
+- Daily Grind squat jumps: 3 × 5 max height with full reset (power, not conditioning); 3 × 3 easy on Thursday.
+- Friday adds farmer's carries for crushing grip with no finger-pulley strain.
+- Nutrition: no deficit on Tuesday so you jump fresh.
+
 ## Plan changes in v1.16 (for results)
 - Monday shoulder and arm circuits: 2 → 3 rounds (more weekly volume where you want growth). Reverse wrist curls added to balance all the gripping from climbing.
 - Friday: dumbbell pullovers → face pulls; assisted pull-ups → seated dumbbell shoulder press (pull-ups now happen in the Daily Grind). This evens out pushing vs pulling.

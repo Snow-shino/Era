@@ -28,7 +28,7 @@
   make('div',{class:'eyebrow',text:'DAILY GRIND · NON-NEGOTIABLE'},t);
   make('h2',{id:'grindTitle',text:'Morning activation'},t);
   make('span',{class:'pill'+(count===items.length?' grindDone':''),text:count===items.length?'Done ✓':count+'/'+items.length},head);
-  make('p',{class:'fine',text:'First thing after waking up, Mon–Sat.'+(items.some(x=>x.pullup)?' Pull-up progression today.':' No pull-up progression today (Tue, Thu, Sat).')},card);
+  make('p',{class:'fine',text:'First thing after waking up, Mon–Sat.'+(items.some(x=>x.pullup)?' Pull-up progression today.':' No pull-up progression today ('+GRIND_PULLUP_DAYS.join(', ')+').')},card);
   const bar=make('div',{class:'bar'},card);const fill=make('div',{},bar);fill.style.width=Math.round(count/items.length*100)+'%';
   const complete=count===items.length;
   if(complete&&openDate!==date){const show=make('button',{class:'btn small',type:'button',text:'Show checklist','aria-expanded':'false'},card);show.onclick=()=>{openDate=date;renderGrind()};return}
