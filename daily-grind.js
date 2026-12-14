@@ -38,7 +38,8 @@
    const row=make('div',{class:'grindRow'+(done[item.key]?' isDone':'')},card);
    const copy=make('div',{class:'grindCopy'},row);
    make('div',{class:'ex-title',text:item.name},copy);
-   make('div',{class:'hint',text:item.detail},copy);
+   const code=PLAN[(new Date(date+'T12:00:00').getDay()+6)%7].d;
+   make('div',{class:'hint',text:item.dayDetail?.[code]||item.detail},copy);
    if(item.seconds){
     const prev=lastHang(date);
     const lab=make('label',{class:'grindSec'},copy);

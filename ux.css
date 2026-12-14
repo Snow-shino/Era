@@ -1,0 +1,76 @@
+/* Era v1.16 — layout and one-tap UI */
+.hint{font-size:12.5px}
+.fine{font-size:12px}
+/* Today */
+.todayCard{margin:12px 0 4px;padding:14px}
+.todayHead{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.todayHead h2{margin:0;font-size:22px}
+.todayTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px}
+.todayTile{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--stroke);border-radius:14px;padding:9px 4px 8px;color:var(--text);min-height:96px}
+.todayTile svg{width:44px;height:44px;transform:rotate(-90deg)}
+.todayTile .ringBg{fill:none;stroke:#363b47;stroke-width:5}
+.todayTile .ringFg{fill:none;stroke:var(--orange);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .4s}
+.todayTile.full .ringFg{stroke:var(--green)}
+.tileText{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.tileText strong{font-size:15px}
+.tileText span{font-size:11px;color:var(--muted);text-align:center}
+.todayNext{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:11px 12px;border-radius:13px;background:#241c16;border:1px solid #5a3a25}
+.todayNextCopy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.todayNextCopy strong{font-size:15px}
+.todayDo{flex-shrink:0;min-height:46px}
+@media(prefers-reduced-motion:reduce){.todayTile .ringFg{transition:none}}
+/* round checkboxes instead of "Mark done" buttons */
+#exerciseList .done,#dailyGrind .grindRow .done{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;font-size:0;line-height:0;display:inline-flex;align-items:center;justify-content:center;border:2px solid #59606e;background:transparent;flex-shrink:0}
+#exerciseList .done::after,#dailyGrind .grindRow .done::after{content:'';font-size:20px;line-height:1;color:#0d1a14;font-weight:900}
+#exerciseList .done.yes,#dailyGrind .grindRow .done.yes{background:var(--green);border-color:var(--green)}
+#exerciseList .done.yes::after,#dailyGrind .grindRow .done.yes::after{content:'✓'}
+#exerciseList .ex-top,#dailyGrind .grindRow{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#exerciseList .done:active,#dailyGrind .done:active{transform:scale(.92)}
+.blockDone{margin:10px 0 4px;width:100%;min-height:44px}
+.setBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+/* floating log button */
+.eraFab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;width:58px;height:58px;border-radius:50%;border:0;background:var(--orange);color:#1b0f06;font-size:30px;font-weight:600;box-shadow:0 8px 24px #0009;display:flex;align-items:center;justify-content:center}
+.eraFab[hidden]{display:none}
+body.log-open .eraFab,body.nudges-open .eraFab,body.drawer-open .eraFab{display:none}
+/* toast */
+.eraToast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:80;background:#1f2a24;border:1px solid var(--green);color:#e9fff4;padding:11px 16px;border-radius:14px;font-weight:700;font-size:14px;box-shadow:0 10px 30px #000a;transition:opacity .25s,transform .25s;max-width:88vw;text-align:center}
+.eraToast.show{opacity:1;transform:translate(-50%,0)}
+/* nutrition: hide the dashboard row, plan styles */
+body[data-tab=nutrition] .dashboardHero{display:none}
+.quickAdd{margin:10px 0 4px}
+.waterChip{border-color:#3f6a8a}
+.nutritionPlan .logChips{margin:8px 0 10px}
+.planProfile{margin:6px 0 10px}
+.planProfile summary{cursor:pointer;font-weight:700;min-height:28px}
+.planProfile select{background:#111319;color:#fff;border:1px solid #494450;border-radius:9px;padding:10px;font-size:16px;width:100%}
+.planStats{grid-template-columns:repeat(3,1fr)}
+.planMeals h3,.weighIn h3{margin:14px 0 6px}
+.weighRow{display:flex;gap:8px;align-items:center}
+.weighRow input{flex:1;min-width:0;background:#111319;color:#fff;border:1px solid #494450;border-radius:9px;padding:10px;font-size:16px}
+.grocery,.foodGuide{margin-top:10px}
+.grocery summary,.foodGuide>summary{cursor:pointer;font-weight:750;min-height:28px}
+.grocery ul{margin:8px 0 0;padding-left:20px;line-height:1.6}
+.foodGuide .guideInner{background:transparent;border:0;padding:6px 0;margin:0;box-shadow:none}
+/* videos / studio / boards */
+.videoFilters{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}
+.videoFilters input{background:#111319;color:#fff;border:1px solid #494450;border-radius:10px;padding:10px;font-size:16px}
+.videoCard{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.videoCard summary{cursor:pointer;display:flex;flex-direction:column;gap:5px;list-style:none}
+.videoCard summary::-webkit-details-marker{display:none}
+.videoTitle,.groupTitle{font-weight:750}
+.videoMeta{display:flex;gap:5px;flex-wrap:wrap}
+.statusTag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;border:1px solid #485060;color:#cfd5df}
+.st-idea{border-color:#596272}.st-ready{border-color:#6b8cff;color:#c9d6ff}.st-recorded{border-color:#a77bff;color:#e2d4ff}.st-editing{border-color:#ffb547;color:#ffe1b0}.st-scheduled{border-color:#4fc3f7;color:#c9efff}.st-published{border-color:var(--green);color:#cbf6e2}.st-overdue{border-color:#ff6b6b;color:#ffd0d0}
+.nextStatus{align-self:flex-start}
+.studioGroup summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
+.studioGroup.current{border-color:var(--orange)}
+.studioGroup.past{opacity:.8}
+.taskRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px}
+.taskRow input[type=checkbox]{width:22px;height:22px;flex-shrink:0}
+.taskText{background:none;border:0;color:var(--text);text-align:left;flex:1;padding:8px 0;font:inherit;min-height:40px}
+.taskTools{display:flex;gap:6px}
+.taskTools[hidden]{display:none}
+.boardCol{font-size:11px;letter-spacing:1.4px;font-weight:850;color:var(--orange);margin:14px 0 4px;text-transform:uppercase}
+.boardCard{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--stroke);border-radius:11px;padding:8px 10px;margin:5px 0;background:var(--panel2)}
+.boardCard details{flex:1;min-width:0}
+.boardCard summary{cursor:pointer;min-height:28px}

@@ -1,0 +1,162 @@
+/* Era v1.16 — nutrition plan.
+   Protein: 0.8 g per lb of body weight (≈1.8 g/kg), inside the 1.6–2.2 g/kg range shown to support muscle
+   while training, including during fat loss. Calories: Mifflin–St Jeor × 1.55 (training 5–6 days a week),
+   then −15% for fat loss or +8% for muscle gain, never below 1,500 (male) / 1,200 (female).
+   Fat ≈25% of calories, carbs fill the rest. Weekly weigh-ins adjust the plan; the formula is only a starting point. */
+(function(){
+ const P=()=>storage.nutritionPlan||(storage.nutritionPlan={goal:'lose'});
+ if(!storage.weights||typeof storage.weights!=='object'||Array.isArray(storage.weights))storage.weights={};
+ const GOALS={lose:{name:'Lose fat',adj:-.15,rate:'0.5–1% of body weight per week'},maintain:{name:'Recomp / maintain',adj:0,rate:'steady weight, strength going up'},build:{name:'Build muscle',adj:.08,rate:'about 0.25–0.5% per week'}};
+ const QUICK=[['Protein shake',30],['Greek yogurt cup',15],['Chicken 4 oz',30],['Burrito bowl',30],['Protein Alfredo',40],['2 eggs',12]];
+ const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?n:0};
+ function latestWeight(){
+  const d=Object.keys(storage.weights).sort().pop();
+  return d?num(storage.weights[d]):num(P().weightLb);
+ }
+ function targets(){
+  const p=P(),lb=latestWeight();
+  if(!lb)return null;
+  const protein=Math.round(lb*0.8/5)*5;
+  let kcal=null;
+  const inches=num(p.heightFt)*12+num(p.heightIn),age=num(p.age);
+  if(inches&&age&&(p.sex==='male'||p.sex==='female')){
+   const bmr=10*lb*0.45359237+6.25*inches*2.54-5*age+(p.sex==='male'?5:-161);
+   kcal=bmr*1.55*(1+(GOALS[p.goal]||GOALS.lose).adj);
+   kcal=Math.max(p.sex==='male'?1500:1200,Math.round(kcal/50)*50);
+  }
+  const fat=kcal?Math.round(kcal*.25/9):null;
+  const carbs=kcal?Math.max(0,Math.round((kcal-protein*4-fat*9)/4)):null;
+  const water=Math.min(130,Math.max(64,Math.round(lb/2/8)*8));
+  return {lb,protein,kcal,fat,carbs,water};
+ }
+ window.eraProteinTarget=()=>targets()?.protein||100;
+
+ /* weight trend: 7-day average now vs 7-day average two weeks earlier */
+ function trend(){
+  const entries=Object.entries(storage.weights).map(([d,w])=>[d,num(w)]).filter(x=>x[1]).sort();
+  if(entries.length<2)return null;
+  const avg=(from,to)=>{const xs=entries.filter(([d])=>d>from&&d<=to).map(x=>x[1]);return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null};
+  const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+  const now=avg(day(7),day(0)),then=avg(day(21),day(14));
+  if(now==null||then==null)return {now,then:null};
+  return {now,then,perWeek:(now-then)/2,pct:((now-then)/2)/then*100};
+ }
+ function advice(t){
+  if(!t||t.pct==null)return 'Weigh in 3+ mornings a week (after the bathroom, before food). After two weeks you’ll get a clear trend and a recommendation here.';
+  const g=P().goal||'lose',pct=t.pct;
+  const line='Trend: '+(t.perWeek>0?'+':'')+t.perWeek.toFixed(1)+' lb/week ('+(pct>0?'+':'')+pct.toFixed(2)+'%). ';
+  if(g==='lose'){
+   if(pct>-0.25)return line+'Slower than the 0.5–1% target. Cut about 150 calories a day (a smaller dinner portion or skip the evening snack) or add a daily walk, then check again in 2 weeks.';
+   if(pct<-1)return line+'Faster than 1% a week risks losing muscle and climbing power. Add about 150 calories a day, mostly carbs around training.';
+   return line+'Right on target. Keep doing exactly this.';
+  }
+  if(g==='build'){
+   if(pct<0.1)return line+'Not gaining yet. Add about 150 calories a day (an extra shake or a bigger lunch).';
+   if(pct>0.6)return line+'Gaining fast, so more of it will be fat. Pull back about 100–150 calories a day.';
+   return line+'Right on target. Keep going.';
+  }
+  if(Math.abs(pct)>0.3)return line+'Drifting '+(pct>0?'up':'down')+'. Adjust about 100–150 calories a day to hold steady.';
+  return line+'Steady. Keep adding weight or reps in the gym and this becomes a recomp.';
+ }
+
+ /* ---------- rework the Today's nutrition panel ---------- */
+ const waterLabel=$('waterInput')?.closest('label');
+ if(waterLabel){waterLabel.firstChild.textContent='Water (oz)';const w=$('waterInput');w.step='1';w.max='340';w.placeholder='e.g. 16'}
+ $('logNutrition').onclick=()=>{
+  const protein=Number($('proteinInput').value||0),oz=Number($('waterInput').value||0);
+  if(!Number.isFinite(protein)||!Number.isFinite(oz)||protein<0||oz<0||protein>500||oz>340||(!protein&&!oz)){alert('Enter a valid amount of protein (g) or water (oz).');return}
+  nutritionToday().entries.push({protein,water:oz*WATER_ML_PER_OZ,time:new Date().toISOString()});save();
+  $('proteinInput').value='';$('waterInput').value='';renderNutrition();
+ };
+ const todayPanel=$('proteinSum').closest('section');
+ const quick=document.createElement('div');quick.className='quickAdd';
+ todayPanel.querySelector('.bar').after(quick);
+ make('div',{class:'logLabel',text:'ONE-TAP ADD (estimates, check your labels)'},quick);
+ const chips=make('div',{class:'logChips'},quick);
+ const addEntry=(protein,ml,label)=>{nutritionToday().entries.push({protein,water:ml,source:'quick:'+label,time:new Date().toISOString()});save();try{navigator.vibrate?.(12)}catch{}renderNutrition()};
+ for(const [label,g] of QUICK){const c=make('button',{class:'chip',type:'button',text:label+' +'+g+'g'},chips);c.onclick=()=>addEntry(g,0,label)}
+ for(const oz of [8,16]){const c=make('button',{class:'chip waterChip',type:'button',text:'💧 +'+oz+' oz'},chips);c.onclick=()=>addEntry(0,oz*WATER_ML_PER_OZ,oz+'oz')}
+
+ /* ---------- plan panel ---------- */
+ const planPanel=document.createElement('section');planPanel.className='panel nutritionPlan';planPanel.id='nutritionPlan';
+ todayPanel.after(planPanel);
+ function input(parent,label,key,attrs){
+  const l=make('label',{class:'logField'},parent);make('span',{text:label},l);
+  const i=make('input',Object.assign({type:'number',inputmode:'decimal'},attrs),l);i.value=P()[key]??'';
+  i.onchange=()=>{const v=i.value===''?'':Number(i.value);P()[key]=v;save();renderPlan();renderNutrition()};return i;
+ }
+ let profileOpen=null;
+ function renderPlan(){
+  planPanel.replaceChildren();
+  const p=P(),t=targets();
+  const head=make('div',{class:'heading'},planPanel);make('h2',{text:'Your nutrition plan'},head);
+  make('span',{class:'pill',text:(GOALS[p.goal]||GOALS.lose).name},head);
+  const goal=make('div',{class:'logChips',role:'group','aria-label':'Goal'},planPanel);
+  for(const [k,g] of Object.entries(GOALS)){const c=make('button',{class:'chip',type:'button','aria-pressed':String((p.goal||'lose')===k),text:g.name},goal);c.onclick=()=>{p.goal=k;save();renderPlan();renderNutrition()}}
+  const det=make('details',{class:'planProfile'},planPanel);det.open=profileOpen??!t;det.addEventListener('toggle',()=>{profileOpen=det.open});
+  make('summary',{text:t?'Your details':'Add your details to get your targets'},det);
+  const grid=make('div',{class:'logGrid'},det);
+  input(grid,'Body weight (lb)','weightLb',{min:'60',max:'600',step:'0.1'});
+  input(grid,'Age','age',{min:'14',max:'100',step:'1',inputmode:'numeric'});
+  input(grid,'Height (ft)','heightFt',{min:'3',max:'8',step:'1',inputmode:'numeric'});
+  input(grid,'Height (in)','heightIn',{min:'0',max:'11',step:'1',inputmode:'numeric'});
+  const sexL=make('label',{class:'logField'},grid);make('span',{text:'Sex (for the calorie formula)'},sexL);
+  const sex=make('select',{},sexL);for(const [v,l] of [['','—'],['female','Female'],['male','Male']])make('option',{value:v,text:l},sex);sex.value=p.sex||'';sex.onchange=()=>{p.sex=sex.value;save();renderPlan()};
+  make('p',{class:'fine',text:'Weight sets your protein. Age, height and sex add a calorie estimate. All of it stays on this phone.'},det);
+  if(!t)return;
+  const stats=make('div',{class:'stats planStats'},planPanel);
+  const stat=(label,val,sub)=>{const d=make('div',{class:'stat'},stats);make('small',{text:label},d);make('b',{text:val},d);make('small',{text:sub},d)};
+  stat('PROTEIN',t.protein+' g','0.8 g per lb');
+  stat('CALORIES',t.kcal?t.kcal.toLocaleString():'—',t.kcal?'per day, estimate':'add age/height/sex');
+  stat('WATER',t.water+' oz','rule of thumb');
+  if(t.kcal)make('p',{class:'fine',text:'Carbs about '+t.carbs+' g and fat about '+t.fat+' g a day. Eat more of the carbs on climbing and lifting days, less on Sunday.'},planPanel);
+  if(waterGoalOz()!==t.water){const b=make('button',{class:'btn small',type:'button',text:'Use '+t.water+' oz as my water goal'},planPanel);b.onclick=()=>{storage.waterGoalOz=t.water;save();renderHydration();renderPlan()}}
+  // meals
+  const split=[['Breakfast',.25,'Protein shake + bagel, or Greek yogurt + fruit. Add pre-cooked sausages if you want them.'],['Lunch',.3,'Costco chicken burrito bowl, or pre-cooked chicken/tofu + rice, beans, salsa, veg.'],['Pre-climb / pre-lift snack',0,'60–90 min before training: bagel, banana or rice cakes. Mostly carbs, little fat.'],['Dinner',.3,'Protein pasta Alfredo with chicken or white beans + peas/spinach, or tofu curry with rice.'],['Evening snack',.15,'Greek yogurt or a protein drink. Popcorn stays if calories allow.']];
+  const meals=make('div',{class:'planMeals'},planPanel);make('h3',{text:'A training day'},meals);
+  for(const [name,share,food] of split){const m=make('div',{class:'nutrition-meal'},meals);make('b',{text:name+(share?' · ~'+Math.round(t.protein*share/5)*5+' g protein':'')},m);make('p',{text:food},m)}
+  make('p',{class:'fine',text:'Rest day (Sunday): same protein, skip the pre-training snack and keep rice/pasta portions smaller.'},meals);
+  // weigh-in
+  const wi=make('div',{class:'weighIn'},planPanel);make('h3',{text:'Weigh-in'},wi);
+  const row=make('div',{class:'weighRow'},wi);
+  const today=iso(new Date());
+  const w=make('input',{type:'number',inputmode:'decimal',min:'60',max:'600',step:'0.1',placeholder:String(latestWeight()||''),'aria-label':'Today’s body weight in pounds'},row);
+  w.value=storage.weights[today]??'';
+  const sv=make('button',{class:'btn main small',type:'button',text:storage.weights[today]?'Update':'Log today'},row);
+  sv.onclick=()=>{const v=num(w.value);if(!v||v<60||v>600){alert('Enter your weight in pounds.');return}storage.weights[today]=Math.round(v*10)/10;save();renderPlan();renderNutrition()};
+  const tr=trend();
+  make('p',{class:'sub',text:advice(tr)},wi);
+  const recent=Object.entries(storage.weights).sort().slice(-7);
+  if(recent.length){const r=make('p',{class:'fine'},wi);r.textContent='Recent: '+recent.map(([d,v])=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+v).join(' · ')}
+  // grocery list
+  const g=make('details',{class:'grocery'},planPanel);make('summary',{text:'Weekly grocery list'},g);
+  const ul=make('ul',{},g);
+  ['Protein shakes (about 1 a day)','Greek yogurt cups (5–7)','Pre-cooked or frozen cooked chicken (2–3 lb)','Tofu (1–2 blocks)','Eggs (1 dozen)','Costco chicken burrito bowls (3–4)','Protein pasta + Alfredo sauce','Rice, bagels, rice cakes, bananas','Frozen veg: peas, spinach, peppers, edamame','Beans (black + white), salsa, curry paste','Popcorn'].forEach(x=>make('li',{text:x},ul));
+ }
+
+ /* ---------- fold the reading material into one guide ---------- */
+ const view=$('nutritionView');
+ const guideSections=[...view.querySelectorAll(':scope > section.panel')].filter(sec=>sec!==todayPanel&&sec!==planPanel);
+ if(guideSections.length){
+  const guide=document.createElement('details');guide.className='panel foodGuide';
+  make('summary',{text:'Food guide: daily rhythm, standby foods, easy meals'},guide);
+  planPanel.after(guide);guideSections.forEach(sec=>{sec.classList.add('guideInner');guide.append(sec)});
+ }
+ const hero=view.querySelector('.nutritionhero');
+ if(hero){hero.querySelector('.eyebrow').textContent='FUEL YOUR ERA';hero.querySelector('.pill')?.remove();hero.querySelector('p').textContent='Hit your protein, drink your water, and let the weekly weigh-in tell you when to adjust.'}
+ todayPanel.querySelector('.fine')?.remove();
+
+ /* ---------- totals in oz and against your target ---------- */
+ const baseNutrition=renderNutrition;
+ renderNutrition=function(){
+  baseNutrition.apply(this,arguments);
+  const entries=nutritionToday().entries||[];
+  const protein=entries.reduce((n,x)=>n+(Number(x.protein)||0),0);
+  const goal=eraProteinTarget();
+  $('waterSum').textContent=Math.round(Math.max(0,waterTodayOz()))+' oz';
+  $('proteinSum').nextElementSibling.textContent='of '+goal+' g goal';
+  $('waterSum').nextElementSibling.textContent='of '+waterGoalOz()+' oz goal';
+  $('proteinBar').style.width=Math.min(100,protein/goal*100)+'%';
+ };
+ renderPlan();renderNutrition();
+})();

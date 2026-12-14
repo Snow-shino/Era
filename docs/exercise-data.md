@@ -58,6 +58,12 @@ Each checked strength item counts as its 3 sets (27 XP to main muscles). The run
 | Boxing | Shoulders, Core | Back, Chest, Triceps, Calves |
 | Other | You pick | — |
 
+## Plan changes in v1.16 (for results)
+- Monday shoulder and arm circuits: 2 → 3 rounds (more weekly volume where you want growth). Reverse wrist curls added to balance all the gripping from climbing.
+- Friday: dumbbell pullovers → face pulls; assisted pull-ups → seated dumbbell shoulder press (pull-ups now happen in the Daily Grind). This evens out pushing vs pulling.
+- Daily Grind: explosive push-ups 3 × 8 fast (power drops after ~8 reps); easier squat jumps on Thursday after leg day; dead-hang time goes up only on non-climbing days.
+- Retired exercises keep their saved history and still appear on days you logged them.
+
 ## Audit of the built-in plan (fixed in v1.13)
 | Exercise | Before | After | Why |
 |---|---|---|---|
