@@ -74,3 +74,5 @@ body[data-tab=nutrition] .dashboardHero{display:none}
 .boardCard{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--stroke);border-radius:11px;padding:8px 10px;margin:5px 0;background:var(--panel2)}
 .boardCard details{flex:1;min-width:0}
 .boardCard summary{cursor:pointer;min-height:28px}
+.goalWeight h3{margin:14px 0 6px}
+.warnNote{font-size:13px;color:#ffd0a8;background:#3a2412;border:1px solid #8a5326;border-radius:10px;padding:9px 11px;margin:8px 0}

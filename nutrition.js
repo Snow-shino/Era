@@ -13,6 +13,28 @@
   const d=Object.keys(storage.weights).sort().pop();
   return d?num(storage.weights[d]):num(P().weightLb);
  }
+ /* Goal weight: pace is capped at 1% of body weight per week (the usual upper limit for keeping muscle and
+    strength while cutting). Deficit = pace × 3,500 kcal/lb ÷ 7, never more than 25% below maintenance. */
+ function goalPace(){
+  const p=P(),lb=latestWeight(),goal=num(p.goalWeight);
+  if(!lb||!goal||goal>=lb||p.goal!=='lose')return null;
+  const toLose=lb-goal,maxPace=lb*0.01;
+  const end=p.goalDate?new Date(p.goalDate+'T12:00:00'):null;
+  const weeks=end?Math.max(0.1,(end-new Date())/6048e5):null;
+  const needed=weeks?toLose/weeks:null;
+  const td=tdee(lb);
+  // the 25%-below-maintenance cap also limits the pace
+  const capPace=td?td*.25*7/3500:Infinity;
+  const pace=Math.min(maxPace,capPace,needed||maxPace*0.75);
+  // a shrinking body loses ~1%/week more slowly in pounds, so project week by week
+  let w=lb,n=0;while(w>goal&&n<520){w-=Math.min(w*0.01,pace);n++}
+  const limitedBy=pace<(needed||0)-0.01?(pace===capPace?'calories':'pace'):null;
+  const realistic=new Date();realistic.setDate(realistic.getDate()+n*7);
+  const inches=num(p.heightFt)*12+num(p.heightIn);
+  const goalBmi=inches?goal/(inches*inches)*703:null;
+  return {toLose,needed,pace,maxPace,weeks,realistic,goalBmi,limitedBy,tooFast:needed!=null&&needed>Math.min(maxPace,capPace)};
+ }
+ function tdee(lb){const p=P(),inches=num(p.heightFt)*12+num(p.heightIn),age=num(p.age);if(!lb||!inches||!age||!(p.sex==='male'||p.sex==='female'))return null;return (10*lb*0.45359237+6.25*inches*2.54-5*age+(p.sex==='male'?5:-161))*1.55}
  function targets(){
   const p=P(),lb=latestWeight();
   if(!lb)return null;
@@ -21,7 +43,8 @@
   const inches=num(p.heightFt)*12+num(p.heightIn),age=num(p.age);
   if(inches&&age&&(p.sex==='male'||p.sex==='female')){
    const bmr=10*lb*0.45359237+6.25*inches*2.54-5*age+(p.sex==='male'?5:-161);
-   kcal=bmr*1.55*(1+(GOALS[p.goal]||GOALS.lose).adj);
+   const tdee=bmr*1.55;kcal=tdee*(1+(GOALS[p.goal]||GOALS.lose).adj);
+   const gp=goalPace();if(gp)kcal=tdee-Math.min(gp.pace*3500/7,tdee*.25);
    kcal=Math.max(p.sex==='male'?1500:1200,Math.round(kcal/50)*50);
   }
   const fat=kcal?Math.round(kcal*.25/9):null;
@@ -117,6 +140,28 @@
   for(const [name,share,food] of split){const m=make('div',{class:'nutrition-meal'},meals);make('b',{text:name+(share?' · ~'+Math.round(t.protein*share/5)*5+' g protein':'')},m);make('p',{text:food},m)}
   make('p',{class:'fine',text:'Rest day (Sunday): same protein, skip the pre-training snack and keep rice/pasta portions smaller.'},meals);
   make('p',{class:'fine',text:'Tuesday is dyno day: don’t cut that day. Eat the pre-climb snack and a normal dinner; take your deficit on other days so you jump fresh.'},meals);
+  // goal weight
+  if((p.goal||'lose')==='lose'){
+   const gw=make('div',{class:'goalWeight'},planPanel);make('h3',{text:'Goal weight'},gw);
+   const g=make('div',{class:'logGrid'},gw);
+   input(g,'Goal (lb)','goalWeight',{min:'60',max:'600',step:'0.1'});
+   const dl=make('label',{class:'logField'},g);make('span',{text:'By'},dl);
+   const di=make('input',{type:'date'},dl);di.value=p.goalDate||'';di.onchange=()=>{p.goalDate=di.value;save();renderPlan();renderNutrition()};
+   const gp=goalPace();
+   if(gp){
+    const fmtD=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+    const lines=[];
+    lines.push(gp.toLose.toFixed(1)+' lb to go.');
+    if(gp.needed!=null)lines.push('That date needs '+gp.needed.toFixed(1)+' lb/week ('+(gp.needed/t.lb*100).toFixed(1)+'% of your weight).');
+    if(gp.tooFast)lines.push('That’s faster than you can lose while keeping muscle, grip and jump power, so your plan aims for '+gp.pace.toFixed(1)+' lb/week'+(gp.limitedBy==='calories'?' (the most your calories can safely drop)':' (1% of your weight, shrinking as you get lighter)')+'.');
+    lines.push('At a safe pace you’d reach it around '+fmtD(gp.realistic)+'.');
+    make('p',{class:'sub',text:lines.join(' ')},gw);
+    if(gp.goalBmi!=null&&gp.goalBmi<18.5)make('p',{class:'warnNote',text:'At your height, '+num(p.goalWeight)+' lb is below the healthy weight range (BMI '+gp.goalBmi.toFixed(1)+'). Consider a higher goal or check with a doctor.'},gw);
+    else if(gp.goalBmi!=null)make('p',{class:'fine',text:'Goal BMI for your height: '+gp.goalBmi.toFixed(1)+'.'},gw);
+    const start=Object.entries(storage.weights).sort()[0];
+    if(start&&num(start[1])>t.lb)make('p',{class:'fine',text:'Down '+(num(start[1])-t.lb).toFixed(1)+' lb since '+new Date(start[0]+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+'.'},gw);
+   }
+  }
   // weigh-in
   const wi=make('div',{class:'weighIn'},planPanel);make('h3',{text:'Weigh-in'},wi);
   const row=make('div',{class:'weighRow'},wi);
