@@ -29,6 +29,17 @@
 - **No XP** for warm-ups, cool-downs, mobility, rest or stretches. This matches the original app.
 - **Quick run logs** from notifications now use the same Run model as a logged run.
 
+## Challenges (v1.20)
+XP from challenges is worked out from your logs, so each one pays once and nothing can be farmed.
+- **Daily (two a day):** full Daily Grind +10 (Mon–Sat) plus one of: protein goal +4 to every muscle (Mon, Sun), dyno you haven't stuck before +20, tap to claim (Tue), finish the session +15 to that day's muscles (Wed, Fri), water goal +3 to every muscle (Thu), extra run/hike/ride 20+ min +10 (Sat), recovery walk 20+ min +10 (Sun).
+- **Weekly (Mon–Sun):** Daily Grind 6/6 +25 · protein goal 6 of 7 days +8 to every muscle · 4 plan sessions +10 to every muscle · 4 weigh-ins +4 to every muscle · dead hang 5 sec longer than last week's best +25 to grip.
+- **Monthly tests:** max dead hang, max pull-ups, broad jump, plank. First result +15, then +40 for a new record once per 4-week phase.
+- **Daily Grind streak:** milestones at 3, 6, 12, 24, 48 and 96 days (+10 to +80). Sundays don't count or break it.
+- No XP for losing weight or eating less, and no penalties.
+
+## Weight estimate
+A straight-line fit of the last 21 days of weigh-ins (needs 5+ weigh-ins over 10+ days), drawn 30 or 60 days ahead. Until then it uses the goal-weight plan pace. It's re-fitted every time you log, and real loss usually slows as you get lighter.
+
 ## Daily Grind (Mon–Sat)
 Each checked strength item counts as its 3 sets (27 XP to main muscles). The run counts as a 14-minute moderate run. Mobility earns no XP.
 

@@ -228,6 +228,6 @@
   $('proteinBar').style.width=Math.min(100,protein/goal*100)+'%';
   renderTodos();
  };
- window.eraRenderPlan=renderPlan;window.eraLatestWeight=latestWeight;window.eraGoalWeight=()=>num(P().goalWeight);
+ window.eraRenderPlan=renderPlan;window.eraLatestWeight=latestWeight;window.eraGoalWeight=()=>num(P().goalWeight);window.eraGoalPace=goalPace;
  renderPlan();renderNutrition();
 })();
