@@ -52,7 +52,10 @@
   const water=Math.min(130,Math.max(64,Math.round(lb/2/8)*8));
   return {lb,protein,kcal,fat,carbs,water};
  }
- window.eraProteinTarget=()=>targets()?.protein||100;
+ // Your own daily protein goal (default 120 g, set by you) overrides the 0.8 g/lb suggestion.
+ if(P().proteinGoal===undefined){P().proteinGoal=120;save()}
+ const proteinGoal=()=>num(P().proteinGoal)||targets()?.protein||100;
+ window.eraProteinTarget=proteinGoal;
 
  /* weight trend: 7-day average now vs 7-day average two weeks earlier */
  function trend(){
@@ -100,6 +103,34 @@
  for(const [label,g] of QUICK){const c=make('button',{class:'chip',type:'button',text:label+' +'+g+'g'},chips);c.onclick=()=>addEntry(g,0,label)}
  for(const oz of [8,16]){const c=make('button',{class:'chip waterChip',type:'button',text:'💧 +'+oz+' oz'},chips);c.onclick=()=>addEntry(0,oz*WATER_ML_PER_OZ,oz+'oz')}
 
+ /* ---------- daily nutrition to-dos ---------- */
+ const todoBox=document.createElement('div');todoBox.className='nutriTodos';todoBox.setAttribute('aria-label','Nutrition to-dos');
+ todayPanel.querySelector('.heading').after(todoBox);
+ function renderTodos(){
+  const day=nutritionToday(),entries=day.entries||[];
+  const protein=entries.reduce((n,x)=>n+(Number(x.protein)||0),0),goal=proteinGoal();
+  if(!day.todos)day.todos={};
+  todoBox.replaceChildren();
+  make('div',{class:'logLabel',text:'TO-DO TODAY'},todoBox);
+  const items=[];
+  const today=iso(new Date());
+  if(grindItemsFor(today).some(x=>x.key==='protein')){
+   const on=storage.grind?.[today]?.done?.protein===true;
+   items.push({key:'postGrind',label:'20 g protein after your morning routine',done:on,detail:on?'Logged 20 g.':'A shake or Greek yogurt right after the Daily Grind. Checking it logs 20 g.',toggle:()=>{eraGrindSet(today,'protein',!on);if(typeof render==='function')render()}});
+  }
+  items.push({key:'protein',label:'Eat '+goal+' g protein',auto:protein>=goal,bar:true,detail:protein>=goal?protein+' g eaten. Goal hit.':protein+' / '+goal+' g · '+(goal-protein)+' g to go'});
+  for(const it of items){
+   const done=it.done??(it.auto||day.todos[it.key]===true);
+   const row=make('div',{class:'grindRow nutriTodo'+(done?' isDone':'')},todoBox);
+   const c=make('div',{class:'grindCopy'},row);make('div',{class:'ex-title',text:it.label},c);make('div',{class:'hint',text:it.detail},c);
+   if(it.bar){const bar=make('div',{class:'bar'},c);const f=make('div',{},bar);f.style.width=Math.min(100,protein/goal*100)+'%'}
+   const b=make('button',{class:'done'+(done?' yes':''),type:'button','aria-pressed':String(done),'aria-label':(done?'Undo: ':'Mark done: ')+it.label},row);
+   b.textContent=done?'✓':'Mark done';
+   b.disabled=it.auto;
+   b.onclick=()=>{if(it.auto)return;if(it.toggle){it.toggle();renderNutrition();return}day.todos[it.key]=!day.todos[it.key];save();renderNutrition()};
+  }
+ }
+
  /* ---------- plan panel ---------- */
  const planPanel=document.createElement('section');planPanel.className='panel nutritionPlan';planPanel.id='nutritionPlan';
  todayPanel.after(planPanel);
@@ -120,6 +151,7 @@
   make('summary',{text:t?'Your details':'Add your details to get your targets'},det);
   const grid=make('div',{class:'logGrid'},det);
   input(grid,'Body weight (lb)','weightLb',{min:'60',max:'600',step:'0.1'});
+  input(grid,'Daily protein goal (g)','proteinGoal',{min:'40',max:'300',step:'5',inputmode:'numeric'});
   input(grid,'Age','age',{min:'14',max:'100',step:'1',inputmode:'numeric'});
   input(grid,'Height (ft)','heightFt',{min:'3',max:'8',step:'1',inputmode:'numeric'});
   input(grid,'Height (in)','heightIn',{min:'0',max:'11',step:'1',inputmode:'numeric'});
@@ -129,7 +161,7 @@
   if(!t)return;
   const stats=make('div',{class:'stats planStats'},planPanel);
   const stat=(label,val,sub)=>{const d=make('div',{class:'stat'},stats);make('small',{text:label},d);make('b',{text:val},d);make('small',{text:sub},d)};
-  stat('PROTEIN',t.protein+' g','0.8 g per lb');
+  stat('PROTEIN',proteinGoal()+' g',num(p.proteinGoal)?'your goal · suggested '+t.protein:'0.8 g per lb');
   stat('CALORIES',t.kcal?t.kcal.toLocaleString():'—',t.kcal?'per day, estimate':'add age/height/sex');
   stat('WATER',t.water+' oz','rule of thumb');
   if(t.kcal)make('p',{class:'fine',text:'Carbs about '+t.carbs+' g and fat about '+t.fat+' g a day. Eat more of the carbs on climbing and lifting days, less on Sunday.'},planPanel);
@@ -137,7 +169,7 @@
   // meals
   const split=[['Breakfast',.25,'Protein shake + bagel, or Greek yogurt + fruit. Add pre-cooked sausages if you want them.'],['Lunch',.3,'Costco chicken burrito bowl, or pre-cooked chicken/tofu + rice, beans, salsa, veg.'],['Pre-climb / pre-lift snack',0,'60–90 min before training: bagel, banana or rice cakes. Mostly carbs, little fat.'],['Dinner',.3,'Protein pasta Alfredo with chicken or white beans + peas/spinach, or tofu curry with rice.'],['Evening snack',.15,'Greek yogurt or a protein drink. Popcorn stays if calories allow.']];
   const meals=make('div',{class:'planMeals'},planPanel);make('h3',{text:'A training day'},meals);
-  for(const [name,share,food] of split){const m=make('div',{class:'nutrition-meal'},meals);make('b',{text:name+(share?' · ~'+Math.round(t.protein*share/5)*5+' g protein':'')},m);make('p',{text:food},m)}
+  for(const [name,share,food] of split){const m=make('div',{class:'nutrition-meal'},meals);make('b',{text:name+(share?' · ~'+Math.round(proteinGoal()*share/5)*5+' g protein':'')},m);make('p',{text:food},m)}
   make('p',{class:'fine',text:'Rest day (Sunday): same protein, skip the pre-training snack and keep rice/pasta portions smaller.'},meals);
   make('p',{class:'fine',text:'Tuesday is dyno day: don’t cut that day. Eat the pre-climb snack and a normal dinner; take your deficit on other days so you jump fresh.'},meals);
   // goal weight
@@ -194,6 +226,7 @@
   $('proteinSum').nextElementSibling.textContent='of '+goal+' g goal';
   $('waterSum').nextElementSibling.textContent='of '+waterGoalOz()+' oz goal';
   $('proteinBar').style.width=Math.min(100,protein/goal*100)+'%';
+  renderTodos();
  };
  window.eraRenderPlan=renderPlan;window.eraLatestWeight=latestWeight;window.eraGoalWeight=()=>num(P().goalWeight);
  renderPlan();renderNutrition();

@@ -104,3 +104,12 @@ body[data-tab=nutrition] .dashboardHero{display:none}
 .weighTile .weighIcon{font-size:21px;line-height:38px;height:38px}
 .tileText strong{font-size:14px}
 .tileText span{font-size:10.5px}
+/* nutrition to-dos */
+.nutriTodos{margin:6px 0 10px}
+.nutriTodo{cursor:default}
+.nutriTodo .bar{margin:6px 0 0;height:6px}
+.nutriTodo .done{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;font-size:0;border:2px solid #59606e;background:transparent;display:inline-flex;align-items:center;justify-content:center}
+.nutriTodo .done::after{content:'';font-size:20px;color:#0d1a14;font-weight:900}
+.nutriTodo .done.yes{background:var(--green);border-color:var(--green)}
+.nutriTodo .done.yes::after{content:'✓'}
+.nutriTodo.isDone .ex-title{color:var(--muted);text-decoration:line-through}

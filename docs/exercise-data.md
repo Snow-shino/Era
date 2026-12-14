@@ -41,6 +41,7 @@ Each checked strength item counts as its 3 sets (27 XP to main muscles). The run
 | Negative pull-ups | Back, Biceps | Grip, Shoulders |
 | Assisted pull-ups | Back | Biceps, Grip |
 | Top isometric hold | Back, Biceps | Grip |
+| Protein drink (20 g+) | — (logs 20 g protein) | — |
 
 ## Activity muscle maps
 | Activity | Main | Supporting |

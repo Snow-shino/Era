@@ -71,7 +71,7 @@
    const b=make('button',{class:'btn main todayDo',type:'button'},next);
    if(nu.kind==='session'&&nu.lift){b.textContent='Log sets';b.onclick=()=>{goToToday();scrollToEl(document.querySelector('.workoutSessionPanel'))}}
    else{b.textContent='Done ✓';b.setAttribute('aria-label','Mark done: '+nu.label);b.onclick=()=>{
-    if(nu.kind==='grind'){const r=storage.grind[st.date]||(storage.grind[st.date]={done:{}});(r.done||(r.done={}))[nu.key]=true}
+    if(nu.kind==='grind'){eraGrindSet(st.date,nu.key,true);renderNutrition()}
     else{if(!storage.sessions[st.date])storage.sessions[st.date]={done:{},sets:{},cardio:'',complete:false,planRevision:3};const s=storage.sessions[st.date];(s.done||(s.done={}))[nu.ix]=true}
     save();buzz();render();
    }}

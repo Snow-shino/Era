@@ -5,12 +5,26 @@
  const card=$('dailyGrind');if(!card)return;
  let openDate=null; // a completed day collapses unless the user opens it
  const dayRec=date=>{if(!storage.grind[date])storage.grind[date]={done:{}};if(!storage.grind[date].done)storage.grind[date].done={};return storage.grind[date]};
+ // One place to check/uncheck a Daily Grind item. The protein drink also logs (or removes) its protein.
+ window.eraGrindSet=(date,key,on)=>{
+  const r=dayRec(date),item=GRIND_ITEMS.find(x=>x.key===key);
+  if(on)r.done[key]=true;else delete r.done[key];
+  if(item?.protein){
+   if(!storage.nutrition)storage.nutrition={};
+   const day=storage.nutrition[date]||(storage.nutrition[date]={entries:[]});if(!day.entries)day.entries=[];
+   const ix=day.entries.findIndex(e=>e.source==='grind-protein');
+   if(on&&ix<0)day.entries.push({protein:item.protein,water:0,source:'grind-protein',time:new Date().toISOString()});
+   if(!on&&ix>=0)day.entries.splice(ix,1);
+  }
+  save();
+ };
  function lastHang(date){
   const dates=Object.keys(storage.grind).filter(d=>d<date&&Number(storage.grind[d]?.hangSec)>0).sort();
   const d=dates[dates.length-1];return d?{date:d,sec:Number(storage.grind[d].hangSec)}:null;
  }
  function refresh(){
   renderGrind();
+  if(typeof renderNutrition==='function')renderNutrition();
   if(typeof renderNudges==='function')renderNudges();
   if(!$('bodyView').hidden)renderBodyProgress();
   if($('reviewContent')?.childNodes.length&&typeof renderWeeklyReview==='function')renderWeeklyReview();
@@ -51,10 +65,10 @@
    }
    const b=make('button',{class:'done'+(done[item.key]?' yes':''),type:'button','aria-pressed':String(!!done[item.key]),'aria-label':(done[item.key]?'Undo ':'Mark done: ')+item.name},row);
    b.textContent=done[item.key]?'✓':'Mark done';
-   b.onclick=()=>{openDate=date;const r=dayRec(date);if(r.done[item.key])delete r.done[item.key];else r.done[item.key]=true;save();refresh()};
+   b.onclick=()=>{openDate=date;eraGrindSet(date,item.key,!dayRec(date).done[item.key]);refresh()};
   }
   const actions=make('div',{class:'actions grindActions'},card);
-  if(count<items.length){const all=make('button',{class:'btn small',type:'button',text:'Mark all done'},actions);all.onclick=()=>{const r=dayRec(date);items.forEach(x=>r.done[x.key]=true);save();refresh()}}
+  if(count<items.length){const all=make('button',{class:'btn small',type:'button',text:'Mark all done'},actions);all.onclick=()=>{items.forEach(x=>eraGrindSet(date,x.key,true));refresh()}}
   else{const hide=make('button',{class:'btn small',type:'button',text:'Hide checklist','aria-expanded':'true'},actions);hide.onclick=()=>{openDate=null;renderGrind()};const undo=make('button',{class:'btn small',type:'button',text:'Reset'},actions);undo.onclick=()=>{if(confirm('Clear today’s Daily Grind checks?')){const r=dayRec(date);r.done={};save();refresh()}}}
  }
  const baseRender=render;
