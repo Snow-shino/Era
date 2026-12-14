@@ -57,6 +57,9 @@
   ring(tiles,'Session',st.sessDone,st.vis.length,'',()=>{goToToday();scrollToEl(document.querySelector('.workoutSessionPanel'))},'Session '+st.sessDone+' of '+st.vis.length+'. Open session.');
   ring(tiles,'Water',st.water,st.waterGoal,' oz',()=>{$('addWater8').click();buzz();showToast('+8 oz water')},'Water '+st.water+' of '+st.waterGoal+' ounces. Tap to add 8 ounces.');
   ring(tiles,'Protein',st.protein,st.proteinGoal,'g',()=>switchTab('nutrition'),'Protein '+st.protein+' of '+st.proteinGoal+' grams. Open nutrition.');
+  {const tw=storage.weights?.[st.date];const b=make('button',{class:'todayTile weighTile'+(tw?' full':''),type:'button','aria-label':tw?'Weight today '+tw+' pounds. Tap to change.':'Log today’s weight'},tiles);
+   make('span',{class:'weighIcon','aria-hidden':'true',text:'⚖'},b);const t=make('span',{class:'tileText'},b);make('strong',{text:tw?String(tw):'—'},t);make('span',{text:tw?'lb today':'weigh in'},t);
+   b.onclick=()=>{window.eraLogWeight?.();renderToday()}}
   const nu=nextUp(st);
   const next=make('div',{class:'todayNext'},card);
   if(!nu){make('strong',{text:'Everything for today is done. Nice work.'},next)}

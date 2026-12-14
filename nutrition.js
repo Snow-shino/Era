@@ -162,18 +162,9 @@
     if(start&&num(start[1])>t.lb)make('p',{class:'fine',text:'Down '+(num(start[1])-t.lb).toFixed(1)+' lb since '+new Date(start[0]+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+'.'},gw);
    }
   }
-  // weigh-in
-  const wi=make('div',{class:'weighIn'},planPanel);make('h3',{text:'Weigh-in'},wi);
-  const row=make('div',{class:'weighRow'},wi);
-  const today=iso(new Date());
-  const w=make('input',{type:'number',inputmode:'decimal',min:'60',max:'600',step:'0.1',placeholder:String(latestWeight()||''),'aria-label':'Today’s body weight in pounds'},row);
-  w.value=storage.weights[today]??'';
-  const sv=make('button',{class:'btn main small',type:'button',text:storage.weights[today]?'Update':'Log today'},row);
-  sv.onclick=()=>{const v=num(w.value);if(!v||v<60||v>600){alert('Enter your weight in pounds.');return}storage.weights[today]=Math.round(v*10)/10;save();renderPlan();renderNutrition()};
-  const tr=trend();
-  make('p',{class:'sub',text:advice(tr)},wi);
-  const recent=Object.entries(storage.weights).sort().slice(-7);
-  if(recent.length){const r=make('p',{class:'fine'},wi);r.textContent='Recent: '+recent.map(([d,v])=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+v).join(' · ')}
+  // weigh-ins live in the Weight card (weight.js); the plan shows the adjustment advice
+  const wi=make('div',{class:'weighIn'},planPanel);make('h3',{text:'Plan check'},wi);
+  make('p',{class:'sub',text:advice(trend())},wi);
   // grocery list
   const g=make('details',{class:'grocery'},planPanel);make('summary',{text:'Weekly grocery list'},g);
   const ul=make('ul',{},g);
@@ -204,5 +195,6 @@
   $('waterSum').nextElementSibling.textContent='of '+waterGoalOz()+' oz goal';
   $('proteinBar').style.width=Math.min(100,protein/goal*100)+'%';
  };
+ window.eraRenderPlan=renderPlan;window.eraLatestWeight=latestWeight;window.eraGoalWeight=()=>num(P().goalWeight);
  renderPlan();renderNutrition();
 })();
