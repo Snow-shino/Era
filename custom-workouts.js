@@ -51,6 +51,55 @@
  }
  const xpLine=w=>{const t=xpSummary(w);return t.length?t.map(([g,n])=>GROUP_NAME[g]+' +'+n).join(' · '):'No XP yet'};
 
+ /* ---------- Exercise history: last time + personal records ----------
+    Combines plan sets (storage.sessions) and logged lifting workouts, matched by exercise name. */
+ function exerciseHistory(name,skipId){
+  const key=norm(name),out=[];
+  for(const w of storage.custom){
+   if(!w||w.type!=='strength'||w.id===skipId)continue;
+   for(const ex of w.exercises||[])if(norm(ex.name)===key){
+    const sets=(ex.sets||[]).filter(st=>Number(st.reps)>0);
+    if(sets.length)out.push({date:w.date,sets});
+   }
+  }
+  for(const [date,sess] of Object.entries(storage.sessions||{})){
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!sess?.sets)continue;
+   const plan=PLAN[(new Date(date+'T12:00:00').getDay()+6)%7];if(!plan)continue;
+   if(['Mon','Wed','Fri'].includes(plan.d)&&sess.planRevision!==3)continue;
+   plan.ex.forEach((ex,i)=>{
+    if(norm(ex[0])!==key||!Array.isArray(sess.sets[i]))return;
+    const sets=sess.sets[i].filter(st=>st&&Number(st.reps)>0);
+    if(sets.length)out.push({date,sets});
+   });
+  }
+  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ }
+ // Best before a date: heaviest weight, or most reps if never loaded.
+ function bestBefore(hist,date){
+  let weight=0,reps=0;
+  for(const h of hist){if(h.date>=date)continue;for(const st of h.sets){weight=Math.max(weight,Number(st.weight)||0);if(!(Number(st.weight)>0))reps=Math.max(reps,Number(st.reps)||0)}}
+  return {weight,reps};
+ }
+ function isPR(ex,date,hist){
+  if(ex.stretch)return false;
+  const sets=(ex.sets||[]).filter(st=>Number(st.reps)>0);if(!sets.length)return false;
+  const prior=hist.filter(h=>h.date<date);if(!prior.length)return false; // first log is a baseline, not a PR
+  const best=bestBefore(hist,date);
+  const topW=Math.max(0,...sets.map(st=>Number(st.weight)||0));
+  if(topW>0)return topW>best.weight;
+  return best.weight===0&&Math.max(...sets.map(st=>Number(st.reps)||0))>best.reps;
+ }
+ const fmtSets=sets=>{
+  const groups=[];
+  for(const st of sets){const label=(Number(st.reps)||0)+(Number(st.weight)>0?' @ '+st.weight+' lb':'');const g=groups[groups.length-1];if(g&&g.label===label)g.n++;else groups.push({label,n:1})}
+  return groups.map(g=>(g.n>1?g.n+'×':'')+g.label).join(', ');
+ };
+ const shortDate=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ function workoutPRs(w){
+  if(w.type!=='strength')return [];
+  return (w.exercises||[]).filter(ex=>isPR(ex,w.date,exerciseHistory(ex.name,w.id))).map(ex=>ex.name);
+ }
+
  /* ---------- Day list under the training session ---------- */
  function renderLogged(){
   const list=$('loggedList');if(!list)return;
@@ -71,6 +120,7 @@
    make('strong',{text:meta.name+(w.title?' · '+w.title:'')},body);
    make('span',{class:'loggedMeta',text:bits.join(' · ')},body);
    make('span',{class:'loggedXp',text:xpLine(w)},body);
+   const prs=workoutPRs(w);if(prs.length)make('span',{class:'loggedPr',text:'🏆 New PR: '+prs.join(', ')},body);
    b.onclick=()=>openSheet(w.id);
   }
  }
@@ -137,6 +187,14 @@
   field(grid,w.type==='strength'?'Minutes (optional)':'Minutes',{type:'number',min:'0',max:'1440',step:'1',inputmode:'numeric'},'minutes');
   if(act?.distance)field(grid,w.type==='swim'?'Distance (mi)':'Distance (mi)',{type:'number',min:'0',max:'500',step:'0.1',inputmode:'decimal'},'distance');
   if(act?.elevation)field(grid,'Elevation gain (ft)',{type:'number',min:'0',max:'30000',step:'10',inputmode:'numeric'},'elevation');
+  if(act?.distance&&w.type!=='swim'){
+   const g=make('div',{class:'gpxRow'},root);
+   const file=make('input',{type:'file',accept:'.gpx,application/gpx+xml,application/xml,text/xml',hidden:''},g);
+   const btn=make('button',{class:'btn small',type:'button',text:'Import GPX file'},g);
+   const msg=make('span',{class:'fine',role:'status'},g);
+   btn.onclick=()=>file.click();
+   file.onchange=async()=>{const f=file.files?.[0];if(!f)return;try{const r=parseGpx(await f.text());if(r.date)draft.date=r.date;if(r.minutes)draft.minutes=r.minutes;draft.distance=r.miles;if(act.elevation)draft.elevation=r.gainFt;if(r.name&&!draft.title)draft.title=r.name.slice(0,60);drawSheet();sheet.querySelector('.gpxRow .fine').textContent='Imported '+r.points+' GPS points. Check the numbers before saving.'}catch(e){msg.textContent=e.message||'Could not read that file.'}};
+  }
   if(act){
    make('div',{class:'logLabel',text:'Effort'},root);
    chipRow(root,'Effort',[['easy','Easy'],['moderate','Moderate'],['hard','Hard']],v=>w.intensity===v,v=>{w.intensity=v});
@@ -152,6 +210,7 @@
   const actions=make('div',{class:'actions logActions'},root);
   const save=make('button',{class:'btn main',type:'button',text:editingId?'Save changes':'Save workout'},actions);
   save.onclick=saveDraft;
+  if(editingId){const again=make('button',{class:'btn',type:'button',text:'Log again'},actions);again.onclick=()=>{const copy=JSON.parse(JSON.stringify(draft));copy.id=null;copy.date=iso(new Date());editingId=null;draft=copy;$('logTitle').textContent='Log again';drawSheet();sheet.scrollTop=0};}
   if(editingId){const del=make('button',{class:'btn',type:'button',text:'Delete'},actions);del.onclick=()=>{if(confirm('Delete this logged workout?')){storage.custom=storage.custom.filter(x=>x.id!==editingId);persist();closeSheet()}}}
   updatePreview();
  }
@@ -164,6 +223,10 @@
    const t=make('div',{},top);
    make('strong',{text:ex.name},t);
    make('div',{class:'fine',text:ex.stretch?'Stretch · no muscle XP':muscleText(ex)},t);
+   const hist=exerciseHistory(ex.name,editingId),prev=hist.filter(h=>h.date<=w.date).slice(-1)[0];
+   if(prev&&!ex.stretch)make('div',{class:'exLast',text:'Last ('+shortDate(prev.date)+'): '+fmtSets(prev.sets)},t);
+   if(!ex.stretch){const best=bestBefore(hist,'9999-12-31');if(best.weight>0)make('div',{class:'exLast',text:'Best: '+best.weight+' lb'},t)}
+   const prTag=make('div',{class:'exPr','aria-live':'polite'},t);prTag.dataset.ex=String(i);
    const rm=make('button',{class:'iconbtn',type:'button','aria-label':'Remove '+ex.name,text:'×'},top);
    rm.onclick=()=>{w.exercises.splice(i,1);drawSheet()};
    const table=make('div',{class:'exSets'},card);
@@ -221,11 +284,33 @@
   };
  }
  function updatePreview(){
+  if(draft?.type==='strength')sheet.querySelectorAll('.exPr').forEach(tag=>{const ex=draft.exercises[Number(tag.dataset.ex)];tag.textContent=ex&&isPR(ex,draft.date,exerciseHistory(ex.name,editingId))?'🏆 New PR':''});
   const el=$('logPreview');if(!el||!draft)return;
   const t=xpSummary(draft);
   el.replaceChildren();
   make('span',{class:'logPreviewLabel',text:'BODY XP'},el);
   make('span',{text:t.length?t.map(([g,n])=>GROUP_NAME[g]+' +'+n).join(' · '):(draft.type==='strength'?'Add exercises and sets with reps to earn XP.':draft.type==='other'&&!draft.muscles.length?'Pick muscles and enter minutes to earn XP.':'Enter minutes to earn XP.')},el);
+ }
+ /* GPX (Strava, AllTrails, Garmin, Gaia exports). Distance uses the haversine formula.
+    Elevation gain is smoothed and counts climbs of 3 m or more, so GPS jitter is not counted as climbing. */
+ function parseGpx(text){
+  const doc=new DOMParser().parseFromString(text,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw Error('That file is not a valid GPX file.');
+  let pts=[...doc.getElementsByTagName('trkpt')];if(!pts.length)pts=[...doc.getElementsByTagName('rtept')];
+  pts=pts.map(p=>({lat:+p.getAttribute('lat'),lon:+p.getAttribute('lon'),ele:parseFloat(p.getElementsByTagName('ele')[0]?.textContent),t:Date.parse(p.getElementsByTagName('time')[0]?.textContent||'')})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
+  if(pts.length<2)throw Error('No track points found in that GPX file.');
+  const R=6371008.8,rad=x=>x*Math.PI/180;let m=0;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dl=rad(b.lat-a.lat),dn=rad(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dn/2)**2;m+=2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
+  const ele=pts.map(p=>p.ele).filter(Number.isFinite);let gain=0;
+  if(ele.length>2){
+   const sm=ele.map((_,i)=>{const w=ele.slice(Math.max(0,i-2),i+3);return w.reduce((x,y)=>x+y,0)/w.length});
+   let low=sm[0];for(const e of sm){if(e<low)low=e;else if(e-low>=3){gain+=e-low;low=e}}
+  }
+  const times=pts.map(p=>p.t).filter(Number.isFinite);
+  const minutes=times.length>1?Math.round((Math.max(...times)-Math.min(...times))/60000):0;
+  const date=times.length?iso(new Date(Math.min(...times))):'';
+  const name=(doc.querySelector('trk > name')||doc.querySelector('metadata > name'))?.textContent?.trim()||'';
+  return {miles:Math.round(m/1609.344*10)/10,gainFt:Math.round(gain*3.28084/10)*10,minutes,date,name,points:pts.length};
  }
  function clean(w){
   const num=(v,max)=>{const n=Number(v);return v===''||v==null||!Number.isFinite(n)||n<0?'':Math.min(n,max)};
@@ -255,8 +340,9 @@
  }
 
  $('openLogWorkout').onclick=()=>openSheet(null);
+ $('quickLogWorkout').onclick=()=>{if(!$('bodyView').hidden)switchTab('physical');openSheet(null)};
  const baseRender=render;
  render=function(){baseRender.apply(this,arguments);renderLogged()};
  renderLogged();
- window.eraCustomWorkouts={loadDb,searchDb,xpSummary,openSheet};
+ window.eraCustomWorkouts={loadDb,searchDb,xpSummary,openSheet,parseGpx,exerciseHistory,isPR};
 })();

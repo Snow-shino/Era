@@ -28,6 +28,19 @@
 - **No XP** for warm-ups, cool-downs, mobility, rest or stretches. This matches the original app.
 - **Quick run logs** from notifications now use the same Run model as a logged run.
 
+## Daily Grind (Mon–Sat)
+Each checked strength item counts as its 3 sets (27 XP to main muscles). The run counts as a 14-minute moderate run. Mobility earns no XP.
+
+| Item | Main | Supporting |
+|---|---|---|
+| Explosive push-ups | Chest | Triceps, Shoulders, Core |
+| Squat jumps | Quads, Glutes | Calves, Hamstrings |
+| Plank variations | Core | Shoulders |
+| Dead hangs | Grip | Back, Shoulders |
+| Negative pull-ups | Back, Biceps | Grip, Shoulders |
+| Assisted pull-ups | Back | Biceps, Grip |
+| Top isometric hold | Back, Biceps | Grip |
+
 ## Activity muscle maps
 | Activity | Main | Supporting |
 |---|---|---|

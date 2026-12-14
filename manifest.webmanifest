@@ -1,7 +1,7 @@
 {
-  "name": "Athletic Era Workout Tracker",
-  "short_name": "Athletic Era",
-  "description": "Bouldering, strength, cardio and progressive overload.",
+  "name": "Era",
+  "short_name": "Era",
+  "description": "Training, nutrition and creative work planning, offline.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
