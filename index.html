@@ -1445,6 +1445,30 @@ function renderEraWork(mode){
   const overview=panel('Current priorities');el('p','Ship Arete, rebuild YouTube, then publish Udemy. Keep Ravenskeep moving.',overview);
   const all=eraWork.studio.flatMap(x=>x.tasks);el('p',all.filter(x=>x.done).length+' / '+all.length+' milestones complete',overview);
   button('+ Milestone group',overview,()=>{const title=prompt('Milestone group name');if(title){eraWork.studio.push({title,tasks:[]});redraw()}});
+  // Local-only, additive roadmap import. No personal roadmap data is bundled.
+  const importInput=el('input',undefined,overview);importInput.type='file';importInput.accept='.json,application/json';importInput.hidden=true;
+  button('Import roadmap',overview,()=>importInput.click());
+  importInput.onchange=async()=>{
+   const file=importInput.files?.[0];importInput.value='';if(!file)return;
+   try{
+    if(file.size>1000000)throw new Error('Roadmap file is too large.');
+    const data=JSON.parse(await file.text());
+    if(data?.format!=='era-studio-roadmap-v1'||!Array.isArray(data.groups)||!data.groups.length||data.groups.length>100)throw new Error('Choose a valid Era roadmap JSON file.');
+    const validText=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
+    const groups=data.groups.map(g=>{
+     if(!validText(g?.title,250)||!Array.isArray(g.tasks)||g.tasks.length>200||!g.tasks.every(t=>validText(t?.text,2000)&&typeof t.done==='boolean'))throw new Error('Invalid milestone group.');
+     return {title:g.title.trim(),tasks:g.tasks.map(t=>({text:t.text.trim(),done:t.done}))};
+    });
+    const seen=new Set(eraWork.studio.map(g=>g.title.trim().toLowerCase()));
+    const additions=groups.filter(g=>{const key=g.title.toLowerCase();if(seen.has(key))return false;seen.add(key);return true});
+    if(!additions.length){alert('These milestone groups already exist. Nothing was changed.');return}
+    if(!confirm('Add '+additions.length+' milestone group(s)? Existing groups and revenue entries will stay unchanged.'))return;
+    const previous=eraWork.studio;eraWork.studio=[...previous,...additions];
+    if(!eraSave()){eraWork.studio=previous;return}
+    renderEraWork(mode);
+    alert('Imported '+additions.length+' milestone group(s).');
+   }catch(e){alert('Import failed: '+(e.message||'Invalid roadmap file.'))}
+  };
   // Groups titled like "Dec 14 – 20" or "Nov 30 – Dec 6" are matched to the calendar.
   const MONTHS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
   const now=new Date();now.setHours(12,0,0,0);
