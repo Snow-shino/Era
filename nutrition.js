@@ -17,7 +17,7 @@
     strength while cutting). Deficit = pace × 3,500 kcal/lb ÷ 7, never more than 25% below maintenance. */
  function goalPace(){
   const p=P(),lb=latestWeight(),goal=num(p.goalWeight);
-  if(!lb||!goal||goal>=lb||p.goal!=='lose')return null;
+  if(p.mode==='simple'||!lb||!goal||goal>=lb||p.goal!=='lose')return null;
   const toLose=lb-goal,maxPace=lb*0.01;
   const end=p.goalDate?new Date(p.goalDate+'T12:00:00'):null;
   const weeks=end?Math.max(0.1,(end-new Date())/6048e5):null;
@@ -37,7 +37,7 @@
  function tdee(lb){const p=P(),inches=num(p.heightFt)*12+num(p.heightIn),age=num(p.age);if(!lb||!inches||!age||!(p.sex==='male'||p.sex==='female'))return null;return (10*lb*0.45359237+6.25*inches*2.54-5*age+(p.sex==='male'?5:-161))*1.55}
  function targets(){
   const p=P(),lb=latestWeight();
-  if(!lb)return null;
+  if(p.mode==='simple'||!lb)return null;
   const protein=Math.round(lb*0.8/5)*5;
   let kcal=null;
   const inches=num(p.heightFt)*12+num(p.heightIn),age=num(p.age);
@@ -114,7 +114,7 @@
   make('div',{class:'logLabel',text:'TO-DO TODAY'},todoBox);
   const items=[];
   const today=iso(new Date());
-  if(grindItemsFor(today).some(x=>x.key==='protein')){
+  if(P().mode!=='simple'&&grindItemsFor(today).some(x=>x.key==='protein')){
    const on=storage.grind?.[today]?.done?.protein===true;
    items.push({key:'postGrind',label:'20 g protein after your morning routine',done:on,detail:on?'Logged 20 g.':'A shake or Greek yogurt right after the Daily Grind. Checking it logs 20 g.',toggle:()=>{eraGrindSet(today,'protein',!on);if(typeof render==='function')render()}});
   }
@@ -144,6 +144,17 @@
   planPanel.replaceChildren();
   const p=P(),t=targets();
   const head=make('div',{class:'heading'},planPanel);make('h2',{text:'Your nutrition plan'},head);
+  const simple=p.mode==='simple';
+  const mode=make('div',{class:'logChips',role:'group','aria-label':'Nutrition plan mode'},planPanel);
+  for(const [key,label] of [['simple','Simple / low activity'],['training','Training plan']]){const b=make('button',{class:'chip',type:'button','aria-pressed':String(simple===(key==='simple')),text:label},mode);b.onclick=()=>{p.mode=key;save();renderPlan();renderNutrition()}}
+  const guide=document.querySelector('#nutritionView .foodGuide');if(guide)guide.hidden=simple;
+  const heroCopy=document.querySelector('#nutritionView .nutritionhero p');if(heroCopy)heroCopy.textContent=simple?'Everyday fuel, independent of training. Eat regularly, drink water and use a protein goal that works for you.':'Hit your protein, drink your water, and let the weekly weigh-in tell you when to adjust.';
+  if(simple){
+   const g=make('div',{class:'logGrid'},planPanel);input(g,'Daily protein goal (g)','proteinGoal',{min:'40',max:'300',step:'5',inputmode:'numeric'});
+   make('p',{class:'sub',text:'This mode does not estimate calories, prescribe a deficit, or automatically cut intake based on workouts or weight changes. If you have specific nutrition guidance from your clinician, use that.'},planPanel);
+   make('p',{class:'fine',text:'Breakfast: homemade latte and protein yogurt. Lunch: protein-rich soup. Dinner: protein pasta or mac and cheese with vegetables and tofu or beans. Include fruit, snacks and other foods as needed.'},planPanel);
+   const b=make('button',{class:'btn small',type:'button',text:'Open monthly reset meal plan'},planPanel);b.onclick=()=>window.eraOpenReset?.();return;
+  }
   make('span',{class:'pill',text:(GOALS[p.goal]||GOALS.lose).name},head);
   const goal=make('div',{class:'logChips',role:'group','aria-label':'Goal'},planPanel);
   for(const [k,g] of Object.entries(GOALS)){const c=make('button',{class:'chip',type:'button','aria-pressed':String((p.goal||'lose')===k),text:g.name},goal);c.onclick=()=>{p.goal=k;save();renderPlan();renderNutrition()}}
@@ -212,7 +223,7 @@
   planPanel.after(guide);guideSections.forEach(sec=>{sec.classList.add('guideInner');guide.append(sec)});
  }
  const hero=view.querySelector('.nutritionhero');
- if(hero){hero.querySelector('.eyebrow').textContent='FUEL YOUR ERA';hero.querySelector('.pill')?.remove();hero.querySelector('p').textContent='Hit your protein, drink your water, and let the weekly weigh-in tell you when to adjust.'}
+ if(hero){hero.querySelector('.eyebrow').textContent='FUEL YOUR ERA';hero.querySelector('.pill')?.remove()}
  todayPanel.querySelector('.fine')?.remove();
 
  /* ---------- totals in oz and against your target ---------- */
@@ -228,6 +239,6 @@
   $('proteinBar').style.width=Math.min(100,protein/goal*100)+'%';
   renderTodos();
  };
- window.eraRenderPlan=renderPlan;window.eraLatestWeight=latestWeight;window.eraGoalWeight=()=>num(P().goalWeight);window.eraGoalPace=goalPace;
+ window.eraRenderPlan=renderPlan;window.eraLatestWeight=latestWeight;window.eraGoalWeight=()=>P().mode==='simple'?0:num(P().goalWeight);window.eraGoalPace=goalPace;
  renderPlan();renderNutrition();
 })();
