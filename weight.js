@@ -27,7 +27,7 @@
     Until then it uses your plan's pace from the goal weight. It's an estimate, not a promise:
     loss usually slows as you get lighter, so it is re-fitted every time you log. */
  function projection(all){
-  if(!all.length)return null;
+  if(storage.nutritionPlan?.mode==='simple'||!all.length)return null;
   const today=iso(new Date()),from=addDays(today,-20);
   const rec=all.filter(([d])=>d>=from);
   const t0=new Date(today+'T12:00:00');

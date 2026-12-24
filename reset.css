@@ -1,0 +1,27 @@
+/* Monthly Reset uses Era's theme tokens and mobile drawer. */
+#resetPage { min-width:0; }
+#resetPage .resetPanel,#resetPage .resetIntro{padding:15px;margin:12px 0}
+#resetPage h2,#resetPage h3{margin:0 0 9px}
+#resetPage h3{font-size:18px}
+#resetPage .resetPanel p{margin:7px 0;line-height:1.45;overflow-wrap:anywhere}
+.resetWeekNav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:14px;text-align:center}
+.resetWeekNav button{font-size:20px;min-height:42px;padding:4px}
+.resetWeekNav button:disabled,#resetPage button:disabled{opacity:.5;cursor:default}
+.resetWeekNav strong{font-size:13px}
+.resetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.resetField{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;min-width:0;color:var(--muted);font-size:12px;font-weight:650}
+.resetField input{min-width:0;width:100%;padding:10px 8px;border:1px solid var(--stroke);background:var(--bg);color:var(--text);font-size:16px;border-radius:9px}
+.resetBudgetRow{border-top:1px solid var(--stroke);padding-top:14px;margin-top:14px}
+.resetBudgetRow>strong{font-size:16px}
+#resetPage .resetStatus{font-size:12px;color:var(--text);font-weight:650}
+.resetCheck{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-top:1px solid var(--stroke);cursor:pointer;line-height:1.35}
+.resetCheck input{flex:none;width:18px;height:18px;margin:2px 0;accent-color:var(--orange)}
+.resetCheck span{display:block;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.resetCheck small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+.resetCheck:has(input:checked)>span{color:var(--muted)}
+.resetDetails{border-top:1px solid var(--stroke);margin-top:13px;padding-top:10px}
+.resetDetails summary{font-weight:750;min-height:32px;padding:5px 0;cursor:pointer}
+.resetDetails .resetDetails{padding-left:8px}
+#resetShortcut{margin-top:6px}
+#resetPage button:focus-visible,#resetPage input:focus-visible,#resetPage summary:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media(max-width:350px){.resetGrid{grid-template-columns:1fr}}

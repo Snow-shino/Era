@@ -6,7 +6,8 @@ Personal offline app: training, nutrition, boards, videos and studio planning.
 - Daily Grind morning checklist (Mon–Sat) with pull-up progression on Tue/Thu/Sat.
 - Logged lifts show last time, best weight and new PRs. Hikes and runs can be imported from GPX files.
 - Today card with progress rings and a one-tap "Next up"; tap any row to check it; finish a whole block in one tap; "Same as last week" fills your sets.
-- Nutrition plan: protein, calories and water from your details, one-tap food logging, weekly weigh-ins with automatic adjustments.
+- Nutrition plan: protein, calories and water from your details, one-tap food logging, and weekly weigh-ins. Optional Simple / low activity mode keeps meals separate from workouts and skips automatic calorie/weight-loss adjustments.
+- Monthly Reset (menu or Nutrition): editable weekly grocery, pleasure and gas limits, weekly spending and savings tracking, a subscription review, low-waste meal and grocery checklists, and flexible weekly habits. Limits start blank; every entry is stored locally and included in backups.
 - Daily challenges, weekly quests, monthly fitness tests and a Daily Grind streak, all paying body XP.
 - Weight chart with a 7-day average and a projected estimate toward your goal.
 - Ready-made routines in the logger: the 7-day Climbing & Fitness plan and two boxing workouts.
