@@ -1401,6 +1401,48 @@ const eraTikTokResearchIdeas=[{"id":"tiktok-study-2026-11-1","title":"From gray 
 if(!eraWork.tiktokResearch202611){eraWork.videos.push(...eraTikTokResearchIdeas.filter(v=>!eraWork.videos.some(x=>x.id===v.id)));eraWork.tiktokResearch202611=true;try{localStorage.setItem(ERA_WORK_KEY,JSON.stringify(eraWork))}catch{}}
 const eraVisualBaselineIdeas=[{"id":"visual-baseline-202611-1","title":"Art direction: three frames","hook":"RAVENSKEEP","notes":"Open with strongest existing environment shot; cut to two contrasting compositions from the current build. 9–15s, ambient audio, no narration.","format":"Short","status":"Idea","audio":"No voice","date":""},{"id":"visual-baseline-202611-2","title":"Texture and silhouette study","hook":"Dark fantasy, one detail at a time.","notes":"Cut from a close-up of an existing prop or surface to its wider environment. 10–15s; no claims about unfinished art.","format":"Short","status":"Idea","audio":"No voice","date":""},{"id":"visual-baseline-202611-3","title":"The world at ground level","hook":"A moment in Ravenskeep.","notes":"Record a continuous first-person walk through an existing polished area. Use actual footsteps and environmental audio. 12–18s.","format":"Short","status":"Idea","audio":"No voice","date":""},{"id":"visual-baseline-202611-4","title":"Rain in real time","hook":"When the rain rolls in.","notes":"Use the implemented village rain and wetness system; record a fixed-camera dry-to-wet transition, speeding up only if labeled. 12–20s.","format":"Short","status":"Idea","audio":"No voice","date":""},{"id":"visual-baseline-202611-5","title":"Combat rhythm","hook":"Three strikes. One weapon.","notes":"Record the existing horizontal, vertical and thrust attacks in a continuous sequence. Keep actual impact audio; only show working attacks. 10–15s.","format":"Short","status":"Idea","audio":"No voice","date":""},{"id":"visual-baseline-202611-6","title":"One scene, three distances","hook":"Details. Scale. Atmosphere.","notes":"Show close, medium and wide shots of the same existing scene; cut on music beats. 9–15s.","format":"Short","status":"Idea","audio":"No voice","date":""}];
 if(!eraWork.visualBaseline202611){eraWork.videos.push(...eraVisualBaselineIdeas.filter(v=>!eraWork.videos.some(x=>x.id===v.id)));eraWork.visualBaseline202611=true;try{localStorage.setItem(ERA_WORK_KEY,JSON.stringify(eraWork))}catch{}}
+// Add the December plan once. Preserve edits, completed tasks and deletions on later visits.
+if(!eraWork.studioPlan202612 && Array.isArray(eraWork.studio) && Array.isArray(eraWork.videos)){
+ const groups=[
+  ['Dec 24 – 26 · Christmas',['Take Christmas off.']],
+  ['Dec 27 – Jan 2 · DiaQuest',[
+   'Write the Raven’s Keep devlog in your own words this weekend.',
+   'Link DiaQuest from Flipbook Widget and Ase2UE on Fab.',
+   'Test DiaQuest on Unreal 5.7 and record compatibility issues.',
+   'Cut the visual editor short. Keep launch posts on hold until footage and links are verified.']],
+  ['Jan 3 – 9 · Compatibility and Crowware',[
+   'Upload the 5.7 build only if it passes testing.',
+   'After review, share the visual editor demo and update the Unreal forum thread.',
+   'Jan 5 · Remove expired offer wording from both free pages and the Blackpine sample. Prioritize existing packs until then.',
+   'Prepare the Blackpine chapel and four-biome clips for Bluesky.']],
+  ['Jan 10 – 16 · Studio services and Steam',[
+   'Publish a scoped DiaQuest integration offer on the studio site.',
+   'Capture five strong Raven’s Keep gameplay screenshots. Scout the parish, compass reveal and arena entrance.',
+   'Record a real Claude session, the resulting graph and both outcomes of one quest.']],
+  ['Jan 17 – 22 · Launch review',[
+   'Jan 20 · Confirm advertised features, finish the five screenshots and submit Raven’s Keep for Steam review.',
+   'Once live, link Steam in the TikTok bio. Use Raven’s Keep consistently.',
+   'Jan 22 · Compare DiaQuest sales and Blackpine sample referrals to paid sales. Decide what to repeat, change or stop.']],
+  ['Next 90 days · DiaQuest first',[
+   'Review Fab sales monthly through March 24. Test Unreal 5.6 and prepare a playable DiaQuest example.',
+   'Track weekly follows, watch time, shares and wishlist changes. Repeat the strongest Raven’s Keep clips.',
+   'Refresh The Red Forest Steam page after the January review.']]
+ ];
+ const ideas=[
+  ['DiaQuest visual editor','Play the finished quest first.','Show the graph and the same choice in play. Verify the Fab link.'],
+  ['Build a quest with Claude in DiaQuest','One choice, two endings.','Show the actual prompt and graph. Replay one saved decision both ways.'],
+  ['Raven’s Keep devlog','Build a life in a place that was supposed to be your grave.','Use your own words over footage of the village and the descent.','Devlog'],
+  ['Creatures of the Abyss','Would you fight or run?','Follow up on Apost with a 10–20 second creature card.'],
+  ['Crowware · Blackpine Trail','A walk to the chapel','Stage a short asset showcase for Bluesky and link the free sample.'],
+  ['Crowware · Four biomes','One hero, four worlds','Match the hero’s walk across four packs for Bluesky.']
+ ];
+ const missing=([title])=>!eraWork.studio.some(g=>g.title.trim().toLowerCase()===title.toLowerCase());
+ eraWork.studio.unshift(...groups.filter(missing).map(([title,tasks])=>({title,tasks:tasks.map(text=>({text,done:false}))})));
+ eraWork.videos.unshift(...ideas.map(([title,hook,notes,format='Short'],i)=>({id:'studio-dec26-'+i,title,hook,notes,format,status:'Idea',date:''}))
+  .filter(v=>!eraWork.videos.some(old=>old.id===v.id||old.title===v.title)));
+ eraWork.studioPlan202612=true;
+ eraSave();
+}
 function eraSave(){try{localStorage.setItem(ERA_WORK_KEY,JSON.stringify(eraWork));return true}catch{alert('Unable to save workspace on this device.');return false}}
 function renderEraWork(mode){
  const root=$(mode+'View');root.classList.add('eraWork');root.replaceChildren();
@@ -1441,8 +1483,8 @@ function renderEraWork(mode){
   const apply=()=>{const q=search.value.trim().toLowerCase();window.eraVideoSearch=search.value;let shown=0;for(const [p,t] of cards){const ok=!q||t.includes(q);p.hidden=!ok;if(ok)shown++}empty.hidden=shown>0};
   search.oninput=apply;apply();
  }else if(mode==='studio'){
-  el('p','Ravenskeep · Arete DiaQuest · Udemy · Snowshino');
-  const overview=panel('Current priorities');el('p','Ship Arete, rebuild YouTube, then publish Udemy. Keep Ravenskeep moving.',overview);
+  el('p','Arete DiaQuest · Raven’s Keep · Crowware · The Red Forest');
+  const overview=panel('Current priorities');el('p','Focus on DiaQuest sales, grow the Raven’s Keep audience and promote existing Crowware packs.',overview);
   const all=eraWork.studio.flatMap(x=>x.tasks);el('p',all.filter(x=>x.done).length+' / '+all.length+' milestones complete',overview);
   button('+ Milestone group',overview,()=>{const title=prompt('Milestone group name');if(title){eraWork.studio.push({title,tasks:[]});redraw()}});
   // Local-only, additive roadmap import. No personal roadmap data is bundled.
