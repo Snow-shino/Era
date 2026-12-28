@@ -66,7 +66,7 @@ public final class MainActivity extends Activity {
         LinearLayout c=vertical();c.setBackground(shape(PANEL,18,LINE));c.setPadding(dp(16),dp(16),dp(16),dp(16));add(parent,c,top);return c;
     }
     private Button actionButton(String text,boolean primary,Runnable callback) {
-        Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setTextSize(14);b.setTypeface(Typeface.create("sans-serif-medium",0));
+        Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setTextSize(14);b.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         b.setTextColor(primary?0xff18110b:TEXT);b.setBackground(tapBg(primary?ORANGE:SURFACE,12,primary?0:LINE));
         b.setStateListAnimator(null);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setMinimumWidth(0);b.setPadding(dp(12),dp(10),dp(12),dp(10));b.setOnClickListener(v->callback.run());return b;
     }
