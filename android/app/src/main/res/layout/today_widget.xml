@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="12dp">
+    <TextView android:id="@+id/header" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Era · Today" android:textColor="#F5F5F7" android:textStyle="bold" android:textSize="16sp"/>
+    <TextView android:id="@+id/progress" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#AAB0BD" android:textSize="12sp" android:singleLine="true"/>
+    <TextView android:id="@+id/focus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:padding="8dp" android:background="@drawable/focus_bg" android:textColor="#FF8538" android:textSize="15sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end"/>
+    <LinearLayout android:id="@+id/tasks" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:layout_marginTop="4dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:id="@+id/dump" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:gravity="center" android:text="+ Brain dump" android:textColor="#F5F5F7" android:textSize="12sp" android:background="@drawable/focus_bg"/>
+        <TextView android:id="@+id/reset" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:layout_marginStart="4dp" android:gravity="center" android:text="Reset day" android:textColor="#FF8538" android:textSize="12sp" android:background="@drawable/focus_bg"/>
+    </LinearLayout>
+</LinearLayout>
