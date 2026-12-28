@@ -20,7 +20,7 @@ public final class MainActivity extends Activity {
     private final int BG=0xff101116,PANEL=0xff191c23,SURFACE=0xff242832,LINE=0xff303541,TEXT=0xfff3f3f5,MUTED=0xffa2a9b8,ORANGE=0xffff8538,GREEN=0xff5fdfaa;
     private int routineDay=LocalDate.now().getDayOfWeek().getValue()-1;
     private boolean showCompleted=false;
-    private TodayStore store; private LinearLayout root,content; private WebView web; private String page="Today";
+    private TodayStore store; private LinearLayout root,content; private WebView web,hobbyWeb; private String page="Today";
     private boolean resumed; private ScrollView currentScroll;
     private ValueCallback<android.net.Uri[]> filePicker;
     private byte[] pendingExport;
@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume() { super.onResume(); resumed=true; refreshCalendar(); }
     @Override protected void onPause() { resumed=false; super.onPause(); }
-    @Override protected void onDestroy() { if(web!=null) web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if(web!=null) web.destroy(); if(hobbyWeb!=null) hobbyWeb.destroy(); super.onDestroy(); }
     private void refreshCalendar() {
         if(!DeviceCalendar.allowed(this)) { store.clearCalendar(); TodayWidget.updateAll(this); if(page.equals("Today")) redraw(); return; }
         DeviceCalendar.WORK.execute(()->{
@@ -81,6 +81,7 @@ public final class MainActivity extends Activity {
     private void show(String name) {
         page=name;
         if(web!=null && web.getParent()!=null) ((android.view.ViewGroup)web.getParent()).removeView(web);
+        if(hobbyWeb!=null && hobbyWeb.getParent()!=null) ((android.view.ViewGroup)hobbyWeb.getParent()).removeView(hobbyWeb);
         root=vertical();root.setBackgroundColor(BG);currentScroll=null;
         if(android.os.Build.VERSION.SDK_INT>=35) root.setOnApplyWindowInsetsListener((v,insets)->{
             android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars());
@@ -90,6 +91,7 @@ public final class MainActivity extends Activity {
         setContentView(root);
         if(android.os.Build.VERSION.SDK_INT>=35) root.requestApplyInsets();
         if(name.equals("Era")) showWeb();
+        else if(name.equals("Hobbies")) showHobbies();
         else {
             ScrollView sc=new ScrollView(this);currentScroll=sc;sc.setFillViewport(true);sc.setClipToPadding(false);sc.setVerticalScrollBarEnabled(false);
             content=vertical();content.setPadding(dp(20),dp(18),dp(20),dp(24));sc.addView(content);
@@ -98,7 +100,7 @@ public final class MainActivity extends Activity {
         }
         View line=new View(this);line.setBackgroundColor(LINE);root.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
         LinearLayout nav=horizontal();nav.setBackgroundColor(PANEL);nav.setPadding(dp(6),dp(6),dp(6),dp(5));
-        String[] tabs={"Today","Routines","Inbox","Era"};
+        String[] tabs={"Today","Routines","Inbox","Era","Hobbies"};
         for(int i=0;i<tabs.length;i++){
             String tab=tabs[i];boolean active=tab.equals(name);int color=active?ORANGE:MUTED;
             LinearLayout item=vertical();item.setGravity(Gravity.CENTER);item.setPadding(0,dp(7),0,dp(7));
@@ -117,15 +119,23 @@ public final class MainActivity extends Activity {
             if(type==0){c.drawRoundRect(3,5,21,21,3,3,p);c.drawLine(3,10,21,10,p);c.drawLine(8,3,8,7,p);c.drawLine(16,3,16,7,p);c.drawLine(8,15,11,18,p);c.drawLine(11,18,16,13,p);}
             else if(type==1){for(int y:new int[]{6,12,18}){c.drawCircle(5,y,1.4f,p);c.drawLine(10,y,20,y,p);}}
             else if(type==2){Path path=new Path();path.moveTo(3,13);path.lineTo(6,5);path.lineTo(18,5);path.lineTo(21,13);path.lineTo(21,20);path.lineTo(3,20);path.close();c.drawPath(path,p);c.drawLine(3,13,8,13,p);c.drawLine(8,13,10,16,p);c.drawLine(10,16,14,16,p);c.drawLine(14,16,16,13,p);c.drawLine(16,13,21,13,p);}
+            else if(type==4){c.drawCircle(12,12,8,p);c.drawLine(12,4,12,8,p);c.drawLine(12,16,12,20,p);c.drawLine(4,12,8,12,p);c.drawLine(16,12,20,12,p);c.drawCircle(12,12,2,p);}
             else {c.drawRoundRect(3,3,21,21,4,4,p);c.drawLine(7,8,17,8,p);c.drawLine(7,12,15,12,p);c.drawLine(7,16,17,16,p);}c.restore();
         }
     }
     private void showWeb() {
-        if(web==null) {
-            web=new WebView(this); web.getSettings().setJavaScriptEnabled(true); web.getSettings().setDomStorageEnabled(true);
-            web.getSettings().setAllowFileAccess(false); web.getSettings().setAllowContentAccess(false);
+        if(web==null) web=createLocalWebView("index.html");
+        root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
+    }
+    private void showHobbies() {
+        if(hobbyWeb==null) hobbyWeb=createLocalWebView("hobbies.html?native=1");
+        root.addView(hobbyWeb,new LinearLayout.LayoutParams(-1,0,1));
+    }
+    private WebView createLocalWebView(String entry) {
+            WebView local=new WebView(this); local.getSettings().setJavaScriptEnabled(true); local.getSettings().setDomStorageEnabled(true);
+            local.getSettings().setAllowFileAccess(false); local.getSettings().setAllowContentAccess(false);
             // Only bundled assets are loaded, served through a synthetic HTTPS origin.
-            web.setWebViewClient(new WebViewClient() {
+            local.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest req) {
                     if("era.local".equals(req.getUrl().getHost()) && "https".equals(req.getUrl().getScheme())) return false;
                     if(req.isForMainFrame() && "https".equals(req.getUrl().getScheme()))
@@ -134,7 +144,7 @@ public final class MainActivity extends Activity {
                 }
                 @Override public void onPageFinished(WebView view,String url) {
                     if("https://era.local/index.html".equals(url)) view.evaluateJavascript(
-                        "window.download=(name,blob)=>blob.text().then(text=>EraNativeExport.save(name,text,blob.type));",null);
+                        "window.download=(name,blob)=>blob.text().then(text=>EraNativeExport.save(name,text,blob.type)); var hobbyMenu=document.getElementById(\'hobbiesNav\'); if(hobbyMenu) hobbyMenu.style.display=\'none\';",null);
                 }
                 @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req) {
                     android.net.Uri uri=req.getUrl();
@@ -147,7 +157,7 @@ public final class MainActivity extends Activity {
                     } catch(java.io.IOException e) { return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0])); }
                 }
             });
-            web.setWebChromeClient(new WebChromeClient() {
+            local.setWebChromeClient(new WebChromeClient() {
                 @Override public boolean onShowFileChooser(WebView view,ValueCallback<android.net.Uri[]> callback,FileChooserParams params) {
                     if(filePicker!=null) filePicker.onReceiveValue(null);
                     filePicker=callback;
@@ -157,14 +167,13 @@ public final class MainActivity extends Activity {
                 }
             });
             // Only the local, bundled application can access this export bridge.
-            web.addJavascriptInterface(new Object() {
+            local.addJavascriptInterface(new Object() {
                 @JavascriptInterface public void save(String name,String data,String mime) {
                     runOnUiThread(()->saveWebExport(name,data,mime));
                 }
             },"EraNativeExport");
-            web.loadUrl("https://era.local/index.html");
-        }
-        root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
+        local.loadUrl("https://era.local/"+entry);
+        return local;
     }
     private void saveWebExport(String name,String data,String mime) {
         if(pendingExport!=null) return;
