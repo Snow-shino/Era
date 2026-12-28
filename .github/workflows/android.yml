@@ -30,6 +30,9 @@ jobs:
       - name: Build Android debug APK
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+      - name: Show Android lint errors
+        if: failure()
+        run: cat android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
       - uses: actions/upload-artifact@v4
         with:
           name: era-android-debug
