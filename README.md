@@ -13,3 +13,6 @@ Personal offline app: training, nutrition, boards, videos and studio planning.
 - Ready-made routines in the logger: the 7-day Climbing & Fitness plan and two boxing workouts.
 - Exercise search uses free-exercise-db (public domain). Muscle mapping and audit notes are in [docs/exercise-data.md](docs/exercise-data.md).
 - All data stays on the device. Use Settings → Export backup.
+
+## Android Today widget
+An optional native Android app with a resizable home-screen planner, recurring routines, direct check-off, brain dump and read-only synced calendar commitments. See [Android setup and testing](android/README.md).

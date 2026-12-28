@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.era.today'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.era.today'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '1.1'
+    }
+    signingConfigs {
+        release {
+            def keyPath = System.getenv('ERA_ANDROID_KEYSTORE_FILE')
+            if (keyPath) {
+                storeFile file(keyPath)
+                storePassword System.getenv('ERA_ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'era'
+                keyPassword System.getenv('ERA_ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/era-web'))
+}
+def syncEraWeb = tasks.register('syncEraWeb', Sync) {
+    from(rootProject.projectDir.parentFile) {
+        include '*.html', '*.js', '*.css', '*.json', '*.svg', '*.webmanifest', 'themes/**'
+        exclude 'sw.js'
+    }
+    into(layout.buildDirectory.dir('generated/era-web'))
+}
+tasks.named('preBuild').configure { dependsOn(syncEraWeb) }
