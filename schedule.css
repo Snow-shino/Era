@@ -1,0 +1,39 @@
+#scheduleView{max-width:680px;margin:auto;padding:6px 0 24px;--edge:var(--stroke)}
+#scheduleView button{cursor:pointer;font:inherit;color:inherit;background:none;border:0;padding:0}
+#scheduleView button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+#scheduleView .sch-line{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#scheduleView .sch-head{font-size:24px;font-weight:750;letter-spacing:-.7px}
+#scheduleView .sch-nav{font-size:24px;width:42px;height:44px}
+#scheduleView .sch-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:14px 0 18px}
+#scheduleView .sch-day{border-radius:15px;display:grid;justify-items:center;gap:6px;font-size:11px;color:var(--muted);padding:10px 0;border:1px solid transparent}
+#scheduleView .sch-day b{font-size:17px;color:var(--text)}
+#scheduleView .sch-day i{height:4px;width:4px;border-radius:50%;background:currentColor}
+#scheduleView [aria-current=date]{border-color:var(--orange)}
+#scheduleView .sch-day[aria-pressed=true],#scheduleView .sch-main{background:var(--orange);color:var(--accentText,#1c120b)}
+#scheduleView .sch-day[aria-pressed=true] b{color:inherit}
+#scheduleView .sch-hero{padding:19px;border:1px solid var(--edge);border-radius:22px;background:radial-gradient(ellipse at 110% -50%,#ff85383b,transparent 68%),var(--panel)}
+#scheduleView .sch-kicker{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--orange)}
+#scheduleView h2{font-size:23px;letter-spacing:-.5px;margin:9px 0 5px;overflow-wrap:anywhere;line-height:1.2}
+#scheduleView small{display:block;font-size:13px;color:var(--muted);line-height:1.5}
+#scheduleView .sch-main,#scheduleView .sch-btn{min-height:44px;padding:10px 14px;border-radius:13px;font-weight:700;font-size:14px}
+#scheduleView .sch-btn{background:var(--panel2);color:var(--text)}
+#scheduleView .sch-hero button{margin-top:14px}
+#scheduleView .sch-ring{flex:none;width:55px;height:55px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--green) var(--pct),var(--edge) 0)}
+#scheduleView .sch-ring b{display:grid;place-items:center;width:47px;height:47px;border-radius:50%;background:var(--panel);font-size:13px}
+#scheduleView .sch-group{margin:22px 0 9px;font-size:13px;color:var(--muted);font-weight:650}
+#scheduleView .sch-row{display:grid;grid-template-columns:65px 1fr;align-items:center;gap:8px;margin-bottom:8px}
+#scheduleView time{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+#scheduleView .sch-task{background:var(--panel);border-radius:14px;display:flex;align-items:center;min-width:0;border-left:3px solid var(--tone);padding:4px 0}
+#scheduleView .sch-copy{min-width:0;flex:1;text-align:left;padding:10px 0 10px 12px;font-size:15px;overflow-wrap:anywhere;font-weight:650}
+#scheduleView .sch-copy small{font-size:12px;font-weight:400;margin-top:4px}
+#scheduleView .sch-check{width:46px;min-height:48px;font-size:24px;flex:none;color:var(--muted)}
+#scheduleView .sch-done .sch-copy{color:var(--muted);text-decoration:line-through}
+#scheduleView .sch-done .sch-check{color:var(--green)}
+#scheduleView dialog{background:var(--panel);color:var(--text);padding:20px;border:1px solid var(--edge);border-radius:22px;width:min(92vw,410px)}
+#scheduleView dialog::backdrop{background:#000a}
+#scheduleView input{background:var(--bg);color:var(--text);border:1px solid var(--edge);border-radius:10px;font:inherit;padding:11px;width:100%;min-width:0;margin:5px 0 14px}
+#scheduleView label{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+@media(max-width:370px){.eraBottom button span{font-size:9px}}
+
+body:has(#scheduleView:not([hidden])) .dashboardHero{display:none!important}
+@media(max-width:420px){#scheduleView .sch-head{font-size:19px}#scheduleView .sch-line{gap:4px}}

@@ -134,9 +134,9 @@
 
  /* ---------- tab-aware layout ---------- */
  const baseSwitch=switchTab;
- switchTab=function(n){baseSwitch(n);const mode=['physical','nutrition','body','boards','videos','studio'].includes(n)?n:'physical';
+ switchTab=function(n){baseSwitch(n);const mode=['schedule','physical','nutrition','body','boards','videos','studio'].includes(n)?n:'physical';
   document.body.dataset.tab=mode;fab.hidden=mode!=='physical';if(mode==='physical')renderToday()};
- for(const n of ['physical','nutrition','body','boards','videos','studio'])$(n+'Tab').onclick=()=>switchTab(n);
+ for(const n of ['schedule','physical','nutrition','body','boards','videos','studio'])$(n+'Tab').onclick=()=>switchTab(n);
  document.body.dataset.tab='physical';
 
  const baseRender=render;
