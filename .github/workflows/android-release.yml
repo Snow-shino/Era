@@ -1,0 +1,64 @@
+name: Android signed release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: node --test tests/*.cjs
+      - run: sh android/tests/run.sh
+      - name: Restore private signing key
+        shell: bash
+        env:
+          ERA_KEY: ${{ secrets.ERA_ANDROID_KEYSTORE }}
+          ERA_PASSWORD: ${{ secrets.ERA_ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ERA_KEY" ] || [ -z "$ERA_PASSWORD" ]; then
+            echo "Configure Era signing secrets first (android/README.md)."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$ERA_KEY" | base64 --decode > "$RUNNER_TEMP/era-signing.p12"
+      - name: Build signed APK
+        working-directory: android
+        env:
+          ERA_ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/era-signing.p12
+          ERA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ERA_ANDROID_KEYSTORE_PASSWORD }}
+        run: gradle --no-daemon :app:assembleRelease :app:lintRelease
+      - name: Verify APK and prepare release
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          tool="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          "$tool" verify --print-certs "$apk"
+          cp "$apk" Era-Android.apk
+          code="$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+)$/\1/p' android/app/build.gradle)"
+          test -n "$code"
+          echo "ERA_TAG=android-v$code" >> "$GITHUB_ENV"
+      - name: Publish update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$ERA_TAG" Era-Android.apk --target "$GITHUB_SHA" --title "Era Android · $ERA_TAG" --notes "Signed Android release. Install over the previous signed version to retain data." --latest
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/era-signing.p12"

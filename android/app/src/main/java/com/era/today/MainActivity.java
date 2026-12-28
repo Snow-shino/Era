@@ -3,7 +3,9 @@ package com.era.today;
 import android.Manifest;
 import android.app.*;
 import android.content.*;
-import android.graphics.Color;
+import android.graphics.*;
+import android.graphics.drawable.*;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.*;
@@ -15,15 +17,17 @@ import java.util.*;
 import org.json.*;
 
 public final class MainActivity extends Activity {
-    private final int BG=0xff0d0f13,PANEL=0xff171a21,TEXT=0xfff5f5f7,MUTED=0xffaab0bd,ORANGE=0xffff8538,GREEN=0xff5fdfaa;
+    private final int BG=0xff101116,PANEL=0xff191c23,SURFACE=0xff242832,LINE=0xff303541,TEXT=0xfff3f3f5,MUTED=0xffa2a9b8,ORANGE=0xffff8538,GREEN=0xff5fdfaa;
+    private int routineDay=LocalDate.now().getDayOfWeek().getValue()-1;
+    private boolean showCompleted=false;
     private TodayStore store; private LinearLayout root,content; private WebView web; private String page="Today";
-    private boolean resumed;
+    private boolean resumed; private ScrollView currentScroll;
     private ValueCallback<android.net.Uri[]> filePicker;
     private byte[] pendingExport;
     private static final int PICK_FILE=30, EXPORT_FILE=31, PROFILE_FILE=32;
     @Override public void onCreate(Bundle b) {
         super.onCreate(b); store=new TodayStore(this);
-        show("Today"); route(getIntent());
+        show("Today"); route(getIntent()); checkUpdates(false);
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); route(i); }
     private void route(Intent i) {
@@ -34,42 +38,87 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() { resumed=false; super.onPause(); }
     @Override protected void onDestroy() { if(web!=null) web.destroy(); super.onDestroy(); }
     private void refreshCalendar() {
-        if(!DeviceCalendar.allowed(this)) { store.clearCalendar(); TodayWidget.updateAll(this); if(page.equals("Today")) show(page); return; }
+        if(!DeviceCalendar.allowed(this)) { store.clearCalendar(); TodayWidget.updateAll(this); if(page.equals("Today")) redraw(); return; }
         DeviceCalendar.WORK.execute(()->{
             DeviceCalendar.refresh(getApplicationContext()); TodayWidget.updateAll(getApplicationContext());
-            runOnUiThread(()->{ if(resumed && !isFinishing() && page.equals("Today")) show(page); });
+            runOnUiThread(()->{ if(resumed && !isFinishing() && page.equals("Today")) redraw(); });
         });
     }
     int dp(int n) { return Math.round(n*getResources().getDisplayMetrics().density); }
     private LinearLayout vertical() { LinearLayout l=new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l; }
-    private TextView label(String text,int size,int color) {
-        TextView v=new TextView(this); v.setText(text); v.setTextSize(size); v.setTextColor(color); v.setPadding(0,dp(5),0,dp(5)); return v;
+    private LinearLayout horizontal() { LinearLayout l=new LinearLayout(this); l.setOrientation(LinearLayout.HORIZONTAL); l.setGravity(Gravity.CENTER_VERTICAL);return l; }
+    private GradientDrawable shape(int fill,int radius,int stroke) {
+        GradientDrawable d=new GradientDrawable();d.setColor(fill);d.setCornerRadius(dp(radius));if(stroke!=0)d.setStroke(dp(1),stroke);return d;
     }
-    private Button button(String text,Runnable callback) {
-        Button b=new Button(this); b.setText(text); b.setAllCaps(false); b.setTextColor(TEXT); b.setOnClickListener(v->callback.run()); return b;
+    private RippleDrawable tapBg(int fill,int radius,int stroke) {
+        return new RippleDrawable(ColorStateList.valueOf(0x24ffffff),shape(fill,radius,stroke),shape(Color.WHITE,radius,0));
+    }
+    private TextView label(String text,int size,int color) {
+        TextView v=new TextView(this);v.setText(text);v.setTextSize(size);v.setTextColor(color);v.setIncludeFontPadding(false);v.setLineSpacing(dp(2),1f);return v;
+    }
+    private TextView strong(String text,int size,int color) {
+        TextView v=label(text,size,color);v.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));return v;
+    }
+    private void gap(LinearLayout l,int height) { View v=new View(this);l.addView(v,new LinearLayout.LayoutParams(1,dp(height))); }
+    private void add(LinearLayout l,View v,int top) { LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(top);l.addView(v,lp); }
+    private void weighted(LinearLayout row,View v) {row.addView(v,new LinearLayout.LayoutParams(0,-2,1));}
+    private LinearLayout card(LinearLayout parent,int top) {
+        LinearLayout c=vertical();c.setBackground(shape(PANEL,18,LINE));c.setPadding(dp(16),dp(16),dp(16),dp(16));add(parent,c,top);return c;
+    }
+    private Button actionButton(String text,boolean primary,Runnable callback) {
+        Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setTextSize(14);b.setTypeface(Typeface.create("sans-serif-medium",0));
+        b.setTextColor(primary?0xff18110b:TEXT);b.setBackground(tapBg(primary?ORANGE:SURFACE,12,primary?0:LINE));
+        b.setStateListAnimator(null);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setMinimumWidth(0);b.setPadding(dp(12),dp(10),dp(12),dp(10));b.setOnClickListener(v->callback.run());return b;
+    }
+    private Button button(String text,Runnable callback){return actionButton(text,false,callback);}
+    private Button primary(String text,Runnable callback){return actionButton(text,true,callback);}
+    private void split(LinearLayout parent,Button a,Button b,int top) {
+        LinearLayout row=horizontal();weighted(row,a);View space=new View(this);row.addView(space,new LinearLayout.LayoutParams(dp(8),1));weighted(row,b);add(parent,row,top);
+    }
+    private void section(String title,String caption) {
+        LinearLayout row=horizontal();weighted(row,strong(title,18,TEXT));if(caption!=null)row.addView(label(caption,12,MUTED));add(content,row,24);
     }
     private void show(String name) {
         page=name;
         if(web!=null && web.getParent()!=null) ((android.view.ViewGroup)web.getParent()).removeView(web);
-        root=vertical(); root.setBackgroundColor(BG);
+        root=vertical();root.setBackgroundColor(BG);currentScroll=null;
         if(android.os.Build.VERSION.SDK_INT>=35) root.setOnApplyWindowInsetsListener((v,insets)->{
             android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars());
-            v.setPadding(bars.left,bars.top,bars.right,bars.bottom); return insets;
+            android.graphics.Insets ime=insets.getInsets(WindowInsets.Type.ime());
+            v.setPadding(bars.left,bars.top,bars.right,Math.max(bars.bottom,ime.bottom));return insets;
         });
         setContentView(root);
         if(android.os.Build.VERSION.SDK_INT>=35) root.requestApplyInsets();
-        LinearLayout nav=new LinearLayout(this);
-        for(String tab:new String[]{"Today","Routines","Inbox","Era"}) {
-            Button b=button(tab,()->show(tab)); if(tab.equals(name)) b.setTextColor(ORANGE);
-            nav.addView(b,new LinearLayout.LayoutParams(0,dp(56),1));
+        if(name.equals("Era")) showWeb();
+        else {
+            ScrollView sc=new ScrollView(this);currentScroll=sc;sc.setFillViewport(true);sc.setClipToPadding(false);sc.setVerticalScrollBarEnabled(false);
+            content=vertical();content.setPadding(dp(20),dp(18),dp(20),dp(24));sc.addView(content);
+            root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+            if(name.equals("Today")) today();else if(name.equals("Routines")) routines();else inbox();
         }
-        root.addView(nav);
-        if(name.equals("Era")) { showWeb(); return; }
-        ScrollView sc=new ScrollView(this); content=vertical(); content.setPadding(dp(16),dp(8),dp(16),dp(24)); sc.addView(content);
-        root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
-        if(name.equals("Today")) today();
-        else if(name.equals("Routines")) routines();
-        else inbox();
+        View line=new View(this);line.setBackgroundColor(LINE);root.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
+        LinearLayout nav=horizontal();nav.setBackgroundColor(PANEL);nav.setPadding(dp(6),dp(6),dp(6),dp(5));
+        String[] tabs={"Today","Routines","Inbox","Era"};
+        for(int i=0;i<tabs.length;i++){
+            String tab=tabs[i];boolean active=tab.equals(name);int color=active?ORANGE:MUTED;
+            LinearLayout item=vertical();item.setGravity(Gravity.CENTER);item.setPadding(0,dp(7),0,dp(7));
+            item.setBackground(tapBg(active?0xff30251f:Color.TRANSPARENT,12,0));item.setContentDescription(tab);item.setSelected(active);
+            NavIcon icon=new NavIcon(this,i,color);item.addView(icon,new LinearLayout.LayoutParams(dp(24),dp(24)));
+            gap(item,4);item.addView(strong(tab,11,color));item.setOnClickListener(v->show(tab));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(60),1);lp.setMargins(dp(2),0,dp(2),0);nav.addView(item,lp);
+        }
+        root.addView(nav,new LinearLayout.LayoutParams(-1,-2));
+    }
+    private static final class NavIcon extends View {
+        final int type,color;final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        NavIcon(Context c,int type,int color){super(c);this.type=type;this.color=color;}
+        @Override protected void onDraw(Canvas c){super.onDraw(c);c.save();c.scale(getWidth()/24f,getHeight()/24f);
+            p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.8f);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
+            if(type==0){c.drawRoundRect(3,5,21,21,3,3,p);c.drawLine(3,10,21,10,p);c.drawLine(8,3,8,7,p);c.drawLine(16,3,16,7,p);c.drawLine(8,15,11,18,p);c.drawLine(11,18,16,13,p);}
+            else if(type==1){for(int y:new int[]{6,12,18}){c.drawCircle(5,y,1.4f,p);c.drawLine(10,y,20,y,p);}}
+            else if(type==2){Path path=new Path();path.moveTo(3,13);path.lineTo(6,5);path.lineTo(18,5);path.lineTo(21,13);path.lineTo(21,20);path.lineTo(3,20);path.close();c.drawPath(path,p);c.drawLine(3,13,8,13,p);c.drawLine(8,13,10,16,p);c.drawLine(10,16,14,16,p);c.drawLine(14,16,16,13,p);c.drawLine(16,13,21,13,p);}
+            else {c.drawRoundRect(3,3,21,21,4,4,p);c.drawLine(7,8,17,8,p);c.drawLine(7,12,15,12,p);c.drawLine(7,16,17,16,p);}c.restore();
+        }
     }
     private void showWeb() {
         if(web==null) {
@@ -90,7 +139,7 @@ public final class MainActivity extends Activity {
                 @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req) {
                     android.net.Uri uri=req.getUrl();
                     String path=uri.getPath();
-                    if(!"https".equals(uri.getScheme())||!"era.local".equals(uri.getHost())||path==null||path.contains("..")) return null;
+                    if(!"https".equals(uri.getScheme())||!"era.local".equals(uri.getHost())||path==null||path.contains("..")) return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));
                     if(path.equals("/")) path="/index.html";
                     try {
                         String mime=path.endsWith(".js")?"application/javascript":path.endsWith(".css")?"text/css":path.endsWith(".svg")?"image/svg+xml":path.endsWith(".json")?"application/json":path.endsWith(".webmanifest")?"application/manifest+json":"text/html";
@@ -140,68 +189,96 @@ public final class MainActivity extends Activity {
             }
         }
     }
-    private void title(String text) { content.addView(label(text,25,TEXT)); }
+    private void title(String text) { add(content,strong(text,30,TEXT),0); }
+    private void importPicker() {
+        Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json");
+        try{startActivityForResult(pick,PROFILE_FILE);}catch(ActivityNotFoundException e){Toast.makeText(this,"No file picker available",Toast.LENGTH_SHORT).show();}
+    }
+    private void resetDay() {
+        new AlertDialog.Builder(this).setTitle("Reset remaining day?").setMessage("Completed tasks and fixed events stay in place. Unfinished flexible routines move to available times.")
+            .setPositiveButton("Reset",(d,w)->{store.reset();changed();}).setNegativeButton("Cancel",null).show();
+    }
     private void today() {
-        title(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, MMMM d")));
-        List<Planner.Block> blocks=store.plan(); int now=Planner.minute(LocalTime.now());
-        int total=0,done=0; for(Planner.Block b:blocks) if(!b.calendar) { total++; if(b.done) done++; }
-        content.addView(label(done+" of "+total+" routine tasks complete",14,GREEN));
+        LinearLayout brand=horizontal();weighted(brand,strong("era.",23,ORANGE));
+        TextView more=strong("⋯",27,MUTED);more.setGravity(Gravity.CENTER);more.setContentDescription("Planner options");more.setBackground(tapBg(SURFACE,12,LINE));brand.addView(more,new LinearLayout.LayoutParams(dp(48),dp(44)));
+        more.setOnClickListener(v->{PopupMenu menu=new PopupMenu(this,more);menu.getMenu().add("Planner settings");menu.getMenu().add("Check for updates");if(store.floor(TodayStore.today())>0)menu.getMenu().add("Restore usual times");menu.setOnMenuItemClickListener(item->{String t=item.getTitle().toString();if(t.equals("Planner settings"))settings();else if(t.equals("Check for updates"))checkUpdates(true);else{store.restoreTimes();changed();}return true;});menu.show();});
+        add(content,brand,0);
+        add(content,strong(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE")),34,TEXT),20);
+        add(content,label(LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")),15,MUTED),4);
+        List<Planner.Block> blocks=store.plan();int now=Planner.minute(LocalTime.now());
+        int total=0,done=0,laterCount=0;for(Planner.Block b:blocks)if(!b.calendar){total++;if(b.done)done++;if(b.unscheduled()&&!b.done)laterCount++;}
         Planner.Block focus=Planner.focus(blocks,now);
-        TextView f=label(focus==null?(total==0?"Add your first routine":"Nothing else scheduled right now"):
-            (focus.start<=now?"Focus now: ":"Up next: ")+focus.title,20,ORANGE);
-        f.setBackgroundColor(PANEL); f.setPadding(dp(12),dp(12),dp(12),dp(12)); content.addView(f);
-        content.addView(button("Brain dump",this::dump));
-        content.addView(button("Reset remaining day",()->{
-            new AlertDialog.Builder(this).setTitle("Reset remaining day?").setMessage("Keep completed tasks and fixed calendar events. Find the next available slots for unfinished routines; ones that do not fit stay in Later.")
-                .setPositiveButton("Reset",(d,w)->{store.reset(); changed();}).setNegativeButton("Cancel",null).show();
-        }));
-        if(store.floor(TodayStore.today())>0) content.addView(button("Restore usual times",()->{store.restoreTimes();changed();}));
-        if(!DeviceCalendar.allowed(this)) {
-            content.addView(label("Optional: connect your phone's synced Google Calendar. Era only reads visible busy events.",14,MUTED));
-            content.addView(button("Connect calendar",()->requestPermissions(new String[]{Manifest.permission.READ_CALENDAR},22)));
-        } else {
-            boolean fresh=store.calendarFetched()>0 && System.currentTimeMillis()-store.calendarFetched()<45*60000L;
-            content.addView(label(fresh?"Calendar synced from this phone":"Calendar not refreshed yet; cached events may be incomplete",13,MUTED));
-            content.addView(button("Refresh calendar",this::refreshCalendar));
+        if(total==0 && store.routines().isEmpty()){
+            LinearLayout empty=card(content,22);add(empty,strong("Make today yours",22,TEXT),0);
+            add(empty,label("Import your personal schedule or build a routine to see your daily focus here.",14,MUTED),8);
+            add(empty,primary("Import weekly plan",this::importPicker),18);add(empty,button("Create a routine",()->editRoutine(null,null)),8);
+        }else{
+            LinearLayout progress=card(content,20);
+            LinearLayout top=horizontal();weighted(top,strong("Daily progress",14,MUTED));top.addView(strong(total==0?"No routines":done+"/"+total+" complete",14,GREEN));add(progress,top,0);
+            ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+            bar.setMax(Math.max(1,total));bar.setProgress(done);bar.setProgressTintList(ColorStateList.valueOf(ORANGE));bar.setProgressBackgroundTintList(ColorStateList.valueOf(SURFACE));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(7));bp.topMargin=dp(12);progress.addView(bar,bp);
+            LinearLayout focusCard=vertical();focusCard.setPadding(dp(18),dp(16),dp(18),dp(16));focusCard.setBackground(shape(0xff292018,20,0xff5b3c2a));add(content,focusCard,12);
+            String header=focus==null?"TODAY":focus.start>now?"UP NEXT":focus.fixed?"RIGHT NOW":"CURRENT FOCUS";
+            add(focusCard,strong(header,11,ORANGE),0);
+            add(focusCard,strong(focus==null?(laterCount>0?"Review your remaining tasks":"You're all set for now"):focus.title,23,TEXT),8);
+            if(focus!=null){
+                add(focusCard,label(Planner.time(focus.start)+"  –  "+Planner.time(focus.end)+(focus.calendar?"  ·  Calendar":""),13,MUTED),8);
+                if(!focus.calendar)add(focusCard,primary("Mark complete",()->{store.mark(TodayStore.today(),focus.id,true);changed();}),16);
+            }
         }
-        boolean later=false;
-        for(Planner.Block b:blocks) {
-            if(b.unscheduled()&&!later) {content.addView(label("Later / all-day",18,ORANGE));later=true;}
-            if(b.calendar) { content.addView(label((b.unscheduled()?"":Planner.time(b.start)+" · ")+b.title+" · Calendar",15,MUTED)); continue; }
-            CheckBox check=new CheckBox(this); check.setText((b.unscheduled()?"Later":Planner.time(b.start))+" · "+b.title+(b.fixed?" · fixed":""));
-            check.setTextColor(TEXT); check.setMinHeight(dp(48)); check.setChecked(b.done);
-            check.setOnCheckedChangeListener((v,on)->{store.mark(TodayStore.today(),b.id,on);changed();});
-            check.setOnLongClickListener(v->{new AlertDialog.Builder(this).setTitle("Skip "+b.title+" today?").setMessage("Your weekly routine will stay unchanged.").setPositiveButton("Skip today",(d,w)->{store.setSkipped(b.id,true);changed();}).setNegativeButton("Cancel",null).show();return true;});
-            content.addView(check);
+        split(content,button("+ Brain dump",this::dump),button("Reset day",this::resetDay),12);
+        boolean allowed=DeviceCalendar.allowed(this),fresh=allowed&&store.calendarFetched()>0&&System.currentTimeMillis()-store.calendarFetched()<45*60000L;
+        LinearLayout sync=horizontal();TextView calendarLabel=label(allowed?(fresh?"●  Calendar synced":"●  Calendar not refreshed"):"○  Connect calendar",12,fresh?GREEN:MUTED);weighted(sync,calendarLabel);
+        TextView refresh=strong(allowed?"Refresh":"Connect",13,ORANGE);refresh.setGravity(Gravity.CENTER);refresh.setMinHeight(dp(48));refresh.setMinWidth(dp(70));sync.addView(refresh);
+        refresh.setOnClickListener(v->{if(allowed)refreshCalendar();else requestPermissions(new String[]{Manifest.permission.READ_CALENDAR},22);});add(content,sync,6);
+        section("Your timeline",laterCount>0?laterCount+" for later":null);
+        if(blocks.isEmpty())add(content,label("Nothing on the schedule yet.",14,MUTED),12);
+        boolean later=false;int hiddenDone=0;
+        for(Planner.Block b:blocks){
+            if(b.done&&!showCompleted){hiddenDone++;continue;}
+            if(b.unscheduled()&&!later){section("Later / all-day",null);later=true;}
+            timelineRow(b,focus==b,now);
         }
-        if(!store.skipped(TodayStore.today()).isEmpty()) for(Planner.Routine r:store.routines()) if(store.skipped(TodayStore.today()).contains(r.id))
-            content.addView(button("Restore today: "+r.title,()->{store.setSkipped(r.id,false);changed();}));
-        if(total==0) content.addView(button("Set up routines",()->show("Routines")));
+        if(done>0){add(content,button(showCompleted?"Hide completed ("+done+")":"Show completed ("+hiddenDone+")",()->{showCompleted=!showCompleted;show(page);}),12);}
+        for(Planner.Routine r:store.routines())if(store.skipped(TodayStore.today()).contains(r.id))add(content,button("Restore today: "+r.title,()->{store.setSkipped(r.id,false);changed();}),10);
+    }
+    private void timelineRow(Planner.Block b,boolean focused,int now){
+        LinearLayout row=horizontal();row.setGravity(Gravity.TOP);add(content,row,10);
+        LinearLayout times=vertical();times.setPadding(0,dp(11),dp(5),0);
+        times.addView(strong(b.unscheduled()?"Later":Planner.time(b.start),12,focused?ORANGE:MUTED));
+        if(!b.unscheduled()){gap(times,4);times.addView(label(Planner.time(b.end),11,MUTED));}row.addView(times,new LinearLayout.LayoutParams(dp(76),-2));
+        LinearLayout box=horizontal();box.setPadding(dp(12),dp(12),dp(8),dp(12));box.setBackground(shape(focused?0xff292018:PANEL,14,focused?0xff5b3c2a:LINE));
+        LinearLayout copy=vertical();TextView title=strong(b.title,15,b.done?MUTED:TEXT);if(b.done)title.setPaintFlags(title.getPaintFlags()|Paint.STRIKE_THRU_TEXT_FLAG);copy.addView(title);
+        gap(copy,5);String meta=b.calendar?"Calendar · fixed":b.done?"Completed":b.fixed?"Fixed commitment":b.unscheduled()?"Unscheduled":(b.end-b.start)+" min";
+        copy.addView(label(meta,12,b.calendar?0xffa3b3e9:MUTED));weighted(box,copy);
+        if(!b.calendar){
+            TextView check=strong(b.done?"✓":"○",24,b.done?GREEN:MUTED);check.setGravity(Gravity.CENTER);check.setBackground(tapBg(Color.TRANSPARENT,12,0));check.setContentDescription((b.done?"Undo ":"Complete ")+b.title);
+            box.addView(check,new LinearLayout.LayoutParams(dp(48),dp(48)));check.setOnClickListener(v->{store.mark(TodayStore.today(),b.id,!b.done);changed();});
+            copy.setOnLongClickListener(v->{new AlertDialog.Builder(this).setTitle("Skip "+b.title+" today?").setMessage("Your weekly routine will stay unchanged.").setPositiveButton("Skip today",(d,w)->{store.setSkipped(b.id,true);changed();}).setNegativeButton("Cancel",null).show();return true;});
+        }
+        row.addView(box,new LinearLayout.LayoutParams(0,-2,1));
     }
     @Override public void onRequestPermissionsResult(int code,String[] perms,int[] grants) {
         super.onRequestPermissionsResult(code,perms,grants); if(code==22) {show(page);refreshCalendar();}
     }
-    private void changed() { TodayWidget.updateAll(this); show(page); }
+    private void redraw(){int offset=currentScroll==null?0:currentScroll.getScrollY();show(page);if(currentScroll!=null){ScrollView scroll=currentScroll;scroll.post(()->scroll.scrollTo(0,offset));}}
+    private void changed() { TodayWidget.updateAll(this); redraw(); }
     private void routines() {
-        title("Weekly routines");
-        content.addView(label("Choose your days, preferred time and duration. Fixed blocks never move; flexible blocks fit around them.",14,MUTED));
-        content.addView(button("+ Add routine",()->editRoutine(null,null)));
-        content.addView(button("Planner settings",this::settings));
-        content.addView(button("Import weekly plan (JSON)",()->{
-            Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json");
-            try {startActivityForResult(pick,PROFILE_FILE);} catch(ActivityNotFoundException e){Toast.makeText(this,"No file picker available",Toast.LENGTH_SHORT).show();}
-        }));
-        if(store.routines().isEmpty()) content.addView(button("Start with a workweek template",()->{
+        title("Routines");add(content,label("Build your week around what matters.",14,MUTED),8);
+        split(content,primary("+ Add routine",()->editRoutine(null,null)),button("Import plan",this::importPicker),20);
+        LinearLayout week=horizontal();String[] days={"M","T","W","T","F","S","S"};String[] full={"Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"};
+        for(int i=0;i<7;i++){final int day=i;TextView chip=strong(days[i],14,i==routineDay?BG:MUTED);chip.setGravity(Gravity.CENTER);chip.setBackground(tapBg(i==routineDay?ORANGE:PANEL,10,i==routineDay?0:LINE));chip.setContentDescription(full[i]);chip.setSelected(i==routineDay);chip.setOnClickListener(v->{routineDay=day;show(page);});LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(46),1);lp.setMargins(dp(2),0,dp(2),0);week.addView(chip,lp);}add(content,week,20);
+        List<Planner.Routine> all=store.routines(),items=new ArrayList<>();for(Planner.Routine r:all)if((r.days&(1<<routineDay))!=0)items.add(r);items.sort(Comparator.comparingInt(r->r.preferred));
+        section(full[routineDay],items.size()+" routines");
+        if(items.isEmpty()){LinearLayout empty=card(content,12);add(empty,strong("No routines for this day",18,TEXT),0);add(empty,label("Add one or import a weekly plan to get started.",14,MUTED),8);
+          if(all.isEmpty())add(empty,button("Start with a workweek template",()->{
             List<Planner.Routine> r=new ArrayList<>();
             r.add(new Planner.Routine(UUID.randomUUID().toString(),"Work",31,480,540,true));
             r.add(new Planner.Routine(UUID.randomUUID().toString(),"Morning routine",127,420,30,false));
-            r.add(new Planner.Routine(UUID.randomUUID().toString(),"Evening wind-down",127,1260,30,false));
-            store.saveRoutines(r); changed();
-        }));
-        for(Planner.Routine r:store.routines()) {
-            Button b=button(r.title+" · "+Planner.time(r.preferred)+" · "+r.duration+" min"+(r.fixed?" · fixed":""),()->editRoutine(r,null));
-            content.addView(b);
-        }
+            r.add(new Planner.Routine(UUID.randomUUID().toString(),"Evening wind-down",127,1260,30,false));store.saveRoutines(r);changed();
+          }),15);}
+        for(Planner.Routine r:items){LinearLayout card=card(content,10);card.setBackground(tapBg(PANEL,16,LINE));LinearLayout row=horizontal();LinearLayout copy=vertical();copy.addView(strong(r.title,16,TEXT));gap(copy,6);copy.addView(label(Planner.time(r.preferred)+" · "+r.duration+"m · "+(r.fixed?"Fixed":r.priority==2?"High priority":r.priority==0?"Optional":"Flexible"),12,MUTED));weighted(row,copy);row.addView(strong("›",24,ORANGE));card.addView(row);card.setOnClickListener(v->editRoutine(r,null));}
+        add(content,button("Planner settings",this::settings),20);
     }
     private void importProfile(android.net.Uri uri) {
         try(java.io.InputStream in=getContentResolver().openInputStream(uri)) {
@@ -219,7 +296,7 @@ public final class MainActivity extends Activity {
         } catch(Exception e) {Toast.makeText(this,"Invalid or unreadable Era plan file",Toast.LENGTH_LONG).show();}
     }
     private EditText input(String text,int type) {
-        EditText e=new EditText(this); e.setText(text); e.setTextColor(TEXT); e.setInputType(type); return e;
+        EditText e=new EditText(this); e.setText(text); e.setTextColor(TEXT); e.setInputType(type); e.setPadding(dp(12),dp(12),dp(12),dp(12));e.setBackground(shape(SURFACE,12,LINE));return e;
     }
     private LinearLayout dialogBody() { LinearLayout l=vertical(); l.setPadding(dp(20),dp(8),dp(20),dp(12)); return l; }
     private int parseTime(String value) {
@@ -240,7 +317,7 @@ public final class MainActivity extends Activity {
         Spinner priority=new Spinner(this);priority.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Optional","Normal","High"}));priority.setSelection(original==null?1:original.priority);body.addView(priority);
         CheckBox fixed=new CheckBox(this); fixed.setText("Fixed commitment"); fixed.setChecked(original!=null&&original.fixed); body.addView(fixed);
         CheckBox[] days=new CheckBox[7]; String[] labels={"Mon","Tue","Wed","Thu","Fri","Sat","Sun"};
-        for(int i=0;i<7;i++) {days[i]=new CheckBox(this);days[i].setText(labels[i]);days[i].setChecked(((original==null?31:original.days)&(1<<i))!=0);body.addView(days[i]);}
+        for(int i=0;i<7;i++) {days[i]=new CheckBox(this);days[i].setText(labels[i]);days[i].setChecked(((original==null?(1<<routineDay):original.days)&(1<<i))!=0);body.addView(days[i]);}
         ScrollView scroll=new ScrollView(this);scroll.addView(body);
         AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle(original==null?"Add routine":"Edit routine").setView(scroll).setPositiveButton("Save",null).setNegativeButton("Cancel",null);
         if(original!=null) builder.setNeutralButton("Delete",(d,w)->new AlertDialog.Builder(this).setMessage("Delete this recurring routine?").setPositiveButton("Delete",(dd,ww)->{List<Planner.Routine> list=store.routines();list.removeIf(r->r.id.equals(original.id));store.saveRoutines(list);changed();}).setNegativeButton("Cancel",null).show());
@@ -272,14 +349,11 @@ public final class MainActivity extends Activity {
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{String s=e.getText().toString().trim();if(s.isEmpty()){e.setError("Enter an idea or task");return;}store.brainDump(s);d.dismiss();Toast.makeText(this,"Saved. Back to your focus.",Toast.LENGTH_SHORT).show();});
     }
     private void inbox() {
-        title("Brain dump inbox");
-        content.addView(button("+ Capture a thought",this::dump));
-        JSONArray arr=store.inbox(); if(arr.length()==0) content.addView(label("Nothing captured yet.",15,MUTED));
-        for(int i=arr.length()-1;i>=0;i--) { JSONObject j=arr.optJSONObject(i); if(j==null)continue;
-            String note=j.optString("text"),id=j.optString("id");
-            content.addView(label(note,17,TEXT));
-            content.addView(button("Make recurring routine",()->editRoutine(null,note)));
-            content.addView(button("Archive",()->{store.removeNote(id);changed();}));
-        }
+        title("Brain dump");add(content,label("Save a thought without leaving your current focus.",14,MUTED),8);
+        add(content,primary("+ Capture a thought",this::dump),20);
+        JSONArray arr=store.inbox();section("Inbox",arr.length()+" notes");
+        if(arr.length()==0){LinearLayout empty=card(content,12);empty.addView(strong("Nothing to sort out yet",18,TEXT));add(empty,label("Ideas and reminders you capture will appear here.",14,MUTED),8);}
+        for(int i=arr.length()-1;i>=0;i--){JSONObject j=arr.optJSONObject(i);if(j==null)continue;String note=j.optString("text"),id=j.optString("id");LinearLayout c=card(content,12);add(c,strong(note,17,TEXT),0);add(c,label(j.optString("date"),12,MUTED),8);split(c,button("Make routine",()->editRoutine(null,note)),button("Archive",()->{store.removeNote(id);changed();}),12);}
     }
+    private void checkUpdates(boolean manual){UpdateChecker.check(this,manual);}
 }

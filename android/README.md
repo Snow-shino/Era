@@ -37,3 +37,16 @@ No third-party runtime libraries. The Gradle asset sync copies the original web 
 
 ### Import a customized weekly plan
 In Routines, select **Import weekly plan (JSON)**, then choose your private profile. This replaces recurring routines only after confirmation. Format: `{"version":1,"deadline":1320,"buffer":10,"routines":[{"id":"example","title":"Example task","days":31,"start":1080,"duration":30,"fixed":false,"priority":2,"latestEnd":1260}]}`. Days are a bitmask (Mon=1 through Sun=64); times are minutes after midnight. Priority 2 reserves slots before priority 1 and 0; latestEnd prevents a morning-only task from migrating to the evening. Long-press any routine checkbox in the Today app to skip it just for today (e.g. when traveling); the recurring plan is retained. All-day vacation events do not automatically suspend work routines; skip or edit them explicitly.
+
+## Update without uninstalling
+
+The first test build was signed with the CI runner's temporary debug key. A later independently signed debug APK may not be accepted as an update. Do not uninstall if you have important local data; back up your legacy Era records and retain your weekly plan JSON first. Existing Android planner settings/inbox were not exportable in v1.0, so uninstalling that build can lose them.
+
+For normal future updates use **signed releases**, not the PR's debug builds:
+
+1. On a trusted computer with JDK and GitHub CLI, authenticate with `gh auth login`, then run `powershell -ExecutionPolicy Bypass -File android/tools/setup-signing.ps1` from the repo. This creates and retains a private key in your user home directory and uploads it to the repo's encrypted Actions secrets. Do not commit the key or its password. Keep an offline backup of both. If you already have a key for Era, do not replace it.
+2. After the release workflow is on main, run **Actions > Android signed release > Run workflow** on main. This workflow builds and verifies a signed APK and publishes a GitHub release tagged `android-v<versionCode>`. It is not enabled for untrusted pull requests.
+3. Install the signed release once (the original debug build may require a one-time uninstall). Subsequent updates must retain application ID, use the same signing key, and increment versionCode before creating another release.
+4. Era checks the repository's public latest release on launch once per day, and also offers **Today > ⋯ > Check for updates**. If a newer signed release exists, it opens the official release page. Download and open the APK to update in place. Android asks for installation approval; the app never silently installs updates or bypasses signature validation. Native routine/inbox data remains local and is not sent to GitHub.
+
+Debug artifacts are for development only. Do not use them interchangeably with signed production releases.
