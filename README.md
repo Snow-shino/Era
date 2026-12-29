@@ -13,6 +13,8 @@ Personal offline app: training, nutrition, boards, videos and studio planning.
 - Ready-made routines in the logger: the 7-day Climbing & Fitness plan and two boxing workouts.
 - Comeback plan: six training days and one rest day for climbing, dry tooling, ice climbing and snowboarding, with a 25-minute version of any session. Every exercise sets its next step from what you log: up after clean sessions, back after misses, pain or a break. Every fourth week is light. Rules are in `athlete-core.js`.
 - Goals & levels: a body part stays at level 0 until you meet its goal, then moves up one small step at a time. Goals are editable. XP still counts the training you logged. Four sport paths and a list of moves that open later.
+- Boss fights: the monthly checks as six bosses, one a day in every fourth, light week. A new record wins, a miss costs nothing.
+- Climb log: grade and sent or not, with your hardest send and the last four weeks. V grades or your gym's own.
 - Exercise search uses free-exercise-db (public domain). Muscle mapping and audit notes are in [docs/exercise-data.md](docs/exercise-data.md).
 - All data stays on the device. Use Settings → Export backup.
 

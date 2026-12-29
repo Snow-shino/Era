@@ -88,19 +88,34 @@ const EraAthlete=(()=>{
   board:{kind:'task',min:120,rate:'moderate',m:M(['quads','glutes'],['core','hips','hamstrings']),name:'Snowboard day',cue:'First run easy. Practise both edges and a little switch. Stop before tired legs make you sloppy.'},
   tools:{kind:'task',min:90,rate:'moderate',m:M(['grip','back'],['shoulders','core','calves']),name:'Ice or dry tooling, with an instructor',cue:'Class, guide or a club night with someone experienced, plus a partner and a helmet. Keep your shoulders switched on in every hang.'},
   hike:{kind:'task',min:90,rate:'easy',m:M(['quads','glutes','calves'],['hamstrings','hips']),name:'Hike',cue:'Talking pace, some uphill.'},
-  tMile:{kind:'test',area:'engine',name:'Timed mile'},
-  tEdge:{kind:'test',area:'grip',name:'Edge hang check'},
-  tPull:{kind:'test',area:'back',name:'Clean pull-up check'}
+  tMile:{kind:'test',boss:'engine',name:'Timed mile'},
+  tEdge:{kind:'test',boss:'grip',name:'Edge hang check'},
+  tPull:{kind:'test',boss:'back',name:'Clean pull-up check'},
+  tPlank:{kind:'test',boss:'plank',name:'Plank check'},
+  tJump:{kind:'test',boss:'broadjump',name:'Broad jump check'},
+  tHang:{kind:'test',boss:'hang',name:'Bar hang check'}
  };
+
+ /* ---------- boss fights ---------- the monthly tests as six bosses, one a day in the light week.
+    A win is a new record. A miss costs nothing. test:true ones are kept in storage.tests, the rest with the goals. */
+ const BOSSES=[
+  {k:'plank',id:'tPlank',day:'Mon',test:true,name:'Slabback',title:'Plank hold',unit:'sec',how:'Forearm plank, straight line from head to heels. Stop when your hips sag.',line:'A hillside that decided to lie down on you.'},
+  {k:'grip',id:'tEdge',day:'Tue',name:'Crimpjaw',title:'20 mm edge hang',unit:'sec',how:AREA.grip.how+' Up to 3 tries, 3 min rest.',line:'Lives in the thinnest crack on the wall. Bites back.'},
+  {k:'engine',id:'tMile',day:'Wed',name:'Longstride',title:'One mile',unit:'time',down:true,how:AREA.engine.how,line:'Never sprints. Never stops.'},
+  {k:'back',id:'tPull',day:'Thu',name:'The Ledgekeeper',title:'Clean pull-ups',unit:'reps',how:AREA.back.how+' Up to 3 tries, 3 min rest.',line:'Sits on the top of the bar and will not move over.'},
+  {k:'broadjump',id:'tJump',day:'Fri',test:true,name:'Gapmaw',title:'Broad jump',unit:'in',how:'Both feet, jump forward, land and stick it. Measure toes to heels, best of 3.',line:'All mouth. Only gets you if you land short.'},
+  {k:'hang',id:'tHang',day:'Sat',test:true,name:'Ironvine',title:'Dead hang from a bar',unit:'sec',how:'Two hands on a bar, shoulders switched on. Let go before your grip slips.',line:'Slow, patient, and it only has to hold on longer than you.'}
+ ];
+ const BOSS=Object.fromEntries(BOSSES.map(b=>[b.k,b]));
 
  /* ---------- the week ---------- fingers and pulling: Tue, Thu, Sat. Runs: Mon, Wed, Fri. Sunday is a real rest day.
     core: what stays on a short day. */
  const WEEK={
-  Mon:{title:'Legs, push + abs',type:'STRENGTH',minutes:75,why:'Arms and fingers rest. Legs for the board, chest and triceps, and the heavy ab work.',list:['warm','jump','squat','hinge','pushup','tricep','crunch','hollow','wallsit','hips','cool'],core:['squat','pushup','crunch']},
+  Mon:{title:'Legs, push + abs',type:'STRENGTH',minutes:75,why:'Arms and fingers rest. Legs for the board, chest and triceps, and the heavy ab work.',list:['warm','jump','squat','hinge','pushup','tricep','crunch','hollow','wallsit','hips','cool'],core:['warm','squat','pushup','crunch']},
   Tue:{title:'Climb: fingers + skill',type:'CLIMBING',minutes:75,why:'Your freshest climbing day. Fingers first, then movement.',list:['climbwarm','edge','technique','boulder','scap','hammer','cool'],core:['climbwarm','edge','boulder']},
   Wed:{title:'Run + boxing + core',type:'ENGINE',minutes:70,why:'Arms and fingers rest. This is the day that builds the mile.',list:['run','boxing','legraise','sideplank','balance','mobility'],core:['run','legraise']},
-  Thu:{title:'Pull-ups + arms',type:'CLIMBING',minutes:75,why:'Pull-ups, rows and biceps on one day, so your elbows get the next one off. Climbing stays on big holds.',list:['warm','assisted','negative','tophold','row','curl','wrist','easyclimb','cool'],core:['assisted','negative','curl']},
-  Fri:{title:'Board legs + shoulders',type:'STRENGTH',minutes:70,why:'Single-leg strength and balance for snowboarding and front points.',list:['warm','split','bridge','reach','calf','skater','pike','facepull','close','cool'],core:['split','calf','pike']},
+  Thu:{title:'Pull-ups + arms',type:'CLIMBING',minutes:75,why:'Pull-ups, rows and biceps on one day, so your elbows get the next one off. Climbing stays on big holds.',list:['warm','assisted','negative','tophold','row','curl','wrist','easyclimb','cool'],core:['warm','assisted','negative','curl']},
+  Fri:{title:'Board legs + shoulders',type:'STRENGTH',minutes:70,why:'Single-leg strength and balance for snowboarding and front points.',list:['warm','split','bridge','reach','calf','skater','pike','facepull','close','cool'],core:['warm','split','calf','pike']},
   Sat:{title:'Sport day',type:'SPORT',minutes:90,why:'The fun one. Climb, ride or learn tools.',list:['climbwarm','edge','mileage','knees','cool'],core:['climbwarm','mileage'],choices:{climb:'Climb',board:'Snowboard',tools:'Ice or tools',hike:'Hike'}},
   Sun:{title:'Rest day',type:'RECOVERY',minutes:0,rest:true,why:'Muscles and tendons get stronger while you rest. It counts toward your week like any session.',list:[],core:[]}
  };
@@ -112,6 +127,7 @@ const EraAthlete=(()=>{
   const r=o(a)?a:{};
   if(!isDate(r.start))delete r.start;if(!isDate(r.end))delete r.end;
   for(const k of ['goals','results','log','path'])if(!o(r[k]))r[k]={};
+  if(!Array.isArray(r.climbs))r.climbs=[];
   return r;
  }
  const active=(a,d)=>!!a.start&&d>=a.start&&(!a.end||d<=a.end);
@@ -150,11 +166,39 @@ const EraAthlete=(()=>{
  const gateOpen=(gate,lv)=>!gate||Object.entries(gate).every(([k,n])=>(lv[k]?.level||0)>=n);
  const gateText=gate=>Object.entries(gate).map(([k,n])=>AREA[k].name+' level '+n).join(' + ');
  const clock=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+ const showBoss=(b,x)=>x==null?'none yet':b.unit==='time'?clock(x):x+' '+(b.unit==='reps'&&x===1?'rep':b.unit);
  const show=(k,x)=>x==null?'not tested':AREA[k].unit==='time'?clock(x):x+(AREA[k].unit==='sec'?' sec':'');
  function parse(k,t){
   t=String(t).trim();if(!t)return null;
-  if(AREA[k].unit==='time'){const m=t.match(/^(\d{1,2}):([0-5]?\d)$/);const n=m?Number(m[1])*60+Number(m[2]):/^\d{1,2}(\.\d+)?$/.test(t)?Math.round(Number(t)*60):NaN;return n>=180&&n<=3600?n:null}
+  if((AREA[k]||BOSS[k]).unit==='time'){const m=t.match(/^(\d{1,2}):([0-5]?\d)$/);const n=m?Number(m[1])*60+Number(m[2]):/^\d{1,2}(\.\d+)?$/.test(t)?Math.round(Number(t)*60):NaN;return n>=180&&n<=3600?n:null}
   const n=Number(t);return Number.isFinite(n)&&n>=0&&n<=600?Math.round(n):null;
+ }
+
+ /* One boss on one date: is its week open, what is the record to beat, what happened this time. */
+ function boss(a,k,date,tests){
+  a=normalize(a);const b=BOSS[k],on=active(a,date),w=on?weekNo(a,date):0,open=on&&isLight(w),m=mondayOf(date);
+  const all=b.test?Object.entries(tests?.[k]||{}).map(([d,x])=>({d,v:Number(x)})).filter(x=>isDate(x.d)&&Number.isFinite(x.v)&&x.v>=0):results(a,k,tests);
+  const best=l=>l.length?(b.down?Math.min:Math.max)(...l.map(x=>x.v)):null;
+  const record=best(open?all.filter(x=>x.d<m):all),now=open?best(all.filter(x=>x.d>=m&&x.d<=addDays(m,6))):null;
+  const beat=(x,r)=>b.down?x<r:x>r;
+  const won=now!=null&&record!=null&&beat(now,record);
+  // Trophies: light weeks so far in which this boss's record fell.
+  let trophies=0;
+  if(a.start)for(let n=4;;n+=4){const s=addDays(a.start===mondayOf(a.start)?a.start:addDays(mondayOf(a.start),7),(n-1)*7);if(s>date||(a.end&&s>a.end))break;const r=best(all.filter(x=>x.d<s)),x=best(all.filter(y=>y.d>=s&&y.d<=addDays(s,6)));if(r!=null&&x!=null&&beat(x,r))trophies++}
+  let hp=1;if(now!=null)hp=won||record==null?0:Math.max(.04,Math.min(1,b.down?(now-record)/record*4:1-now/(record+1)));
+  return {b,open,record,now,won,first:record==null,hp,trophies,wakes:on?addDays(m,((4-w%4)%4||4)*7):null};
+ }
+
+ /* ---------- climb log ---------- entries {d,g,s}: date, grade, sent. Grades run easiest to hardest and can be the gym's own names. */
+ const V_GRADES=['VB','V0','V1','V2','V3','V4','V5','V6','V7','V8','V9','V10'];
+ const grades=a=>Array.isArray(a.grades)&&a.grades.length>1?a.grades:V_GRADES;
+ const parseGrades=t=>[...new Set(String(t).split(/[,\n]/).map(x=>x.trim().slice(0,16)).filter(Boolean))].slice(0,20);
+ function climbStats(a,today){
+  const G=grades(a),list=(a.climbs||[]).filter(x=>x&&isDate(x.d)&&G.includes(x.g)),ix=x=>G.indexOf(x.g),sent=list.filter(x=>x.s);
+  const span=(from,to)=>sent.filter(x=>x.d>=from&&x.d<=to),now=span(addDays(today,-27),today),before=span(addDays(today,-55),addDays(today,-28));
+  const top=l=>l.length?G[Math.max(...l.map(ix))]:null;
+  const rows=G.map(g=>{const all=list.filter(x=>x.g===g);return {g,tried:all.length,sent:all.filter(x=>x.s).length,recent:now.filter(x=>x.g===g).length}}).filter(x=>x.tried);
+  return {best:top(sent),recentTop:top(now),beforeTop:top(before),recent:now.length,before:before.length,rows,total:list.length};
  }
 
  /* ---------- progression ----------
@@ -234,14 +278,18 @@ const EraAthlete=(()=>{
   if(testWeek(week)&&!short){
    if(c==='Tue')ids.splice(ids.indexOf('edge')+(week===1?1:0),week===1?0:1,'tEdge');
    if(c==='Wed')ids.splice(ids.indexOf('run'),1,'tMile');
-   if(c==='Thu'&&week>1)ids.splice(ids.indexOf('assisted'),1,'tPull');
+   if(c==='Thu'&&light)ids.splice(ids.indexOf('assisted'),1,'tPull');
+   if(c==='Mon'&&light)ids.splice(1,0,'tPlank');
+   if(c==='Fri'&&light)ids.splice(1,0,'tJump');
+   if(c==='Sat'&&light&&ids.includes('edge'))ids.splice(ids.indexOf('edge'),1,'tHang');
   }
   const items=ids.map(id=>{
    const ex=EX[id],e=rec.ex?.[id],it={id,ex,kind:ex.kind,entry:e,cue:ex.cue,home:ex.home};
-   if(ex.kind==='task'){it.name=ex.name;it.dose=ex.min+' min';it.done=e?.on===true;return it}
-   if(ex.kind==='test'){const A=AREA[ex.area];it.name=ex.name;it.area=ex.area;it.cue=A.how+(ex.area==='grip'?' Ease your weight on with your feet first. Lift them only if that feels easy, and stop at 10 seconds. Feet stayed down? Enter 0.':'');
-    it.dose=ex.area==='engine'?'Easy effort the first time, write down the clock':ex.area==='grip'?'Up to 3 tries, 3 min rest':'Up to 3 tries, 3 min rest';it.done=e?.on===true;return it}
-   const t=target(a,id,date,tests,lv),n=ex.kind==='mins'||ex.kind==='stage'?1:Math.max(1,setsFor(ex,week)-(short&&ex.sets>2?1:0));
+   if(ex.kind==='task'){it.name=ex.name;it.dose=(short?6:ex.min)+' min';it.done=e?.on===true;return it}
+   if(ex.kind==='test'){const B=BOSS[ex.boss];it.name=ex.name;it.boss=light?boss(a,ex.boss,date,tests):null;it.bossKey=ex.boss;it.cue=B.how+(ex.boss==='grip'&&week===1?' Ease your weight on with your feet first. Lift them only if that feels easy, and stop at 10 seconds. Feet stayed down? Enter 0.':'');
+    it.dose=ex.boss==='engine'?(light?'Your best steady mile':'Easy effort the first time, write down the clock'):'Up to 3 tries, 3 min rest';it.done=e?.on===true;return it}
+   const t=target(a,id,date,tests,lv),n=ex.kind==='mins'||ex.kind==='stage'?1:short?Math.min(2,setsFor(ex,week)):setsFor(ex,week),half=short&&ex.kind==='mins';
+   if(half){t.r=Math.max(10,Math.round(t.r/10)*5);it.half=true}
    Object.assign(it,{t,n,name:t.name,dose:dose(ex,t,n),why:light&&!t.first?WHY.light:WHY[t.why]});
    it.done=ex.kind==='mins'||ex.kind==='stage'?e?.on===true:(e?.sets||[]).filter(s=>s&&Number(s.r)>0).length>=n;
    return it;
@@ -279,6 +327,8 @@ const EraAthlete=(()=>{
  function awards(a,today,rules,tests){
   a=normalize(a);const out=[],ALL=M(AREAS.filter(x=>x.k!=='engine').map(x=>x.k));
   if(!a.start)return out;
+  // The bar hang, pull-up, jump and plank records already pay through the monthly tests; the mile and the edge pay here.
+  for(let m=mondayOf(a.start);m<=today;m=addDays(m,7))for(const [k,mu] of [['engine',RUN],['grip',M(['grip'],['back'])]]){const x=boss(a,k,m,tests);if(x.open&&x.won){const hit=results(a,k,tests).find(y=>y.d>=m&&y.v===x.now);if(hit&&hit.d<=today)out.push({date:hit.d,muscles:mu,base:40})}}
   for(const [d,rec] of Object.entries(a.log)){
    if(!isDate(d)||d>today||!rec)continue;
    if(rec.rest===true&&code(d)==='Sun')out.push({date:d,muscles:ALL,base:10});
@@ -328,8 +378,8 @@ const EraAthlete=(()=>{
    ['Ranked',[{t:'Qualify for amateur nationals, or score freeride qualifier points'}]]]}
  ];
  function climbSessions(a,custom){
-  let n=0;for(const x of Object.values(a.log||{}))if(['technique','boulder','easyclimb','mileage'].some(id=>x?.ex?.[id]?.on))n++;
-  return n+(Array.isArray(custom)?custom:[]).filter(w=>w?.type==='climb').length;
+  const days=new Set((a.climbs||[]).map(x=>x?.d).filter(isDate));for(const [d,x] of Object.entries(a.log||{}))if(['technique','boulder','easyclimb','mileage'].some(id=>x?.ex?.[id]?.on))days.add(d);
+  return days.size+(Array.isArray(custom)?custom:[]).filter(w=>w?.type==='climb').length;
  }
  function sport(a,s,lv,climbs){
   let reached=0,open=true;
@@ -340,6 +390,6 @@ const EraAthlete=(()=>{
   });
   return {level:reached,rows};
  }
- return {AREAS,AREA,EX,WEEK,LATER,SPORTS,PACE,WHY,iso,addDays,mondayOf,code,isDate,normalize,active,weekNo,isLight,goalOf,results,level,levels,gateOpen,gateText,show,parse,clock,target,setsFor,dose,day,grindDetail,pullDays,week,awards,climbSessions,sport};
+ return {BOSSES,BOSS,boss,showBoss,V_GRADES,grades,parseGrades,climbStats,AREAS,AREA,EX,WEEK,LATER,SPORTS,PACE,WHY,iso,addDays,mondayOf,code,isDate,normalize,active,weekNo,isLight,goalOf,results,level,levels,gateOpen,gateText,show,parse,clock,target,setsFor,dose,day,grindDetail,pullDays,week,awards,climbSessions,sport};
 })();
 if(typeof module!=='undefined')module.exports=EraAthlete;
