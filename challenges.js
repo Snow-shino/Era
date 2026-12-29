@@ -171,9 +171,10 @@
   make('div',{class:'logLabel',text:'THIS WEEK'},card);
   for(const q of weekly)row(card,{name:q.name,done:q.done,xp:q.xp,muscles:q.muscles,progress:q.have/q.need,detail:q.done?'Complete':Math.min(q.have,q.need)+' / '+q.need+(q.unit||'')});
   const wk=weekNo(),tested=Object.values(storage.tests).some(v=>v&&Object.keys(v).length);
+  const ap=storage.athlete&&EraAthlete.normalize(storage.athlete),bossDay=ap&&EraAthlete.active(ap,todayIso())?EraAthlete.boss(ap,'plank',todayIso(),storage.tests):null;
   const tb=make('div',{class:'testPrompt'},card);
-  make('strong',{text:wk%4===0?'Test week: set your monthly records':'Monthly tests'},tb);
-  make('span',{class:'fine',text:(tested?'New personal records earn +40 XP once per 4-week phase.':'Log a baseline for +15 XP each, then beat it every 4 weeks for +40.')+' Next test week: week '+(Math.ceil(wk/4)*4===wk?wk:Math.ceil(wk/4)*4)+'.'},tb);
+  make('strong',{text:(bossDay?bossDay.open:wk%4===0)?'Test week: set your monthly records':'Monthly tests'},tb);
+  make('span',{class:'fine',text:(tested?'New personal records earn +40 XP once per 4-week phase.':'Log a baseline for +15 XP each, then beat it every 4 weeks for +40.')+(bossDay?bossDay.open?' The boss fights this week count here too.':' Boss week starts '+new Date(bossDay.wakes+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+', and those results count here too.':' Next test week: week '+Math.ceil(wk/4)*4+'.')},tb);
   const go=make('button',{class:'btn small',type:'button',text:'Open tests'},tb);go.onclick=()=>{switchTab('body');setTimeout(()=>$('testCard')?.scrollIntoView({behavior:'smooth',block:'start'}),60)};
   // celebrate newly finished challenges (this session only)
   const doneNow=new Set([...daily.filter(c=>c.done).map(c=>c.key),...weekly.filter(q=>q.done).map(q=>q.key)]);
@@ -188,8 +189,9 @@
  function renderTests(){
   testCard.replaceChildren();
   const head=make('div',{class:'heading'},testCard);make('h2',{id:'testTitle',text:'Fitness tests'},head);
-  make('span',{class:'pill',text:'Week '+weekNo()+' of 16'},head);
-  make('p',{class:'fine',text:'Test every 4 weeks (weeks 4, 8, 12 and 16), fresh, after a warm-up. These numbers show real progress better than XP does.'},testCard);
+  const plan=storage.athlete&&EraAthlete.active(EraAthlete.normalize(storage.athlete),todayIso());
+  if(!plan)make('span',{class:'pill',text:'Week '+weekNo()+' of 16'},head);
+  make('p',{class:'fine',text:(plan?'Test in boss weeks, every fourth week of your plan, fresh, after a warm-up.':'Test every 4 weeks (weeks 4, 8, 12 and 16), fresh, after a warm-up.')+' These numbers show real progress better than XP does.'},testCard);
   const chips=make('div',{class:'logChips',role:'group','aria-label':'Choose a test'},testCard);
   for(const [k,t] of Object.entries(TESTS)){const c=make('button',{class:'chip',type:'button','aria-pressed':String(testKey===k),text:t.name},chips);c.onclick=()=>{testKey=k;renderTests()}}
   const t=TESTS[testKey],es=Object.entries(storage.tests[testKey]||{}).sort();

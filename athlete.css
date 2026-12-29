@@ -71,3 +71,26 @@ body.athleteOn .workoutSessionPanel #exerciseList,body.athleteOn .workoutSession
 .athEx>.athLog{margin-top:10px}
 .athEx summary::before{margin-right:5px}
 #physicalSubnav .btn[aria-pressed=true]{border-color:var(--orange);color:var(--orange)}
+/* bosses + climb log */
+.athBoss{display:flex;gap:14px;align-items:flex-start}
+.athBossCopy{flex:1;min-width:0}
+.athBossDay{border:1px solid #7b3f6b!important;background:linear-gradient(120deg,#2a1a2c,#171a21);border-radius:16px;padding:14px!important;margin:12px 0}
+.athBossArt{flex:0 0 76px;height:76px;border-radius:16px;background:#12141b;border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;--c:#d56bb0}
+.athBossArt svg{width:60px;height:56px}
+.athBossArt path{fill:var(--c)}
+.athBossArt .l{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.athBossArt circle{fill:#ffe9a8;stroke:#12141b;stroke-width:2}
+.athBossArt .x{fill:none;stroke:#12141b;stroke-width:3;stroke-linecap:round}
+.athBossArt.down{opacity:.6}
+.b-plank{--c:#8fae6b}.b-grip{--c:#d56bb0}.b-engine{--c:#6fb7e8}.b-back{--c:#e0a04f}.b-broadjump{--c:#e2685f}.b-hang{--c:#55c39a}
+.athHp{height:12px;border-radius:8px;background:#0d0f13;border:1px solid var(--stroke);overflow:hidden;margin:9px 0 4px}
+.athHp i{display:block;height:100%;background:linear-gradient(90deg,#e2475f,#ff8538);transition:width .5s}
+.athClimb{border:1px solid var(--stroke);background:var(--panel2);border-radius:14px;padding:13px;margin:4px 0 12px;display:flex;flex-direction:column;gap:9px}
+.athLog select{flex:1 1 90px;min-width:80px;max-width:140px;background:#111319;color:#fff;border:1px solid #494450;border-radius:9px;padding:10px;font-size:16px;min-height:44px}
+.athPills{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.athPills .athTag{margin:0;font-size:12.5px;padding:5px 10px}
+.athTag.sent{border-color:var(--green);color:var(--green)}
+.athGrade{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:7px 0}
+.athGrade .bar{margin:0}
+#goalsClimbs .stats .stat b{font-size:20px}
+@media(prefers-reduced-motion:reduce){.athHp i{transition:none}}

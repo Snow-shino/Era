@@ -10,7 +10,7 @@ const START='2027-01-04'; // a Monday
 const at=(week,day)=>E.addDays(START,(week-1)*7+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(day));
 const plan=(x={})=>E.normalize(Object.assign({start:START},x));
 const sets=(n,r,w)=>Array.from({length:n},()=>w==null?{r}:{r,w});
-const put=(a,d,id,e)=>{(a.log[d]||(a.log[d]={ex:{}})).ex[id]=e;return a};
+const put=(a,d,id,e)=>{const r=a.log[d]||(a.log[d]={});(r.ex||(r.ex={}))[id]=e;return a};
 
 test('a body part stays at level 0 until its goal is met, then goes up one small step at a time',()=>{
  const a=plan();
@@ -101,7 +101,7 @@ test('steady weeks need the rest day, and short days count',()=>{
  for(const d of ['Mon','Tue','Wed','Thu'])a.log[at(1,d)]={short:true,done:true,ex:{warm:{on:true}}};
  assert.equal(E.week(a,START,{}).steady,false);a.log[at(1,'Sun')]={rest:true};assert.equal(E.week(a,START,{}).steady,true);
  const x=E.awards(a,at(1,'Sun'),{strength:n=>9*n,activity:m=>m},{});assert.ok(x.some(y=>y.base===10));assert.ok(x.some(y=>y.base===15));
- assert.ok(E.day(plan({log:{[at(2,'Thu')]:{short:true}}}),at(2,'Thu'),{}).items.length<=3);
+ assert.ok(E.day(plan({log:{[at(2,'Thu')]:{short:true}}}),at(2,'Thu'),{}).items.length<=4);
 });
 test('Daily Grind keeps every item; only the amounts and pull-up mornings follow the plan',()=>{
  const a=plan(),item=key=>({key});
@@ -119,4 +119,31 @@ test('every plan item exists and is wired into the offline app and backups',()=>
  const sw=read('sw.js'),html=read('index.html');
  for(const f of ['athlete-core.js','athlete.js','athlete.css']){assert.ok(sw.includes("'./"+f+"'"));assert.ok(html.includes('./'+f))}
  assert.match(html,/athlete:storage\.athlete\|\|\{\}/);assert.match(html,/athlete:obj\.athlete/);
+});
+test('the 25-minute version warms up, keeps two sets and never counts short wall time as a miss',()=>{
+ const a=plan({log:{[at(3,'Tue')]:{short:true}}}),x=E.day(a,at(3,'Tue'),{});
+ assert.equal(x.minutes,25);assert.deepEqual(x.items.map(i=>i.id),['climbwarm','edge','boulder']);assert.equal(x.items[1].n,2);assert.equal(x.items[2].t.r,10);assert.equal(x.items[2].half,true);
+ for(const c of ['Mon','Wed','Thu','Fri','Sat'])assert.ok(E.day(plan({log:{[at(3,c)]:{short:true}}}),at(3,c),{}).items.length<=4,c);
+ put(a,at(3,'Tue'),'boulder',{k:0,t:10,n:1,light:true,on:true,sets:[{r:10}]});assert.equal(E.target(a,'boulder',at(4,'Tue'),{}).r,20);
+});
+test('boss dates match the light week when the plan starts mid-week',()=>{
+ for(let i=0;i<7;i++){const start=E.addDays('2030-01-07',i),a=E.normalize({start});let d=E.boss(a,'plank',start,{}).wakes;assert.equal(E.isLight(E.weekNo(a,d)),true,start);assert.equal(E.isLight(E.weekNo(a,E.addDays(d,-7))),false,start)}
+});
+test('bosses wake only in light weeks, one a day, and a miss costs nothing',()=>{
+ const a=plan(),t={pullups:{[at(1,'Mon')]:2},plank:{[at(1,'Mon')]:60}};
+ for(const b of E.BOSSES){const d=E.day(a,at(4,b.day),t);assert.equal(d.items.filter(i=>i.kind==='test').length,1,b.day);assert.equal(d.items.find(i=>i.kind==='test').bossKey,b.k);assert.ok(d.items.find(i=>i.kind==='test').boss.open);assert.equal(E.boss(a,b.k,at(3,b.day),t).open,false)}
+ assert.equal(E.boss(a,'plank',at(2,'Wed'),t).wakes,at(4,'Mon'));
+ t.plank[at(4,'Mon')]=50;let x=E.boss(a,'plank',at(4,'Mon'),t);assert.equal(x.won,false);assert.equal(x.record,60);assert.ok(x.hp>0);assert.equal(x.trophies,0);
+ t.plank[at(4,'Tue')]=61;x=E.boss(a,'plank',at(4,'Tue'),t);assert.equal(x.won,true);assert.equal(x.hp,0);assert.equal(x.trophies,1);
+ t.pullups[at(4,'Thu')]=1;assert.equal(E.level(a,'back',t).best,2);
+ assert.equal(E.boss(a,'hang',at(4,'Sat'),t).first,true);
+ a.results.engine={[at(1,'Wed')]:900,[at(4,'Wed')]:880};assert.equal(E.boss(a,'engine',at(4,'Wed'),t).won,true);
+ const pay=E.awards(a,at(4,'Sun'),{strength:()=>1,activity:()=>1},t).filter(y=>y.base===40);assert.equal(pay.length,1);assert.equal(pay[0].date,at(4,'Wed'));
+ assert.equal(E.boss(E.normalize({}),'plank',at(4,'Mon'),t).open,false);
+});
+test('climb log keeps grades in order, V or the gym’s own, and finds the hardest send',()=>{
+ const a=E.normalize({climbs:[{d:'2027-01-05',g:'V1',s:true},{d:'2027-01-05',g:'V3',s:false},{d:'2027-02-20',g:'V2',s:true}]}),s=E.climbStats(a,'2027-02-21');
+ assert.equal(s.best,'V2');assert.equal(s.recentTop,'V2');assert.equal(s.beforeTop,'V1');assert.equal(s.rows.find(x=>x.g==='V3').sent,0);
+ a.grades=E.parseGrades('easy, medium , hard, easy');assert.deepEqual(a.grades,['easy','medium','hard']);a.climbs.push({d:'2027-02-21',g:'medium',s:true});assert.equal(E.climbStats(a,'2027-02-21').best,'medium');
+ assert.equal(E.climbSessions(a,[]),3);
 });
