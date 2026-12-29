@@ -47,11 +47,22 @@
    const gp=goalPace();if(gp)kcal=tdee-Math.min(gp.pace*3500/7,tdee*.25);
    kcal=Math.max(p.sex==='male'?1500:1200,Math.round(kcal/50)*50);
   }
+  // Small steps from the twice-weekly review, kept inside the same floor and the 25%-below-maintenance cap.
+  const base=kcal,adj=Number(p.kcalAdj)||0;if(kcal&&adj)kcal=Math.max(Math.min(base,lowest(lb)),kcal+adj);
   const fat=kcal?Math.round(kcal*.25/9):null;
   const carbs=kcal?Math.max(0,Math.round((kcal-protein*4-fat*9)/4)):null;
   const water=Math.min(130,Math.max(64,Math.round(lb/2/8)*8));
-  return {lb,protein,kcal,fat,carbs,water};
+  return {lb,protein,kcal,base,fat,carbs,water};
  }
+ function lowest(lb){const p=P();return Math.max(p.sex==='male'?1500:1200,Math.ceil((tdee(lb)||0)*.75/50)*50)}
+ /* What the review needs to know about food, including when it must leave it alone. */
+ window.eraFood=()=>{
+  const p=P(),t=targets();if(p.mode==='simple')return {simple:true};if(!t||!t.kcal)return null;
+  const goal=GOALS[p.goal]?p.goal:'lose',inches=num(p.heightFt)*12+num(p.heightIn),bmi=t.lb/(inches*inches)*703,gw=num(p.goalWeight);
+  const noCut=num(p.age)<18?'Era doesn’t lower food for anyone under 18. Talk to a doctor about weight goals.':bmi<19?'Your weight is already on the low side for your height, so food stays where it is.':goal==='lose'&&gw&&t.lb<=gw?'You are at your goal weight. Switch the goal to Recomp / maintain in Nutrition when you’re ready.':null;
+  return {kcal:t.kcal,floor:p.sex==='male'?1500:1200,low:lowest(t.lb),goal,noCut};
+ };
+ window.eraWaterTop=()=>targets()?.water||null;
  // Your own daily protein goal (default 120 g, set by you) overrides the 0.8 g/lb suggestion.
  if(P().proteinGoal===undefined){P().proteinGoal=120;save()}
  const proteinGoal=()=>num(P().proteinGoal)||targets()?.protein||100;
@@ -72,8 +83,8 @@
   const g=P().goal||'lose',pct=t.pct;
   const line='Trend: '+(t.perWeek>0?'+':'')+t.perWeek.toFixed(1)+' lb/week ('+(pct>0?'+':'')+pct.toFixed(2)+'%). ';
   if(g==='lose'){
-   if(pct>-0.25)return line+'Slower than the 0.5–1% target. Cut about 150 calories a day (a smaller dinner portion or skip the evening snack) or add a daily walk, then check again in 2 weeks.';
-   if(pct<-1)return line+'Faster than 1% a week risks losing muscle and climbing power. Add about 150 calories a day, mostly carbs around training.';
+   if(pct>-0.25)return line+'Slower than the 0.5–1% target. A daily walk helps first. Your Wednesday or Sunday review takes off about 100 calories once enough days are logged.';
+   if(pct<-1)return line+'Faster than 1% a week risks losing muscle and climbing power. Add about 100 calories a day, mostly carbs around training. Your review does this for you.';
    return line+'Right on target. Keep doing exactly this.';
   }
   if(g==='build'){
@@ -89,15 +100,15 @@
  const waterLabel=$('waterInput')?.closest('label');
  if(waterLabel){waterLabel.firstChild.textContent='Water (oz)';const w=$('waterInput');w.step='1';w.max='340';w.placeholder='e.g. 16'}
  $('logNutrition').onclick=()=>{
-  const protein=Number($('proteinInput').value||0),oz=Number($('waterInput').value||0);
-  if(!Number.isFinite(protein)||!Number.isFinite(oz)||protein<0||oz<0||protein>500||oz>340||(!protein&&!oz)){alert('Enter a valid amount of protein (g) or water (oz).');return}
-  nutritionToday().entries.push({protein,water:oz*WATER_ML_PER_OZ,time:new Date().toISOString()});save();
-  $('proteinInput').value='';$('waterInput').value='';renderNutrition();
+  const protein=Number($('proteinInput').value||0),oz=Number($('waterInput').value||0),kcal=P().mode==='simple'?0:Number($('kcalInput').value||0);
+  if(!Number.isFinite(protein)||!Number.isFinite(oz)||protein<0||oz<0||!Number.isFinite(kcal)||kcal<0||kcal>5000||protein>500||oz>340||(!protein&&!oz&&!kcal)){alert('Enter calories, protein (g) or water (oz).');return}
+  nutritionToday().entries.push(Object.assign({protein,water:oz*WATER_ML_PER_OZ,time:new Date().toISOString()},kcal?{kcal:Math.round(kcal)}:{}));save();
+  $('kcalInput').value='';$('proteinInput').value='';$('waterInput').value='';renderNutrition();
  };
  const todayPanel=$('proteinSum').closest('section');
  const quick=document.createElement('div');quick.className='quickAdd';
  todayPanel.querySelector('.bar').after(quick);
- make('div',{class:'logLabel',text:'ONE-TAP ADD (estimates, check your labels)'},quick);
+ make('div',{class:'logLabel',text:'ONE-TAP ADD (protein and water estimates; type calories from the label)'},quick);
  const chips=make('div',{class:'logChips'},quick);
  const addEntry=(protein,ml,label)=>{nutritionToday().entries.push({protein,water:ml,source:'quick:'+label,time:new Date().toISOString()});save();try{navigator.vibrate?.(12)}catch{}renderNutrition()};
  for(const [label,g] of QUICK){const c=make('button',{class:'chip',type:'button',text:label+' +'+g+'g'},chips);c.onclick=()=>addEntry(g,0,label)}
@@ -118,12 +129,15 @@
    const on=storage.grind?.[today]?.done?.protein===true;
    items.push({key:'postGrind',label:'20 g protein after your morning routine',done:on,detail:on?'Logged 20 g.':'A shake or Greek yogurt right after the Daily Grind. Checking it logs 20 g.',toggle:()=>{eraGrindSet(today,'protein',!on);if(typeof render==='function')render()}});
   }
+  const kc=entries.reduce((n,x)=>n+(Number(x.kcal)||0),0),kt=targets()?.kcal;
+  if(kt)items.push({key:'kcal',label:'Log your food',done:kc>=kt*.7,info:true,detail:kc?kc.toLocaleString()+' of about '+kt.toLocaleString()+' calories logged':'Rough numbers are fine. The review uses the two-week average.'});
   items.push({key:'protein',label:'Eat '+goal+' g protein',auto:protein>=goal,bar:true,detail:protein>=goal?protein+' g eaten. Goal hit.':protein+' / '+goal+' g · '+(goal-protein)+' g to go'});
   for(const it of items){
    const done=it.done??(it.auto||day.todos[it.key]===true);
    const row=make('div',{class:'grindRow nutriTodo'+(done?' isDone':'')},todoBox);
    const c=make('div',{class:'grindCopy'},row);make('div',{class:'ex-title',text:it.label},c);make('div',{class:'hint',text:it.detail},c);
    if(it.bar){const bar=make('div',{class:'bar'},c);const f=make('div',{},bar);f.style.width=Math.min(100,protein/goal*100)+'%'}
+   if(it.info){if(done)make('span',{class:'athTag sent',text:'✓'},row);continue}
    const b=make('button',{class:'done'+(done?' yes':''),type:'button','aria-pressed':String(done),'aria-label':(done?'Undo: ':'Mark done: ')+it.label},row);
    b.textContent=done?'✓':'Mark done';
    b.disabled=it.auto;
@@ -157,7 +171,7 @@
   }
   make('span',{class:'pill',text:(GOALS[p.goal]||GOALS.lose).name},head);
   const goal=make('div',{class:'logChips',role:'group','aria-label':'Goal'},planPanel);
-  for(const [k,g] of Object.entries(GOALS)){const c=make('button',{class:'chip',type:'button','aria-pressed':String((p.goal||'lose')===k),text:g.name},goal);c.onclick=()=>{p.goal=k;save();renderPlan();renderNutrition()}}
+  for(const [k,g] of Object.entries(GOALS)){const c=make('button',{class:'chip',type:'button','aria-pressed':String((p.goal||'lose')===k),text:g.name},goal);c.onclick=()=>{if((p.goal||'lose')!==k){p.goal=k;delete p.kcalAdj;window.eraCoachGoalChanged?.()}save();renderPlan();renderNutrition()}}
   const det=make('details',{class:'planProfile'},planPanel);det.open=profileOpen??!t;det.addEventListener('toggle',()=>{profileOpen=det.open});
   make('summary',{text:t?'Your details':'Add your details to get your targets'},det);
   const grid=make('div',{class:'logGrid'},det);
@@ -173,10 +187,10 @@
   const stats=make('div',{class:'stats planStats'},planPanel);
   const stat=(label,val,sub)=>{const d=make('div',{class:'stat'},stats);make('small',{text:label},d);make('b',{text:val},d);make('small',{text:sub},d)};
   stat('PROTEIN',proteinGoal()+' g',num(p.proteinGoal)?'your goal · suggested '+t.protein:'0.8 g per lb');
-  stat('CALORIES',t.kcal?t.kcal.toLocaleString():'—',t.kcal?'per day, estimate':'add age/height/sex');
+  stat('CALORIES',t.kcal?t.kcal.toLocaleString():'—',t.kcal?(t.kcal!==t.base?'per day, '+(t.kcal>t.base?'+':'−')+Math.abs(t.kcal-t.base)+' from your reviews':'per day, estimate'):'add age/height/sex');
   stat('WATER',t.water+' oz','rule of thumb');
   if(t.kcal)make('p',{class:'fine',text:'Carbs about '+t.carbs+' g and fat about '+t.fat+' g a day. Eat more of the carbs on climbing and lifting days, less on Sunday.'},planPanel);
-  if(waterGoalOz()!==t.water){const b=make('button',{class:'btn small',type:'button',text:'Use '+t.water+' oz as my water goal'},planPanel);b.onclick=()=>{storage.waterGoalOz=t.water;save();renderHydration();renderPlan()}}
+  if(waterGoalOz()!==t.water){const b=make('button',{class:'btn small',type:'button',text:'Use '+t.water+' oz as my water goal'},planPanel);b.onclick=()=>{setDailyGoal('water',t.water);save();renderHydration();renderPlan()}}
   // meals
   const split=[['Breakfast',.25,'Protein shake + bagel, or Greek yogurt + fruit. Add pre-cooked sausages if you want them.'],['Lunch',.3,'Costco chicken burrito bowl, or pre-cooked chicken/tofu + rice, beans, salsa, veg.'],['Pre-climb / pre-lift snack',0,'60–90 min before training: bagel, banana or rice cakes. Mostly carbs, little fat.'],['Dinner',.3,'Protein pasta Alfredo with chicken or white beans + peas/spinach, or tofu curry with rice.'],['Evening snack',.15,'Greek yogurt or a protein drink. Popcorn stays if calories allow.']];
   const meals=make('div',{class:'planMeals'},planPanel);make('h3',{text:'A training day'},meals);
@@ -233,6 +247,7 @@
   const entries=nutritionToday().entries||[];
   const protein=entries.reduce((n,x)=>n+(Number(x.protein)||0),0);
   const goal=eraProteinTarget();
+  $('kcalField').hidden=P().mode==='simple';
   $('waterSum').textContent=Math.round(Math.max(0,waterTodayOz()))+' oz';
   $('proteinSum').nextElementSibling.textContent='of '+goal+' g goal';
   $('waterSum').nextElementSibling.textContent='of '+waterGoalOz()+' oz goal';
