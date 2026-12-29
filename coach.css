@@ -23,3 +23,10 @@
 .lifeCard>.bar{margin:2px 0 8px}
 .lifeCard .logChips{margin:6px 0 4px}
 .lifeCard .logLabel{margin-top:16px}
+.potBig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 6px}.potBig strong{font-size:34px;letter-spacing:-1px}.potBig span{color:var(--muted);font-size:14px}
+.potLead{font-size:15px;font-weight:650;margin:8px 0}
+.potField{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;margin:10px 0}.potField input,.potField select{width:170px;flex:none;box-sizing:border-box;background:#111319;color:#fff;border:1px solid #494450;border-radius:9px;padding:10px;font-size:16px;color-scheme:dark}.potField input:disabled{opacity:.55}
+.potCard summary{cursor:pointer;font-weight:700;font-size:14px;padding:10px 0}
+.potBar{display:flex;height:16px;border-radius:99px;background:var(--panel2);border:1px solid var(--stroke);overflow:hidden;margin:6px 0 9px}.potBar i{display:block;height:100%}
+.potBar .real{background:var(--green)}.potBar .pretend{background:repeating-linear-gradient(135deg,var(--orange) 0 6px,transparent 6px 10px)}
+.potKey{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.potKey .pretend::before,.potKey .real::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--orange)}.potKey .real::before{background:var(--green)}

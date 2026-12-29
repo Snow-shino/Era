@@ -36,7 +36,7 @@
    make('button',{class:'btn small main',type:'button',text:'Add'},r).onclick=()=>{const v=i.value.trim();if(!v){i.focus();return}const old=p.list.find(x=>x.name.toLowerCase()===v.toLowerCase());if(old)delete old.off;else p.list.push({id:'p'+Date.now(),name:v});save();render()}}
   make('button',{class:'btn small',type:'button',text:editing?'Done':'Change my promises'},make('div',{class:'actions'},card)).onclick=()=>{editing=!editing;render()};
   if(s.weeks)make('p',{class:'fine',text:s.weeks+' week'+(s.weeks===1?'':'s')+' inside every limit you set in Monthly Reset, '+L.XP.week+' XP each.'},card);
-  funds(t);
+  funds(t);window.eraRenderPot?.();
  }
  function funds(t){
   make('div',{class:'logLabel',text:'SAVINGS GOALS'},card);

@@ -53,7 +53,7 @@
   const l=S().reviews.slice(-1)[0],p=document.querySelector('.workoutSessionPanel'),g=$('dailyGrind'),low=p.compareDocumentPosition(g)&4?g:p,life=$('lifeCard'),spot=l&&!l.seen?logCard:low;
   if($('todayCard').nextElementSibling!==logCard)$('todayCard').after(logCard);
   if(spot.nextElementSibling!==card)spot.after(card);
-  if(life){const at=spot===low?card:low;if(at.nextElementSibling!==life)at.after(life)}
+  if(life){const at=spot===low?card:low;if(at.nextElementSibling!==life)at.after(life);const pot=$('potCard');if(pot&&life.nextElementSibling!==pot)life.after(pot)}
  };
  const eaten=k=>(nutritionToday().entries||[]).reduce((n,x)=>n+(Number(x[k])||0),0);
  function renderLog(){
