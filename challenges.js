@@ -16,11 +16,14 @@
  /* ---------- facts from your logs ---------- */
  const grindFull=d=>{const items=grindItemsFor(d),done=storage.grind?.[d]?.done||{};return items.length>0&&items.every(x=>done[x.key]===true)};
  function sessionDone(d){
+  const ath=window.eraAthleteDay?.(d);if(ath)return ath.done;
   const plan=PLAN.find(p=>p.d===codeOf(d)),s=storage.sessions?.[d];if(!plan||!s||plan.d==='Sun')return false;
   if(['Mon','Wed','Fri'].includes(plan.d)&&s.planRevision!==3)return false;
   return s.complete===true||visibleIx(plan,s).every(i=>s.done?.[i]);
  }
  function dayMuscles(d){
+  const ath=window.eraAthleteDay?.(d);
+  if(ath){const p=new Set(),s=new Set();for(const x of ath.items){(x.ex.m?.p||[]).forEach(g=>p.add(g));(x.ex.m?.s||[]).forEach(g=>s.add(g))}return p.size?{p:[...p],s:[...s].filter(g=>!p.has(g))}:ALL}
   const plan=PLAN.find(p=>p.d===codeOf(d));const p=new Set(),s=new Set();
   plan.ex.forEach(ex=>{const m=bodyMusclesForExercise(ex);m.p.forEach(g=>p.add(g));m.s.forEach(g=>s.add(g))});
   return p.size?{p:[...p],s:[...s].filter(g=>!p.has(g))}:ALL;
@@ -45,7 +48,9 @@
  const stepsHit=d=>Number(storage.steps?.[d])>=stepGoal();
  D.steps={name:'',xp:8,muscles:{p:['calves','glutes'],s:['quads','hamstrings']},check:stepsHit};
  const DAILY_BY_DAY={Mon:['grind','protein'],Tue:['grind','dyno'],Wed:['grind','session'],Thu:['grind','water'],Fri:['grind','session'],Sat:['grind','bonus'],Sun:['walk','protein']};
- const dailyFor=d=>[...(DAILY_BY_DAY[codeOf(d)]||[]),'steps'].map(k=>{const c=D[k],key=k+':'+d;const done=c.manual?claimed(key):c.check(d);return {k,key,date:d,name:k==='steps'?'Hit '+stepGoal().toLocaleString()+' steps (log them tonight)':c.name,xp:c.xp,manual:!!c.manual,done,muscles:c.muscles||dayMuscles(d)}});
+ // On the comeback plan the day's own session is the challenge, and on Sunday that is resting.
+ const dailyKeys=d=>window.eraAthleteDay?.(d)?(codeOf(d)==='Sun'?['session','protein']:['grind','session']):DAILY_BY_DAY[codeOf(d)]||[];
+ const dailyFor=d=>[...dailyKeys(d),'steps'].map(k=>{const c=D[k],key=k+':'+d;const done=c.manual?claimed(key):c.check(d);return {k,key,date:d,name:k==='steps'?'Hit '+stepGoal().toLocaleString()+' steps (log them tonight)':k==='session'&&codeOf(d)==='Sun'?'Take your rest day':c.name,xp:c.xp,manual:!!c.manual,done,muscles:c.muscles||dayMuscles(d)}});
 
  /* ---------- weekly quests (Mon–Sun) ---------- */
  const weekDays=mon=>Array.from({length:7},(_,i)=>addDays(mon,i));
@@ -57,7 +62,7 @@
   const count=(pred)=>days.filter(pred).length;
   q.push({k:'grind6',name:'Daily Grind 6/6',need:6,have:count(grindFull),xp:25,muscles:GRIND_M,doneOn:firstWhere(grindFull,6)});
   q.push({k:'protein6',name:'Protein goal on 6 of 7 days',need:6,have:count(proteinHit),xp:8,muscles:ALL,doneOn:firstWhere(proteinHit,6)});
-  q.push({k:'sessions4',name:'Finish 4 plan sessions',need:4,have:count(sessionDone),xp:10,muscles:ALL,doneOn:firstWhere(sessionDone,4)});
+  q.push({k:'sessions4',name:window.eraAthleteDay?.(days[6])?'Finish 4 plan days, rest day included':'Finish 4 plan sessions',need:4,have:count(sessionDone),xp:10,muscles:ALL,doneOn:firstWhere(sessionDone,4)});
   const stepGoal=Number(storage.stepGoal)||8000,stepHit=d=>Number(storage.steps?.[d])>=stepGoal;
   q.push({k:'steps5',name:'Hit '+stepGoal.toLocaleString()+' steps on 5 days',need:5,have:count(stepHit),xp:12,muscles:{p:['calves','glutes'],s:['quads','hamstrings']},doneOn:firstWhere(stepHit,5)});
   q.push({k:'weigh4',name:'Weigh in 4 times',need:4,have:count(weighed),xp:4,muscles:ALL,doneOn:firstWhere(weighed,4)});

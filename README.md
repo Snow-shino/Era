@@ -3,7 +3,7 @@
 Personal offline app: training, nutrition, boards, videos and studio planning.
 
 - Log the built-in plan or your own workouts (hikes, runs, lifting, climbing and more). Logged training earns body-part XP.
-- Daily Grind morning checklist (Mon–Sat) with pull-up progression on Tue/Thu/Sat.
+- Daily Grind morning checklist (Mon–Sat) with pull-up progression. On the comeback plan its amounts follow the week.
 - Logged lifts show last time, best weight and new PRs. Hikes and runs can be imported from GPX files.
 - Today card with progress rings and a one-tap "Next up"; tap any row to check it; finish a whole block in one tap; "Same as last week" fills your sets.
 - Nutrition plan: protein, calories and water from your details, one-tap food logging, and weekly weigh-ins. Optional Simple / low activity mode keeps meals separate from workouts and skips automatic calorie/weight-loss adjustments.
@@ -11,6 +11,8 @@ Personal offline app: training, nutrition, boards, videos and studio planning.
 - Daily challenges, weekly quests, monthly fitness tests and a Daily Grind streak, all paying body XP.
 - Weight chart with a 7-day average and a projected estimate toward your goal.
 - Ready-made routines in the logger: the 7-day Climbing & Fitness plan and two boxing workouts.
+- Comeback plan: six training days and one rest day for climbing, dry tooling, ice climbing and snowboarding, with a 25-minute version of any session. Every exercise sets its next step from what you log: up after clean sessions, back after misses, pain or a break. Every fourth week is light. Rules are in `athlete-core.js`.
+- Goals & levels: a body part stays at level 0 until you meet its goal, then moves up one small step at a time. Goals are editable. XP still counts the training you logged. Four sport paths and a list of moves that open later.
 - Exercise search uses free-exercise-db (public domain). Muscle mapping and audit notes are in [docs/exercise-data.md](docs/exercise-data.md).
 - All data stays on the device. Use Settings → Export backup.
 

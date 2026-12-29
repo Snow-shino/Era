@@ -15,12 +15,13 @@
  function sessionFor(date){return storage.sessions?.[date]||{done:{}}}
  function todayStats(){
   const date=todayIso(),code=todayCode(),plan=PLAN.find(p=>p.d===code),s=sessionFor(date);
-  const vis=visibleIx(plan,s),sessDone=vis.filter(i=>s.done?.[i]).length;
+  const ath=window.eraAthleteDay?.(date)||null;
+  const vis=ath?Array.from({length:ath.total},(_,i)=>i):visibleIx(plan,s),sessDone=ath?(ath.done?ath.total:ath.count):vis.filter(i=>s.done?.[i]).length;
   const gItems=grindItemsFor(date),gDone=storage.grind?.[date]?.done||{},grindDone=gItems.filter(x=>gDone[x.key]===true).length;
   const water=Math.round(Math.max(0,waterTodayOz())),waterGoal=waterGoalOz();
   const protein=(nutritionToday().entries||[]).reduce((n,x)=>n+(Number(x.protein)||0),0);
   const proteinGoal=typeof eraProteinTarget==='function'?eraProteinTarget():100;
-  return {date,code,plan,s,vis,sessDone,gItems,gDone,grindDone,water,waterGoal,protein,proteinGoal};
+  return {date,code,plan,ath,s,vis,sessDone,gItems,gDone,grindDone,water,waterGoal,protein,proteinGoal};
  }
  function ring(parent,label,value,goal,unit,onTap,aria){
   const pct=goal>0?Math.max(0,Math.min(1,value/goal)):0;
@@ -38,7 +39,12 @@
  }
  function scrollToEl(el){if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
  function nextUp(st){
-  for(const item of st.gItems)if(st.gDone[item.key]!==true)return {kind:'grind',label:item.name,detail:item.dayDetail?.[st.code]||item.detail,key:item.key};
+  for(const item of st.gItems)if(st.gDone[item.key]!==true)return {kind:'grind',label:item.name,detail:grindDetail(item,st.date),key:item.key};
+  if(st.ath){
+   if(st.ath.done)return null;
+   if(st.ath.rest)return {kind:'athlete',label:'Rest day',detail:'Tap below once you’ve taken it. It counts.'};
+   const it=st.ath.items.find(x=>!x.done);return {kind:'athlete',label:it.name,detail:it.dose};
+  }
   const order=DISPLAY_ORDER[st.code]||st.plan.ex.map((_,i)=>i);
   for(const i of order){if(!st.vis.includes(i)||st.s.done?.[i])continue;const ex=st.plan.ex[i];return {kind:'session',label:ex[0],detail:ex[1],ix:i,lift:ex[2]==='lift'}}
   return null;
@@ -51,7 +57,7 @@
   card.replaceChildren();
   const head=make('div',{class:'todayHead'},card);
   make('h2',{id:'todayTitle',text:'Today'},head);
-  make('span',{class:'fine',text:new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+' · '+st.plan.title},head);
+  make('span',{class:'fine',text:new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+' · '+(st.ath?.title||st.plan.title)},head);
   const tiles=make('div',{class:'todayTiles'},card);
   if(st.gItems.length)ring(tiles,'Morning',st.grindDone,st.gItems.length,'',()=>{goToToday();scrollToEl($('dailyGrind'))},'Daily Grind '+st.grindDone+' of '+st.gItems.length+'. Open checklist.');
   ring(tiles,'Session',st.sessDone,st.vis.length,'',()=>{goToToday();scrollToEl(document.querySelector('.workoutSessionPanel'))},'Session '+st.sessDone+' of '+st.vis.length+'. Open session.');
@@ -85,7 +91,8 @@
    make('strong',{text:nu.label},copy);
    make('span',{class:'fine',text:nu.detail},copy);
    const b=make('button',{class:'btn main todayDo',type:'button'},next);
-   if(nu.kind==='session'&&nu.lift){b.textContent='Log sets';b.onclick=()=>{goToToday();scrollToEl(document.querySelector('.workoutSessionPanel'))}}
+   if(nu.kind==='athlete'){b.textContent='Open';b.onclick=()=>{goToToday();scrollToEl(document.querySelector('.workoutSessionPanel'))}}
+   else if(nu.kind==='session'&&nu.lift){b.textContent='Log sets';b.onclick=()=>{goToToday();scrollToEl(document.querySelector('.workoutSessionPanel'))}}
    else{b.textContent='Done ✓';b.setAttribute('aria-label','Mark done: '+nu.label);b.onclick=()=>{
     if(nu.kind==='grind'){eraGrindSet(st.date,nu.key,true);renderNutrition()}
     else{if(!storage.sessions[st.date])storage.sessions[st.date]={done:{},sets:{},cardio:'',complete:false,planRevision:3};const s=storage.sessions[st.date];(s.done||(s.done={}))[nu.ix]=true}
@@ -134,9 +141,9 @@
 
  /* ---------- tab-aware layout ---------- */
  const baseSwitch=switchTab;
- switchTab=function(n){baseSwitch(n);const mode=['schedule','physical','nutrition','body','boards','videos','studio'].includes(n)?n:'physical';
+ switchTab=function(n){baseSwitch(n);const mode=['schedule','physical','nutrition','body','goals','boards','videos','studio'].includes(n)?n:'physical';
   document.body.dataset.tab=mode;fab.hidden=mode!=='physical';if(mode==='physical')renderToday()};
- for(const n of ['schedule','physical','nutrition','body','boards','videos','studio'])$(n+'Tab').onclick=()=>switchTab(n);
+ for(const n of ['schedule','physical','nutrition','body','goals','boards','videos','studio'])$(n+'Tab').onclick=()=>switchTab(n);
  document.body.dataset.tab='physical';
 
  const baseRender=render;
