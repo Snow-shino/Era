@@ -37,3 +37,7 @@
 
 body:has(#scheduleView:not([hidden])) .dashboardHero{display:none!important}
 @media(max-width:420px){#scheduleView .sch-head{font-size:19px}#scheduleView .sch-line{gap:4px}}
+
+#scheduleView .sch-times{margin-top:14px}#scheduleView .sch-times label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}#scheduleView .sch-times input{width:130px;flex:none;margin:0}
+#scheduleView .sch-tick{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--text)}#scheduleView .sch-tick input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--orange)}
+#scheduleView .sch-wide{display:block;width:100%;margin:0 0 10px}

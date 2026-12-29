@@ -13,6 +13,13 @@
  window.eraAthleteDay=d=>E.day(A(),d,tests());
  window.eraPlanGrind=(item,d)=>E.grindDetail(A(),item,d,tests());
  window.eraPlanPullDays=d=>E.pullDays(A(),d);
+ // The Schedule tab ticks a session the same way its own button does. 'open' means there is nothing to tick yet.
+ window.eraAthleteFinish=d=>{
+  const p=E.day(A(),d,tests());if(!p)return 'open';const r=rec(d);
+  if(p.rest){if(p.done)delete r.rest;else r.rest=true;return 'ok'}
+  if(p.done&&!r.done||!p.done&&!p.count)return 'open';
+  r.done=!r.done;return 'ok';
+ };
  window.eraLevels=()=>E.levels(A(),tests());
  window.eraAthleteAwards=()=>E.awards(A(),todayIso(),{strength:n=>strengthXP(n,false),activity:activityXP},tests());
 

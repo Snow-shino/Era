@@ -19,6 +19,7 @@ Personal offline app: training, nutrition, boards, videos and studio planning.
 - Coach review every Wednesday and Sunday evening, or at the next open after: reads training, water, food, steps, sleep, energy, weight and climbs, and changes at most two things, each with a reason and an undo. Food only moves on a two-week trend, by 100 calories, never below its floor. Rules and tests are in `coach-core.js` and `tests/coach.test.cjs`.
 - Copy my check-in: a short text summary built on the device. It goes nowhere until you copy and paste it, and private notes stay out unless ticked.
 - Creatine tick with a streak, promises to yourself with their own XP and level (kept apart from body levels, and a blank day costs nothing), and savings goals you name on your device.
+- Schedule: the training plan fills the Schedule tab by itself (morning activation, creatine, the day's session or rest day, evening log, coach review) and follows short days, light weeks and a new start date. Ticks match the Training page. Times can be changed, rows hidden, and your own or imported tasks stay as they are.
 - Exercise search uses free-exercise-db (public domain). Muscle mapping and audit notes are in [docs/exercise-data.md](docs/exercise-data.md).
 - All data stays on the device. Use Settings → Export backup.
 
