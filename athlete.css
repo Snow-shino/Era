@@ -29,8 +29,8 @@ body.athleteOn .workoutSessionPanel #exerciseList,body.athleteOn .workoutSession
 .athNext{margin-top:8px;font-size:13px;font-weight:700;color:var(--green)}
 .athEx details{margin-top:6px}
 .athEx summary{cursor:pointer;font-size:12.5px;color:var(--muted);min-height:28px;display:flex;align-items:center}
-.athEx summary::before{content:'▸ '}
-.athEx details[open] summary::before{content:'▾ '}
+.athEx summary::before{content:'▸'}
+.athEx details[open] summary::before{content:'▾'}
 .athRest{text-align:center;padding:14px 6px 6px}
 .athRest .big{font-size:38px;line-height:1}
 .athFinish{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
@@ -68,3 +68,6 @@ body.athleteOn .workoutSessionPanel #exerciseList,body.athleteOn .workoutSession
 #physicalSubnav{flex-wrap:wrap}
 .levelEmblem strong{font-size:23px!important}
 .levelEmblem #bodyLevelLabel{white-space:nowrap}
+.athEx>.athLog{margin-top:10px}
+.athEx summary::before{margin-right:5px}
+#physicalSubnav .btn[aria-pressed=true]{border-color:var(--orange);color:var(--orange)}

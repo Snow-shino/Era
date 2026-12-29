@@ -87,7 +87,7 @@
    make('div',{class:'athNext',text:(e.feel==='pain'?'Next time, eased back: ':up?'Next time, up a step: ':'Next time: ')+(nt.k!==it.t.k?nt.name+', ':'')+E.dose(it.ex,nt,it.n)},w);
   }
   if(it.t?.waiting)make('div',{class:'athHint',text:'🔒 '+it.t.waiting.name+' opens at '+it.t.waiting.gate+'.'},w);
-  if(it.cue){const x=make('details',{},w);make('summary',{text:'How to do it'},x);make('div',{class:'athHint',text:it.cue},x);if(it.home)make('div',{class:'athHint',text:'No gym today: '+it.home},x)}
+  if(it.cue){const x=make('details',{},w);x.open=it.kind==='test'&&!it.done;make('summary',{text:'How to do it'},x);make('div',{class:'athHint',text:it.cue},x);if(it.home)make('div',{class:'athHint',text:'No gym today: '+it.home},x)}
  }
  // At the gym the session comes first: after noon it moves above the morning list, and challenges move to the bottom.
  function arrange(on){
@@ -128,6 +128,8 @@
   eb.textContent='YOUR COMEBACK PLAN';h.textContent='Build it back.';sb.textContent='Climb · Tools · Ice · Snowboard';
   $('phasePill').textContent=light?'LIGHT WEEK':'WEEK '+n;$('phase').textContent=n;small.textContent=light?'light week':'build week';
   $('completed').textContent=wk.train+(wk.rested?1:0);
+  const marks={STRENGTH:'◆',CLIMBING:'△',ENGINE:'↝',SPORT:'★',RECOVERY:'☾'};
+  $('days').querySelectorAll('.day').forEach((b,i)=>{const x=wk.days[i],m=b.querySelector('.mark');if(x&&m)m.textContent=x.done?'✓':marks[x.type]});
  }
 
  /* ---------- start card ---------- */
