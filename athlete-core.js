@@ -186,7 +186,7 @@ const EraAthlete=(()=>{
   let trophies=0;
   if(a.start)for(let n=4;;n+=4){const s=addDays(a.start===mondayOf(a.start)?a.start:addDays(mondayOf(a.start),7),(n-1)*7);if(s>date||(a.end&&s>a.end))break;const r=best(all.filter(x=>x.d<s)),x=best(all.filter(y=>y.d>=s&&y.d<=addDays(s,6)));if(r!=null&&x!=null&&beat(x,r))trophies++}
   let hp=1;if(now!=null)hp=won||record==null?0:Math.max(.04,Math.min(1,b.down?(now-record)/record*4:1-now/(record+1)));
-  return {b,open,record,now,won,first:record==null,hp,trophies,wakes:on?addDays(m,((4-w%4)%4||4)*7):null};
+  return {b,open,record,now,won,first:record==null,hp,trophies,wakes:on?[1,2,3,4,5].map(i=>addDays(m,i*7)).find(d=>isLight(weekNo(a,d))):null};
  }
 
  /* ---------- climb log ---------- entries {d,g,s}: date, grade, sent. Grades run easiest to hardest and can be the gym's own names. */

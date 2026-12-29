@@ -126,6 +126,9 @@ test('the 25-minute version warms up, keeps two sets and never counts short wall
  for(const c of ['Mon','Wed','Thu','Fri','Sat'])assert.ok(E.day(plan({log:{[at(3,c)]:{short:true}}}),at(3,c),{}).items.length<=4,c);
  put(a,at(3,'Tue'),'boulder',{k:0,t:10,n:1,light:true,on:true,sets:[{r:10}]});assert.equal(E.target(a,'boulder',at(4,'Tue'),{}).r,20);
 });
+test('boss dates match the light week when the plan starts mid-week',()=>{
+ for(let i=0;i<7;i++){const start=E.addDays('2030-01-07',i),a=E.normalize({start});let d=E.boss(a,'plank',start,{}).wakes;assert.equal(E.isLight(E.weekNo(a,d)),true,start);assert.equal(E.isLight(E.weekNo(a,E.addDays(d,-7))),false,start)}
+});
 test('bosses wake only in light weeks, one a day, and a miss costs nothing',()=>{
  const a=plan(),t={pullups:{[at(1,'Mon')]:2},plank:{[at(1,'Mon')]:60}};
  for(const b of E.BOSSES){const d=E.day(a,at(4,b.day),t);assert.equal(d.items.filter(i=>i.kind==='test').length,1,b.day);assert.equal(d.items.find(i=>i.kind==='test').bossKey,b.k);assert.ok(d.items.find(i=>i.kind==='test').boss.open);assert.equal(E.boss(a,b.k,at(3,b.day),t).open,false)}
