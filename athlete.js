@@ -131,6 +131,7 @@
   if(!first&&grind.nextElementSibling!==panel)grind.after(panel);
   if(ch&&on&&ch.parentNode.lastElementChild!==ch)ch.parentNode.append(ch);
   if(ch&&!on&&$('todayCard')&&$('todayCard').nextElementSibling!==ch)$('todayCard').after(ch);
+  window.eraPlaceCards?.();
  }
  function renderSession(){
   const d=iso(dateFor(selected,week)),plan=E.day(A(),d,tests());

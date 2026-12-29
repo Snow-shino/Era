@@ -47,7 +47,14 @@
  /* ---------- quick daily log ---------- */
  const logCard=document.createElement('section');logCard.className='panel dayLog';logCard.id='dayLog';logCard.setAttribute('aria-labelledby','dayLogTitle');
  const card=document.createElement('section');card.className='panel coachCard';card.id='coachCard';card.setAttribute('aria-labelledby','coachTitle');
- $('todayCard').after(logCard,card);
+ $('todayCard').after(logCard);
+ // At the gym the session comes first, so the review sits below it and only moves up while it is new.
+ window.eraPlaceCards=()=>{
+  const l=S().reviews.slice(-1)[0],p=document.querySelector('.workoutSessionPanel'),g=$('dailyGrind'),low=p.compareDocumentPosition(g)&4?g:p,life=$('lifeCard'),spot=l&&!l.seen?logCard:low;
+  if($('todayCard').nextElementSibling!==logCard)$('todayCard').after(logCard);
+  if(spot.nextElementSibling!==card)spot.after(card);
+  if(life){const at=spot===low?card:low;if(at.nextElementSibling!==life)at.after(life)}
+ };
  const eaten=k=>(nutritionToday().entries||[]).reduce((n,x)=>n+(Number(x[k])||0),0);
  function renderLog(){
   const t=todayIso(),late=new Date().getHours()>=17,simple=storage.nutritionPlan?.mode==='simple';logCard.replaceChildren();
@@ -83,7 +90,7 @@
   for(const x of r.notes)make('p',{class:'athNote',text:x},parent);
  }
  function renderCoach(){
-  const c=S(),t=todayIso(),last=c.reviews[c.reviews.length-1],fresh=last&&!last.seen;card.replaceChildren();
+  const c=S(),t=todayIso(),last=c.reviews[c.reviews.length-1],fresh=last&&!last.seen;window.eraPlaceCards();card.replaceChildren();
   const h=make('div',{class:'heading'},card);make('h2',{id:'coachTitle',text:last?E.code(last.d)==='Wed'?'Wednesday review':'Sunday review':'Your coach review'},h);
   make('span',{class:'pill',text:c.off?'Paused':fresh?'New':'Next: '+E.code(C.nextSlot(new Date()))+' 6 PM'},h);
   const f=C.focusState(snapshot(t),c.focus,t);

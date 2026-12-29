@@ -4,7 +4,7 @@
  const L=EraLife,todayIso=()=>iso(new Date()),S=()=>L.normalize(storage);
  const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:c%100?2:0});
  const cents=v=>{const n=Number(String(v).replace(/[$,\s]/g,''));return String(v).trim()!==''&&Number.isFinite(n)&&Math.abs(n)<=10000000?Math.round(n*100):null};
- const card=document.createElement('section');card.className='panel lifeCard';card.id='lifeCard';card.setAttribute('aria-labelledby','lifeTitle');$('coachCard').after(card);
+ const card=document.createElement('section');card.className='panel lifeCard';card.id='lifeCard';card.setAttribute('aria-labelledby','lifeTitle');$('dailyGrind').after(card);
  let day=null,editing=false,fundEdit=null;
 
  window.eraCreatineSince=()=>L.creatine(storage,todayIso()).since;
@@ -63,5 +63,5 @@
  window.eraRenderLife=render;
  S();
  const base=window.render;window.render=function(){base.apply(this,arguments);if(!card.contains(document.activeElement)||document.activeElement.tagName==='BUTTON')render()};
- render();window.eraRenderLog?.();
+ render();window.eraPlaceCards?.();window.eraRenderLog?.();
 })();
