@@ -264,4 +264,5 @@
  window.eraRenderGoals=renderGoals;
  const baseRender=render;render=function(){baseRender.apply(this,arguments);renderSession();renderIntro();renderSetup()};
  render();
+ window.addEventListener('load',()=>render()); // the challenges card arrives after this file
 })();
