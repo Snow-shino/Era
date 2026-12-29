@@ -51,26 +51,30 @@
  function climbBox(parent,d){
   const a=A(),G=E.grades(a),w=make('div',{class:'athClimb'},parent),mine=()=>a.climbs.filter(x=>x.d===d);
   make('div',{class:'athName',text:'Climb log'},w);
-  const row=make('div',{class:'athLog'},w),s=make('select',{'aria-label':'Grade'},row);for(const g of G)make('option',{value:g,text:g},s);
-  const l=a.climbs[a.climbs.length-1]?.g;s.value=G.includes(lastGrade)?lastGrade:G.includes(l)?l:G[Math.min(1,G.length-1)];s.onchange=()=>{lastGrade=s.value};
-  const add=sent=>()=>{lastGrade=s.value;const top=E.climbStats(a,d).best;a.climbs.push({d,g:s.value,s:sent});changed();if(sent&&(top==null||G.indexOf(s.value)>G.indexOf(top)))toast('⛰ New hardest send: '+s.value)};
-  make('button',{class:'btn small main',type:'button',text:'Sent it'},row).onclick=add(true);make('button',{class:'btn small',type:'button',text:'Not yet'},row).onclick=add(false);
+  const row=make('div',{class:'athLog'},w),s=make('select',{'aria-label':'Grade'},row);for(const g of G)make('option',{value:g,text:E.gradeLabel(a,g)},s);
+  const l=a.climbs[a.climbs.length-1]?.g;s.value=G.includes(lastGrade)?lastGrade:G.includes(l)?l:G[Math.min(1,G.length-1)];const rd=E.round(a),btns=make('span',{class:'athLog'},row);
+  const add=(sent,fresh)=>()=>{lastGrade=s.value;const top=E.climbStats(a,d).best,x={d,g:s.value,s:sent};if(fresh){x.r=1;rd.done++}a.climbs.push(x);const won=fresh&&rd.done>=rd.up;if(won)rd.end=d;changed();
+   if(won)toast('🏆 Every '+rd.g+' cleared!');else if(fresh)toast(rd.g+': '+rd.done+' of '+rd.up+' cleared');else if(sent&&(top==null||G.indexOf(s.value)>G.indexOf(top)))toast('⛰ New hardest send: '+s.value)};
+  const draw=()=>{btns.replaceChildren();const mine=rd&&s.value===rd.g,b=(t,c,f)=>{make('button',{class:'btn small'+c,type:'button',text:t},btns).onclick=f};
+   if(mine){b('New send',' main',add(true,true));b('Repeat','',add(true))}else b('Sent it',' main',add(true));b('Not yet','',add(false))};
+  s.onchange=()=>{lastGrade=s.value;draw()};draw();
   const m=mine();
   if(m.length){
    const c=make('div',{class:'athPills'},w);for(const g of G){const x=m.filter(y=>y.g===g);if(!x.length)continue;const n=x.filter(y=>y.s).length;make('span',{class:'athTag'+(n?' sent':''),text:g+(n?' ✓'+n:'')+(x.length-n?' ○'+(x.length-n):'')},c)}
-   make('button',{class:'btn small',type:'button',text:'Undo last'},c).onclick=()=>{const i=a.climbs.map(x=>x.d).lastIndexOf(d);if(i>=0)a.climbs.splice(i,1);changed()};
+   make('button',{class:'btn small',type:'button',text:'Undo last'},c).onclick=()=>{const i=a.climbs.map(x=>x.d).lastIndexOf(d);if(i>=0){const [x]=a.climbs.splice(i,1),l=a.rounds[a.rounds.length-1];if(x.r&&l?.g===x.g&&l.done>0){l.done--;if(l.end===x.d)delete l.end}}changed()};
   }else make('div',{class:'athHint',text:'Pick the grade, then tap whether you sent it.'},w);
  }
 
  /* ---------- session ---------- */
  const host=document.createElement('div');host.id='athleteSession';$('exerciseList').before(host);
- function entry(d,it){const x=exOf(d);return x[it.id]||(x[it.id]=it.kind==='task'||it.kind==='test'?{}:Object.assign({k:it.t.k,t:it.t.r,n:it.n,sets:[]},it.light||it.half?{light:true}:{}))}
+ function entry(d,it){const x=exOf(d);return x[it.id]||(x[it.id]=it.kind==='task'||it.kind==='test'?{}:Object.assign({k:it.t.k,t:it.t.r,n:it.n,sets:[]},it.t.alt!=null?{alt:it.t.alt}:{},it.light||it.half?{light:true}:{}))}
  function checkBtn(parent,on,name,fn){const b=make('button',{class:'athCheck'+(on?' yes':''),type:'button','aria-pressed':String(on),'aria-label':(on?'Undo ':'Mark done: ')+name,text:'✓'},parent);b.onclick=fn;return b}
  function exercise(d,plan,it){
   const w=make('div',{class:'athEx','data-ex':it.id},host),top=make('div',{class:'athTop'},w),copy=make('div',{},top);
   make('div',{class:'athName',text:it.name},copy);make('div',{class:'athDose',text:it.dose},copy);
   it.light=plan.light;
   if(it.why)make('div',{class:'athHint',text:it.why},copy);
+  if(it.mix)make('div',{class:'athNote',text:'This week: mostly '+it.mix.main+', 3 or 4 tries on '+it.mix.push+(it.mix.reach&&!plan.light?', and one or two on '+it.mix.reach+' if your fingers feel fresh':'')+'.'},copy);
   const e=it.entry;
   if(it.kind==='task'){checkBtn(top,it.done,it.name,()=>{const x=exOf(d);if(it.done)delete x[it.id];else x[it.id]={on:true};changed()})}
   else if(it.kind==='test'){
@@ -114,8 +118,8 @@
   if(it.done&&it.t){
    const f=make('div',{class:'athFeel',role:'group','aria-label':'How did '+it.name+' go?'},w);
    for(const [k,t] of [['clean','Clean'],['tough','Tough'],['pain','Something hurt']]){const b=make('button',{type:'button',text:t,'aria-pressed':String((e.feel||'clean')===k)},f);b.onclick=()=>{e.feel=k;changed()}}
-   const nt=E.target(A(),it.id,E.addDays(d,1),tests()),up=nt.k!==it.t.k||nt.r>it.t.r||(nt.w||0)>(it.t.w??nt.w??0);
-   make('div',{class:'athNext',text:(e.feel==='pain'?'Next time, eased back: ':up?'Next time, up a step: ':'Next time: ')+(nt.k!==it.t.k?nt.name+', ':'')+E.dose(it.ex,nt,it.n)},w);
+   const nt=E.target(A(),it.id,E.addDays(d,1),tests()),up=nt.k!==it.t.k||nt.alt===it.t.alt&&nt.r>it.t.r||(nt.w||0)>(it.t.w??nt.w??0);
+   make('div',{class:'athNext',text:(e.feel==='pain'?'Next time, eased back: ':up?'Next time, up a step: ':'Next time: ')+(nt.k!==it.t.k||nt.alt!==it.t.alt?nt.name+', ':'')+E.dose(it.ex,nt,it.n)},w);
   }
   if(it.t?.waiting)make('div',{class:'athHint',text:'🔒 '+it.t.waiting.name+' opens at '+it.t.waiting.gate+'.'},w);
   if(it.cue){const x=make('details',{},w);x.open=it.kind==='test'&&!it.done;make('summary',{text:'How to do it'},x);make('div',{class:'athHint',text:it.cue},x);if(it.home)make('div',{class:'athHint',text:'No gym today: '+it.home},x)}
@@ -136,6 +140,7 @@
   $('type').textContent=plan.type;$('dayTitle').textContent=plan.title;$('duration').textContent=plan.rest?'Rest':'About '+plan.minutes+' min';
   $('progressLabel').textContent=plan.count+'/'+plan.total;$('progressBar').style.width=Math.round((plan.done?1:plan.count/plan.total)*100)+'%';
   make('p',{class:'athWhy',text:plan.why},host);
+  if(plan.resting?.length)make('div',{class:'athNote',text:'Taking a week off: '+plan.resting.join(', ')+'. '+(plan.resting.length>1?'They':'It')+' hurt twice, so your last review rested '+(plan.resting.length>1?'them':'it')+'.'},host);
   if(plan.light&&!plan.rest)make('div',{class:'athNote',text:'Boss week. Same weights, fewer sets, one boss a day. Fight it fresh, right after your warm-up.'},host);
   if(plan.rest){
    const r=make('div',{class:'athRest'},host);make('div',{class:'big','aria-hidden':'true',text:'☾'},r);
@@ -222,6 +227,29 @@
   make('p',{class:'athHint',text:'Kept apart from your levels on purpose. Lean with strong arms and abs comes from lifting, sleep and regular meals with protein. Go slowly enough that your numbers in the gym keep rising.'},w);
   const b=make('button',{class:'btn small',type:'button',text:'Open Nutrition'},w);b.onclick=()=>switchTab('nutrition');
  }
+ // Clear every problem of one grade. Counts only, because walls get reset: change what is up at any time, or start over.
+ function roundBox(parent,a,t,cs){
+  const G=E.grades(a),rd=E.round(a),w=make('div',{class:'athClimb athRound'},parent),wins=a.rounds.filter(x=>x.end&&x.done>=x.up);
+  const nice=x=>G.includes(x.g);
+  if(!rd){
+   const last=wins.filter(nice).pop(),next=last?G[Math.min(G.length-1,G.indexOf(last.g)+1)]:E.usesColors(a)?'Purple':cs.best&&G[Math.min(G.length-1,G.indexOf(cs.best)+1)]||G[1];
+   make('div',{class:'athName',text:last?'Every '+last.g+' cleared. '+(next!==last.g?next+' is next.':'Go again.'):'Clear every one of a grade'},w);
+   make('div',{class:'athHint',text:'Pick a grade, count how many are up on the wall, and tick them off as you send them.'},w);
+   const r=make('div',{class:'athLog'},w),s=make('select',{'aria-label':'Grade to clear'},r);for(const g of G)make('option',{value:g,text:E.gradeLabel(a,g)},s);s.value=next;
+   const n=make('input',{type:'number',inputmode:'numeric',min:'1',max:'200',placeholder:'how many up','aria-label':'How many are up'},r);
+   make('button',{class:'btn small main',type:'button',text:'Start'},r).onclick=()=>{const v=Math.round(Number(n.value));if(!(v>=1&&v<=200)){alert('Enter how many are up on the wall, 1 to 200.');return}a.rounds.push({g:s.value,up:v,done:0,d:t});lastGrade=s.value;changed()};
+  }else{
+   const h=make('div',{class:'athRow'},w);make('div',{class:'athName',text:'Clear every '+E.gradeLabel(a,rd.g)},h);make('strong',{text:rd.done+' of '+rd.up},h);
+   const dots=make('div',{class:'athDots',role:'img','aria-label':rd.done+' of '+rd.up+' cleared'},w);for(let i=0;i<Math.min(60,rd.up);i++)make('i',{class:i<rd.done?'on':''},dots);
+   make('div',{class:'athHint',text:'Log a '+rd.g+' as New send and it counts here.'},w);
+   const d=make('details',{},w);make('summary',{text:'The wall was reset'},d);
+   make('p',{class:'athHint',text:'Fix the numbers for what is up now, or start a new round from zero.'},d);
+   const r=make('div',{class:'athLog'},d),f=(l,v,m)=>{const x=make('label',{class:'athWeight'},r);make('span',{text:l},x);const i=make('input',{type:'number',inputmode:'numeric',min:'0',max:'200','aria-label':m},x);i.value=v;return i},up=f('Up now',rd.up,'How many are up now'),dn=f('Cleared',rd.done,'How many of those you have cleared');
+   make('button',{class:'btn small',type:'button',text:'Save'},r).onclick=()=>{const u=Math.round(Number(up.value)),v=Math.round(Number(dn.value));if(!(u>=1&&u<=200)||!(v>=0&&v<=u)){alert('Cleared can’t be more than what is up.');return}rd.up=u;rd.done=v;if(v>=u)rd.end=t;changed()};
+   make('button',{class:'btn small',type:'button',text:'New round'},r).onclick=()=>{if(!confirm('Start a new round? This one is kept as '+rd.done+' of '+rd.up+'.'))return;rd.end=t;changed()};
+  }
+  if(wins.length)make('div',{class:'athHint',text:'Rounds cleared: '+wins.map(x=>x.g).join(', ')},w);
+ }
  function panel(id,title,sub){const p=make('section',{class:'panel',id},gv),h=make('div',{class:'heading'},p);make('h2',{text:title},h);if(sub)make('p',{class:'athWhy',text:sub},p);return [p,h]}
  function renderGoals(){
   if(gv.hidden)return;
@@ -251,7 +279,9 @@
    for(const x of cs.rows.slice().reverse()){const r=make('div',{class:'athGrade'},pc);make('strong',{text:x.g},r);const b=make('div',{class:'bar'},r);make('div',{},b).style.width=Math.round(x.sent/x.tried*100)+'%';make('span',{class:'athHint',text:x.sent+' of '+x.tried+' sent'},r)}
   }
   climbBox(pc,t);
-  const gd=make('details',{class:'athEx'},pc);make('summary',{text:'My gym uses its own grades'},gd);make('p',{class:'athHint',text:'Type them from easiest to hardest, with commas between. Leave it empty for V grades. Old entries stay saved.'},gd);
+  roundBox(pc,a,t,cs);
+  const gd=make('details',{class:'athEx'},pc);make('summary',{text:'My gym uses colors or its own grades'},gd);make('p',{class:'athHint',text:'Type them from easiest to hardest, with commas between. Leave it empty for V grades. Old entries stay saved.'},gd);
+  if(!E.usesColors(a)){make('button',{class:'btn small main',type:'button',text:'Use color circuits'},gd).onclick=()=>{a.grades=E.COLOR_GRADES.slice();changed()};make('p',{class:'athHint',text:E.COLORS.map(x=>x[0]+' '+x[1]).join(', ')+'. The ranges are rough and overlap, so check the chart at your gym.'},gd)}
   const gr=make('div',{class:'athLog'},gd),gi=make('input',{type:'text','aria-label':'Grades, easiest to hardest',placeholder:'easy, medium, hard'},gr);gi.style.maxWidth='none';gi.style.flex='1 1 200px';gi.value=Array.isArray(a.grades)?a.grades.join(', '):'';
   make('button',{class:'btn small',type:'button',text:'Save grades'},gr).onclick=()=>{const g=E.parseGrades(gi.value);if(g.length===1){alert('Add at least two grades, or leave it empty.');return}if(g.length)a.grades=g;else delete a.grades;changed()};
   const [p4]=panel('goalsLater','Moves that open later','Good moves from your older plans. Each one opens when your body is ready for it.');

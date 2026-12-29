@@ -68,7 +68,7 @@
    b.onclick=()=>{window.eraLogWeight?.();renderToday()}}
   {
    if(!storage.steps||typeof storage.steps!=='object')storage.steps={};
-   const goal=Number(storage.stepGoal)||8000,h=new Date().getHours(),yd=iso(new Date(Date.now()-864e5));
+   const goal=stepGoalOn(),h=new Date().getHours(),yd=iso(new Date(Date.now()-864e5));
    const target=h>=17?st.date:(!storage.steps[yd]?yd:null);
    if(target){
     const have=storage.steps[target];

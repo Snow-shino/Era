@@ -96,6 +96,21 @@ const EraAthlete=(()=>{
   tHang:{kind:'test',boss:'hang',name:'Bar hang check'}
  };
 
+ /* ---------- other angles ---------- used for four weeks when a lift stops moving, then back to the main one. */
+ const ALTS={
+  curl:[['Spider curls','Lie chest-down on an incline bench with your arms hanging straight down. Curl without swinging, 3 seconds down.'],['Incline dumbbell curls','Sit back on an incline bench and let your arms hang behind you. Go lighter than usual, 3 seconds down.']],
+  hammer:[['Cross-body hammer curls','Thumbs up, curl toward the opposite shoulder, one arm at a time.'],['Rope cable hammer curls','Low cable, thumbs up, elbows pinned to your sides.']],
+  tricep:[['Rope pushdowns','Elbows at your sides, spread the rope at the bottom, slow on the way up.'],['Lying dumbbell triceps extension','On your back, elbows still, lower beside your ears.']],
+  row:[['Chest-supported row','Chest on an incline bench, both dumbbells, pull your elbows to your hips.'],['Seated cable row','Tall chest, no leaning back, pause at the end.']],
+  facepull:[['Bent-over rear raises','Light dumbbells, flat back, thumbs slightly down, no swinging.']],
+  squat:[['Dumbbell step-ups','Knee-high box, whole foot on it, no push from the back leg. Reps are per leg.'],['Leg press','Feet shoulder width, lower until your hips want to curl, then drive.']],
+  hinge:[['Hip thrusts','Upper back on a bench, weight on your hips, pause at the top.'],['Single-leg Romanian deadlift','Per leg, one hand on a rail if you need it, flat back.']],
+  split:[['Reverse lunges','Step back, front foot flat, drive up through the heel. Reps are per leg.'],['Dumbbell step-ups','Knee-high box, whole foot on it. Reps are per leg.']],
+  crunch:[['Decline crunch with a plate','Plate on your chest, curl your ribs to your hips, slow down.']]
+ };
+ for(const [k,l] of Object.entries(ALTS))EX[k].alts=l.map(([name,cue])=>({name,cue}));
+ const nameOf=(id,e)=>{const x=EX[id];return x.alts?.[e?.alt]?.name||x.v?.[e?.k||0]?.name||x.name||'Run + walk'};
+
  /* ---------- boss fights ---------- the monthly tests as six bosses, one a day in the light week.
     A win is a new record. A miss costs nothing. test:true ones are kept in storage.tests, the rest with the goals. */
  const BOSSES=[
@@ -127,7 +142,7 @@ const EraAthlete=(()=>{
   const r=o(a)?a:{};
   if(!isDate(r.start))delete r.start;if(!isDate(r.end))delete r.end;
   for(const k of ['goals','results','log','path'])if(!o(r[k]))r[k]={};
-  if(!Array.isArray(r.climbs))r.climbs=[];
+  for(const k of ['climbs','tune','rounds'])if(!Array.isArray(r[k]))r[k]=[];
   return r;
  }
  const active=(a,d)=>!!a.start&&d>=a.start&&(!a.end||d<=a.end);
@@ -191,6 +206,12 @@ const EraAthlete=(()=>{
 
  /* ---------- climb log ---------- entries {d,g,s}: date, grade, sent. Grades run easiest to hardest and can be the gym's own names. */
  const V_GRADES=['VB','V0','V1','V2','V3','V4','V5','V6','V7','V8','V9','V10'];
+ // Color circuits, easiest to hardest, with the rough V range of each. They overlap on purpose and differ from gym to gym.
+ const COLORS=[['Yellow','V0'],['Red','V0 to V2'],['Green','V1 to V3'],['Purple','V2 to V4'],['Orange','V3 to V5'],['Black','V4 to V6'],['Blue','V5 to V7'],['Pink','V6 to V8'],['White','V8 to V10']];
+ const COLOR_GRADES=COLORS.map(x=>x[0]),usesColors=a=>grades(a).join()===COLOR_GRADES.join();
+ const gradeLabel=(a,g)=>{const c=usesColors(a)&&COLORS.find(x=>x[0]===g);return c?g+' ('+c[1]+')':g};
+ // A round: every problem of one grade that is up right now. up and done are counts, so a wall reset is two taps.
+ const round=a=>{const r=(a.rounds||[])[(a.rounds||[]).length-1];return r&&!r.end&&r.g&&r.up>0?r:null};
  const grades=a=>Array.isArray(a.grades)&&a.grades.length>1?a.grades:V_GRADES;
  const parseGrades=t=>[...new Set(String(t).split(/[,\n]/).map(x=>x.trim().slice(0,16)).filter(Boolean))].slice(0,20);
  function climbStats(a,today){
@@ -211,7 +232,8 @@ const EraAthlete=(()=>{
  function target(a,id,date,tests,lv){
   const ex=EX[id];if(!ex||!['load','reps','secs','mins','stage'].includes(ex.kind))return null;
   const need=PACE[ex.cls];lv=lv||levels(a,tests);
-  const st={k:0,r:ex.stages?0:ex.v[0].min,w:null,clean:0,miss:0};
+  const st={k:0,r:ex.stages?0:ex.v[0].min,w:null,clean:0,miss:0,alt:null};
+  const tunes=(a.tune||[]).filter(t=>t&&t.ex===id&&t.kind!=='rest'&&isDate(t.d)&&t.d<=date).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);let mainW=null,moved=null;
   const V=()=>ex.v[st.k];
   const down=()=>{
    st.clean=0;
@@ -226,13 +248,19 @@ const EraAthlete=(()=>{
    if(ex.stages){st.r=Math.min(ex.stages.length-1,st.r+1);return}
    if(st.r<V().max){st.r=Math.min(V().max,st.r+V().inc);return}
    const nx=ex.v[st.k+1];
-   if(nx&&gateOpen(nx.gate,lv)&&!(ex.kind==='load'&&nx.gate&&st.w==null)){st.k++;st.r=nx.min;if(ex.kind==='load')st.w=null;return}
+   if(nx&&st.alt==null&&gateOpen(nx.gate,lv)&&!(ex.kind==='load'&&nx.gate&&st.w==null)){st.k++;st.r=nx.min;if(ex.kind==='load')st.w=null;return}
    if(ex.kind==='load'){st.w=(st.w||0)+ex.wstep;st.r=V().min;return}
   };
   let prev=null,why='start';
+  // Changes from the twice-weekly review sit in the timeline like the logs do, so undoing one simply removes it.
+  const tuneTo=d=>{while(tunes.length&&tunes[0].d<=d){const t=tunes.shift();st.clean=0;st.miss=0;
+   if(t.kind==='add'&&st.w!=null){st.w+=t.add;st.r=V().min}else if(t.kind==='reps')st.r=Math.min(V().max,st.r+t.reps);
+   else if(t.kind==='alt'&&ex.alts?.[t.alt]){if(st.alt==null)mainW=st.w;st.alt=t.alt;st.w=null;st.r=V().min}
+   else if(t.kind==='main'&&st.alt!=null){st.alt=null;st.w=mainW;st.r=V().min}else continue;
+   moved=t.kind}};
   for(const [d,e] of entries(a,id,date)){
    if(prev&&dayGap(prev,d)>=14){down();why='break'}
-   prev=d;
+   tuneTo(d);prev=d;moved=null;
    if(!ex.stages&&e.k!=null&&ex.v[e.k]&&e.k!==st.k){st.k=e.k;st.r=Math.max(V().min,Math.min(V().max,e.t||V().min))}
    const done=(e.sets||[]).filter(s=>Number(s.r)>0),got=done.length?Math.min(...done.map(s=>Number(s.r))):0;
    if(ex.kind==='load'){const ws=done.map(s=>Number(s.w)).filter(n=>Number.isFinite(n)&&n>=0);if(ws.length)st.w=Math.min(...ws)}
@@ -245,12 +273,13 @@ const EraAthlete=(()=>{
    if(st.clean>=need){up();why='up'}
   }
   if(prev){const gap=dayGap(prev,date);if(gap>=14){down();if(gap>=28)down();why='break'}}
+  tuneTo(date);if(moved)why='t-'+moved;
   if(!prev&&id==='edge'){ // a real hang result sets the starting point, never higher than the full-hang version
    const g=lv.grip;if(g?.tested&&g.best>=6){st.k=2;st.r=6}else if(g?.tested&&g.best>=3){st.k=1;st.r=10}
   }
   if(!prev&&id==='assisted'){const b=lv.back;if(b?.tested&&b.best>=1){st.k=1}}
   if(!ex.stages){const nx=ex.v[st.k+1];if(nx&&nx.gate&&!gateOpen(nx.gate,lv)&&st.r>=V().max)waiting={name:nx.name,gate:gateText(nx.gate)}}
-  return {k:st.k,r:st.r,w:st.w,clean:st.clean,need,why,first:!prev,waiting,name:ex.stages?'Run + walk':V().name};
+  return {k:st.k,r:st.r,w:st.w,clean:st.clean,need,why,alt:st.alt,first:!prev,waiting,name:ex.stages?'Run + walk':nameOf(id,st)};
  }
  function setsFor(ex,week){
   const n=ex.sets||1;if(n===1)return 1;
@@ -259,7 +288,7 @@ const EraAthlete=(()=>{
   if(week===2&&ex.cls!=='big')return Math.min(2,n);
   return n;
  }
- const WHY={start:'Your starting point. Easy is right for the first one.',hold:'Same as last time. Get this one clean, then it goes up.',ease:'A small step back after two tough ones.',pain:'Eased back because something hurt. Skip it if it still does, and get it looked at if it does not settle.',break:'A little lighter after your time off.',light:'Light week: same level, fewer sets.',up:'Up a small step. You earned it.',clean:'Clean last time. Same again before it goes up.'};
+ const WHY={start:'Your starting point. Easy is right for the first one.',hold:'Same as last time. Get this one clean, then it goes up.',ease:'A small step back after two tough ones.',pain:'Eased back because something hurt. Skip it if it still does, and get it looked at if it does not settle.',break:'A little lighter after your time off.',light:'Light week: same level, fewer sets.',up:'Up a small step. You earned it.',clean:'Clean last time. Same again before it goes up.','t-add':'A little heavier, from your last review.','t-reps':'A couple more reps, from your last review.','t-alt':'A new angle for four weeks, from your last review.','t-main':'Back to the main lift. See what the four weeks did.'};
  function dose(ex,t,n){
   if(ex.stages)return ex.stages[t.r][0];
   if(ex.kind==='mins')return t.r+' min';
@@ -273,6 +302,7 @@ const EraAthlete=(()=>{
   const c=code(date),W=WEEK[c],week=weekNo(a,date),light=isLight(week),rec=a.log[date]||{},lv=levels(a,tests);
   const short=rec.short===true,choice=W.choices?(W.choices[rec.choice]?rec.choice:'climb'):null;
   if(W.rest)return {date,code:c,week,light,rest:true,title:W.title,type:W.type,why:W.why,minutes:0,items:[],total:1,count:rec.rest?1:0,done:rec.rest===true};
+  const off=(a.tune||[]).filter(t=>t?.kind==='rest'&&t.d<=date&&date<=t.until).map(t=>t.ex),keep=x=>!off.includes(x);
   let ids=choice&&choice!=='climb'?['warm',choice,'cool']:(short?W.list.filter(x=>W.core.includes(x)):W.list.slice());
   // Checks: week 1 finds the starting point, then every fourth week. Never on a short day.
   if(testWeek(week)&&!short){
@@ -283,19 +313,23 @@ const EraAthlete=(()=>{
    if(c==='Fri'&&light)ids.splice(1,0,'tJump');
    if(c==='Sat'&&light&&ids.includes('edge'))ids.splice(ids.indexOf('edge'),1,'tHang');
   }
-  const items=ids.map(id=>{
+  const resting=ids.filter(x=>!keep(x)).map(x=>nameOf(x));
+  if(!keep('edge'))ids=ids.filter(x=>x!=='tEdge');if(!keep('assisted'))ids=ids.filter(x=>x!=='tPull');
+  const items=ids.filter(keep).map(id=>{
    const ex=EX[id],e=rec.ex?.[id],it={id,ex,kind:ex.kind,entry:e,cue:ex.cue,home:ex.home};
    if(ex.kind==='task'){it.name=ex.name;it.dose=(short?6:ex.min)+' min';it.done=e?.on===true;return it}
    if(ex.kind==='test'){const B=BOSS[ex.boss];it.name=ex.name;it.boss=light?boss(a,ex.boss,date,tests):null;it.bossKey=ex.boss;it.cue=B.how+(ex.boss==='grip'&&week===1?' Ease your weight on with your feet first. Lift them only if that feels easy, and stop at 10 seconds. Feet stayed down? Enter 0.':'');
     it.dose=ex.boss==='engine'?(light?'Your best steady mile':'Easy effort the first time, write down the clock'):'Up to 3 tries, 3 min rest';it.done=e?.on===true;return it}
    const t=target(a,id,date,tests,lv),n=ex.kind==='mins'||ex.kind==='stage'?1:short?Math.min(2,setsFor(ex,week)):setsFor(ex,week),half=short&&ex.kind==='mins';
+   if(ex.alts?.[t.alt]){it.cue=ex.alts[t.alt].cue;it.home=null}
+   if(id==='boulder'&&a.mix&&grades(a).includes(a.mix.main))it.mix=a.mix;
    if(half){t.r=Math.max(10,Math.round(t.r/10)*5);it.half=true}
-   Object.assign(it,{t,n,name:t.name,dose:dose(ex,t,n),why:light&&!t.first?WHY.light:WHY[t.why]});
+   Object.assign(it,{t,n,name:t.name,dose:dose(ex,t,n),why:light&&!t.first&&!t.why.startsWith('t-')?WHY.light:WHY[t.why]});
    it.done=ex.kind==='mins'||ex.kind==='stage'?e?.on===true:(e?.sets||[]).filter(s=>s&&Number(s.r)>0).length>=n;
    return it;
   });
   const count=items.filter(x=>x.done).length;
-  return {date,code:c,week,light,rest:false,short,choice,choices:W.choices,title:choice&&choice!=='climb'?EX[choice].name:W.title,type:W.type,why:W.why,minutes:short?25:W.minutes,items,count,total:items.length,done:rec.done===true||count===items.length};
+  return {date,code:c,week,light,rest:false,short,choice,choices:W.choices,title:choice&&choice!=='climb'?EX[choice].name:W.title,type:W.type,why:W.why,minutes:short?25:W.minutes,resting,items,count,total:items.length,done:rec.done===true||count===items.length};
  }
 
  /* ---------- Daily Grind on plan days: same items and checks, sized to the week ---------- */
@@ -390,6 +424,6 @@ const EraAthlete=(()=>{
   });
   return {level:reached,rows};
  }
- return {BOSSES,BOSS,boss,showBoss,V_GRADES,grades,parseGrades,climbStats,AREAS,AREA,EX,WEEK,LATER,SPORTS,PACE,WHY,iso,addDays,mondayOf,code,isDate,normalize,active,weekNo,isLight,goalOf,results,level,levels,gateOpen,gateText,show,parse,clock,target,setsFor,dose,day,grindDetail,pullDays,week,awards,climbSessions,sport};
+ return {COLORS,COLOR_GRADES,usesColors,gradeLabel,round,ALTS,nameOf,BOSSES,BOSS,boss,showBoss,V_GRADES,grades,parseGrades,climbStats,AREAS,AREA,EX,WEEK,LATER,SPORTS,PACE,WHY,iso,addDays,mondayOf,code,isDate,normalize,active,weekNo,isLight,goalOf,results,level,levels,gateOpen,gateText,show,parse,clock,target,setsFor,dose,day,grindDetail,pullDays,week,awards,climbSessions,sport};
 })();
 if(typeof module!=='undefined')module.exports=EraAthlete;
