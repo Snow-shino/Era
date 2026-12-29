@@ -42,7 +42,7 @@
   make('div',{class:'eyebrow',text:'DAILY GRIND · NON-NEGOTIABLE'},t);
   make('h2',{id:'grindTitle',text:'Morning activation'},t);
   make('span',{class:'pill'+(count===items.length?' grindDone':''),text:count===items.length?'Done ✓':count+'/'+items.length},head);
-  make('p',{class:'fine',text:'First thing after waking up, Mon–Sat.'+(items.some(x=>x.pullup)?' Pull-up progression today.':' No pull-up progression today ('+GRIND_PULLUP_DAYS.join(', ')+').')},card);
+  make('p',{class:'fine',text:'First thing after waking up, Mon–Sat.'+(items.some(x=>x.pullup)?' Pull-up progression today.':' No pull-up progression today ('+grindPullupDays(date).join(', ')+').')},card);
   const bar=make('div',{class:'bar'},card);const fill=make('div',{},bar);fill.style.width=Math.round(count/items.length*100)+'%';
   const complete=count===items.length;
   if(complete&&openDate!==date){const show=make('button',{class:'btn small',type:'button',text:'Show checklist','aria-expanded':'false'},card);show.onclick=()=>{openDate=date;renderGrind()};return}
@@ -52,8 +52,7 @@
    const row=make('div',{class:'grindRow'+(done[item.key]?' isDone':'')},card);
    const copy=make('div',{class:'grindCopy'},row);
    make('div',{class:'ex-title',text:item.name},copy);
-   const code=PLAN[(new Date(date+'T12:00:00').getDay()+6)%7].d;
-   make('div',{class:'hint',text:item.dayDetail?.[code]||item.detail},copy);
+    make('div',{class:'hint',text:grindDetail(item,date)},copy);
    if(item.seconds){
     const prev=lastHang(date);
     const lab=make('label',{class:'grindSec'},copy);
