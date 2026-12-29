@@ -280,7 +280,7 @@
   }
   climbBox(pc,t);
   roundBox(pc,a,t,cs);
-  const gd=make('details',{class:'athEx'},pc);make('summary',{text:'My gym uses its own grades'},gd);make('p',{class:'athHint',text:'Type them from easiest to hardest, with commas between. Leave it empty for V grades. Old entries stay saved.'},gd);
+  const gd=make('details',{class:'athEx'},pc);make('summary',{text:'My gym uses colors or its own grades'},gd);make('p',{class:'athHint',text:'Type them from easiest to hardest, with commas between. Leave it empty for V grades. Old entries stay saved.'},gd);
   if(!E.usesColors(a)){make('button',{class:'btn small main',type:'button',text:'Use color circuits'},gd).onclick=()=>{a.grades=E.COLOR_GRADES.slice();changed()};make('p',{class:'athHint',text:E.COLORS.map(x=>x[0]+' '+x[1]).join(', ')+'. The ranges are rough and overlap, so check the chart at your gym.'},gd)}
   const gr=make('div',{class:'athLog'},gd),gi=make('input',{type:'text','aria-label':'Grades, easiest to hardest',placeholder:'easy, medium, hard'},gr);gi.style.maxWidth='none';gi.style.flex='1 1 200px';gi.value=Array.isArray(a.grades)?a.grades.join(', '):'';
   make('button',{class:'btn small',type:'button',text:'Save grades'},gr).onclick=()=>{const g=E.parseGrades(gi.value);if(g.length===1){alert('Add at least two grades, or leave it empty.');return}if(g.length)a.grades=g;else delete a.grades;changed()};

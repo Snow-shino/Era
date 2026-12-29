@@ -9,7 +9,8 @@
 .coachChange{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:1px solid var(--stroke);background:var(--panel2);border-radius:12px;padding:11px 12px;margin:8px 0}
 .coachChange strong{font-size:14.5px;line-height:1.3}
 .coachChange p{margin:4px 0 0}
-.coachChange .btn{flex:none}
+.coachChange>div{flex:1 1 0;min-width:0}
+.coachChange .btn{flex:0 0 auto;width:auto}
 .coachChange.off strong{text-decoration:line-through;color:var(--muted)}
 .coachFocus{border:1px solid var(--orange);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}
 .coachCopy{border-top:1px solid var(--stroke);margin-top:12px;padding-top:10px}
