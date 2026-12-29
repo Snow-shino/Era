@@ -1,4 +1,5 @@
-/* The web schedule stays on this device. Calendar access belongs to Android. */
+/* The web schedule stays on this device. Calendar access belongs to Android.
+   Two kinds of row: your own (added here or imported, kept in era.schedule.v1) and the training plan's, which schedule-plan.js works out live. */
 (()=>{
  const root=document.getElementById('scheduleView'),key='era.schedule.v1';
  const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
@@ -18,8 +19,9 @@
  }
  const rows=d=>{
   const day=state.days[stamp(d)]||{};
-  return state.routines.filter(r=>r.days&(1<<weekday(d))).concat(day.extra||[])
-   .filter(r=>!day.hidden?.includes(r.id)).map(r=>({...r,...day.edit?.[r.id],done:day.done?.includes(r.id)}))
+  return state.routines.filter(r=>r.days&(1<<weekday(d))).concat(day.extra||[]).map(r=>({...r,done:!!day.done?.includes(r.id)}))
+   .concat(window.eraPlanRows?.(stamp(d))||[])
+   .filter(r=>!day.hidden?.includes(r.id)).map(r=>({...r,...day.edit?.[r.id]}))
    .sort((a,b)=>a.start-b.start);
  };
  function el(parent,tag,cls='',str=''){
@@ -30,11 +32,37 @@
  }
  function pick(d){date=d;render()}
  function mark(r){
+  if(r.plan){window.eraPlanTick(r,stamp(date));return}
   const done=new Set(state.days[stamp(date)]?.done||[]);
   if(done.has(r.id))done.delete(r.id);else done.add(r.id);
   updateDay({done:[...done]})
  }
+ // Times of the plan's rows. An empty list of rows to hide means everything shows.
+ function planTimes(){
+  const S=EraSchedule,t=S.times(storage.planTimes),dialog=el(root,'dialog'),form=el(dialog,'form');
+  el(form,'h2','','Training plan on your schedule');el(form,'small','','Titles and lengths follow the plan. Set the times that suit you.');
+  const box=el(form,'div','sch-times'),inputs={};
+  for(const [k,n] of [['morning','Morning activation'],['weekday','Training, Monday to Friday'],['weekend','Weekend training or rest'],['evening','Evening log']]){const l=el(box,'label','',n),i=el(l,'input');i.type='time';i.required=true;i.value=hm(t[k]);inputs[k]=i}
+  const shows={};for(const [k,n] of Object.entries(S.NAMES)){const l=el(form,'label','sch-tick'),i=el(l,'input');i.type='checkbox';i.checked=!t.off.includes(k);el(l,'span','','Show '+n.toLowerCase());shows[k]=i}
+  const actions=el(form,'div','sch-line');btn(actions,'sch-btn','Cancel',()=>dialog.close());el(actions,'button','sch-main','Save').type='submit';
+  form.onsubmit=e=>{e.preventDefault();const next={off:Object.keys(shows).filter(k=>!shows[k].checked)};for(const k in inputs)next[k]=Math.round(inputs[k].valueAsNumber/60000);storage.planTimes=next;window.save();dialog.close();render()};
+  dialog.onclose=()=>dialog.remove();dialog.showModal();
+ }
+ // A plan row can move or be skipped for one day. What is in it changes on the Training page.
+ function planEditor(r){
+  const id=stamp(date),day=state.days[id]||{},dialog=el(root,'dialog'),form=el(dialog,'form');
+  el(form,'h2','',r.title);el(form,'small','',r.note||'');
+  const l=el(form,'label','','Start on this day'),i=el(l,'input');i.type='time';i.required=true;i.value=hm(r.start);l.style.display='block';l.style.marginTop='14px';
+  btn(form,'sch-btn sch-wide','Open in Training',()=>{dialog.close();window.eraPlanOpen(r,id)});
+  btn(form,'sch-btn sch-wide','Change the time for every day',()=>{dialog.close();planTimes()});
+  const actions=el(form,'div','sch-line');
+  btn(actions,'sch-btn','Skip this day',()=>{dialog.close();updateDay({hidden:[...day.hidden||[],r.id]})});
+  el(actions,'button','sch-main','Save').type='submit';
+  form.onsubmit=e=>{e.preventDefault();const start=Math.round(i.valueAsNumber/60000);dialog.close();if(start!==r.start)updateDay({edit:{...day.edit,[r.id]:{start}}})};
+  dialog.onclose=()=>dialog.remove();dialog.showModal();
+ }
  function editor(r){
+  if(r?.plan){planEditor(r);return}
   const day=state.days[stamp(date)]||{},dialog=el(root,'dialog'),form=el(dialog,'form');
   el(form,'h2','',r?'Edit this day':'Add task');
   el(form,'small','',date.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}));
@@ -79,7 +107,7 @@
   const now=new Date(),today=stamp(now),selectedDate=stamp(date),isToday=selectedDate===today;
   const items=rows(date),day=state.days[selectedDate]||{},done=items.filter(r=>r.done).length;
   const minute=now.getHours()*60+now.getMinutes();
-  const next=items.find(r=>!r.done&&(!isToday||r.start+r.duration>minute));
+  const next=items.find(r=>!r.done&&(!isToday||r.start+r.duration>minute||r.rest));
   root.replaceChildren();
   const header=el(root,'div','sch-line');
   el(header,'div','sch-head',date.toLocaleDateString(undefined,{month:'long',year:'numeric'}));
@@ -104,8 +132,8 @@
    const ring=el(line,'div','sch-ring');ring.style.setProperty('--pct',done/items.length*100+'%');el(ring,'b','',done+'/'+items.length);ring.setAttribute('aria-label',done+' completed out of '+items.length);
   }
   if(next){
-   el(copy,'small','',clock(next.start)+' – '+clock(next.start+next.duration));
-   btn(hero,'sch-main','✓  Mark complete',()=>mark(next))
+   el(copy,'small','',clock(next.start)+(next.duration?' – '+clock(next.start+next.duration):'')+(next.plan&&next.note?' · '+next.note:''));
+   btn(hero,'sch-main',next.plan?window.eraPlanTickLabel(next):'✓  Mark complete',()=>mark(next))
   }else if(empty){
    el(copy,'small','','Choose your saved Era weekly plan to load your routines on this device.');
    btn(hero,'sch-main','Import weekly plan',importPlan)
@@ -122,15 +150,16 @@
    const box=el(row,'div','sch-task');
    box.style.setProperty('--tone',r.done?'var(--green)':r===next?'var(--orange)':r.fixed?'#829aca':'var(--stroke)');
    const title=btn(box,'sch-copy',r.title,()=>editor(r),'Edit '+r.title);
-   el(title,'small','',r.duration+' min'+(r.fixed?' · Fixed':'')+(r===next&&active?' · Now':''));
+   el(title,'small','',(r.plan?r.note:r.duration+' min')+(r.fixed?' · Fixed':'')+(r===next&&active?' · Now':''));
    const check=btn(box,'sch-check',r.done?'✓':'○',()=>mark(r),(r.done?'Undo ':'Complete ')+r.title);
    check.setAttribute('aria-pressed',!!r.done)
   }
   const tools=el(root,'div','sch-line');tools.style.marginTop='18px';
+  if(window.eraPlanRows)btn(tools,'sch-btn','Plan times',planTimes);
   if(!empty)btn(tools,'sch-btn','Import plan',importPlan);
   if(day.hidden?.length)btn(tools,'sch-btn','Restore skipped',()=>updateDay({hidden:[]}));
  }
- window.renderSchedule=render;
+ window.renderSchedule=()=>{if(!root.querySelector('dialog'))render()};
  if(location.hash==='#schedule')switchTab('schedule');
  window.addEventListener('hashchange',()=>{if(location.hash==='#schedule')switchTab('schedule')});
  setInterval(()=>{

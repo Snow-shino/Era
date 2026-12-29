@@ -11,9 +11,9 @@ import java.time.*;
 public final class Reminders extends BroadcastReceiver {
     private static final String RING="com.era.today.REMIND",CHANNEL="era_reminders";
     enum Kind {
-        MORNING("Morning activation","Tick it off in Era as you go.",420,63),
-        WORKOUT("Time for your workout","Today's session is ready in Era. Short on time? The 25-minute version counts.",1080,63),
-        EVENING("Log your day","Add your steps, water, food and creatine before bed.",1260,127);
+        MORNING("Morning activation","Tick it off in Era as you go.",390,63),
+        WORKOUT("Time for your workout","Today's session is ready in Era. Short on time? The 25-minute version counts.",1020,63),
+        EVENING("Log your day","Add your steps, water, food and creatine before bed.",1230,127);
         final String title,text;final int minute,days;
         Kind(String title,String text,int minute,int days){this.title=title;this.text=text;this.minute=minute;this.days=days;}
     }
