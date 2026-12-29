@@ -19,3 +19,7 @@
 .athDots i{width:15px;height:15px;border-radius:50%;border:2px solid #59606e;box-sizing:border-box}
 .athDots i.on{background:var(--green);border-color:var(--green)}
 .athRound{margin-top:12px}
+.dayRow .done{min-width:76px;min-height:44px;flex:none}
+.lifeCard>.bar{margin:2px 0 8px}
+.lifeCard .logChips{margin:6px 0 4px}
+.lifeCard .logLabel{margin-top:16px}

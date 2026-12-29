@@ -11,7 +11,7 @@
  function snapshot(end){
   storage.athlete=E.normalize(storage.athlete);
   return {athlete:storage.athlete,tests:storage.tests||{},nutrition:storage.nutrition||{},weights:storage.weights||{},steps:storage.steps||{},sleep:storage.sleep||{},energy:storage.energy||{},custom:Array.isArray(storage.custom)?storage.custom:[],
-   goals:{water:waterGoalOz(end),waterTop:Math.max(80,window.eraWaterTop?.()||0),steps:stepGoalOn(end),protein:window.eraProteinTarget?.()||100},food:window.eraFood?.()||null,creatineSince:window.eraCreatineSince?.()||null,extra:window.eraCheckinExtra?.()||[],
+   goals:{water:waterGoalOz(end),waterTop:Math.max(80,window.eraWaterTop?.()||0),steps:stepGoalOn(end),protein:window.eraProteinTarget?.()||100},food:window.eraFood?.()||null,creatineSince:window.eraCreatineSince?.()||null,creatine:storage.habits?.creatine||{},extra:window.eraCheckinExtra?.()||[],
    grindFull:d=>{const it=grindItemsFor(d),done=storage.grind?.[d]?.done||{};return it.length>0&&it.every(i=>done[i.key]===true)}};
  }
  function refresh(){save();render();window.eraRenderPlan?.();renderNutrition();window.eraRenderGoals?.()}
@@ -87,7 +87,7 @@
   const h=make('div',{class:'heading'},card);make('h2',{id:'coachTitle',text:last?E.code(last.d)==='Wed'?'Wednesday review':'Sunday review':'Your coach review'},h);
   make('span',{class:'pill',text:c.off?'Paused':fresh?'New':'Next: '+E.code(C.nextSlot(new Date()))+' 6 PM'},h);
   const f=C.focusState(snapshot(t),c.focus,t);
-  if(f&&!f.over){const w=make('div',{class:'coachFocus'},card),r=make('div',{class:'athRow'},w);make('strong',{text:c.focus.key==='proteinHit'?'Hit your protein goal':'Log '+C.COUNT[c.focus.key].name.toLowerCase()},r);make('span',{class:'athHint',text:f.hit?'Done ✓':f.have+' of '+f.need+' days'},r);make('div',{},make('div',{class:'bar'},w)).style.width=Math.min(100,f.have/f.need*100)+'%'}
+  if(f&&!f.over){const w=make('div',{class:'coachFocus'},card),r=make('div',{class:'athRow'},w);make('strong',{text:c.focus.key==='proteinHit'?'Hit your protein goal':c.focus.key==='creatine'?'Take your creatine':'Log '+C.COUNT[c.focus.key].name.toLowerCase()},r);make('span',{class:'athHint',text:f.hit?'Done ✓':f.have+' of '+f.need+' days'},r);make('div',{},make('div',{class:'bar'},w)).style.width=Math.min(100,f.have/f.need*100)+'%'}
   if(!last)make('p',{class:'fine',text:'Every Wednesday and Sunday evening, or the next time you open Era after that, your logs get read and one or two things change. You see why each time, and every change has an undo.'},card);
   else if(fresh){make('p',{class:'fine',text:nice(last.d)},card);body(card,last);const b=make('button',{class:'btn main',type:'button',text:'Got it'},card);b.onclick=()=>{last.seen=true;save();renderCoach()}}
   else{const d=make('details',{},card);d.open=open;d.addEventListener('toggle',()=>{open=d.open});make('summary',{text:nice(last.d)+': '+(last.changes.filter(x=>!x.undone).length||'no')+' change'+(last.changes.filter(x=>!x.undone).length===1?'':'s')},d);body(d,last)}

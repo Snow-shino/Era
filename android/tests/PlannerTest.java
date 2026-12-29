@@ -40,6 +40,13 @@ public final class PlannerTest {
         List<Planner.Block> priority=Planner.plan(MON,Arrays.asList(new Planner.Routine("low","low",127,600,30,false,0,660),new Planner.Routine("high","high",127,600,45,false,2,660)),Collections.emptyList(),Collections.emptyMap(),0,1440,0);
         check(get(priority,"high").start==600,"high priority reserves slot first");
         check(get(priority,"low").unscheduled(),"latest finish enforced");
-        System.out.println("17 planner checks passed");
+        java.time.ZoneId la=java.time.ZoneId.of("America/New_York");
+        java.time.ZonedDateTime sat=java.time.LocalDate.of(2030,3,9).atTime(6,30).atZone(la);
+        check(ReminderTime.next(sat.minusMinutes(1),390,63).equals(sat),"reminder rings today");
+        check(ReminderTime.next(sat,390,63).toLocalDate().equals(java.time.LocalDate.of(2030,3,11)),"reminder skips Sunday");
+        check(ReminderTime.next(sat,390,127).toLocalTime().equals(java.time.LocalTime.of(6,30)),"clock change keeps the wall time");
+        check(ReminderTime.next(sat,390,32).toLocalDate().equals(java.time.LocalDate.of(2030,3,16)),"once a week waits a week");
+        try {ReminderTime.next(sat,390,0);throw new AssertionError("no days");} catch(IllegalArgumentException expected){}
+        System.out.println("22 planner checks passed");
     }
 }

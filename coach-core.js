@@ -34,6 +34,7 @@ const EraCoach=(()=>{
  const COUNT={
   water:{name:'Water',on:(x,d)=>waterOn(x,d)>0},protein:{name:'Protein',on:(x,d)=>proteinOn(x,d)>0},food:{name:'Calories',on:(x,d)=>kcalOn(x,d)>0},
   steps:{name:'Steps',on:(x,d)=>val(x.steps,d)!=null},weight:{name:'Weight',on:(x,d)=>val(x.weights,d)!=null},training:{name:'Your sets',on:trained},
+  creatine:{name:'Creatine',on:(x,d)=>!!x.creatine?.[d]},
   proteinHit:{name:'Protein goal',on:(x,d)=>proteinOn(x,d)>=x.goals.protein}
  };
  function focusState(x,f,today){
@@ -185,6 +186,9 @@ const EraCoach=(()=>{
   /* protein and steps */
   const busy=c.focus&&f&&!f.hit&&!f.over;
   if(!busy&&protein.length>=4&&avgP<x.goals.protein*.85&&free('focus','proteinHit',6)){const short=Math.round((x.goals.protein-avgP)/5)*5;add(4,{kind:'focus',key:'proteinHit',title:'Hit '+x.goals.protein+' g of protein on 4 of the next 7 days',why:'You average '+Math.round(avgP)+' g, about '+short+' g short. '+(short<=35?'One shake or a big yogurt closes that.':'A shake plus one bigger protein meal closes that.'),apply:{key:'proteinHit',need:4}})}
+  const took=full.filter(d=>x.creatine?.[d]).length;
+  if(!busy&&x.creatineSince&&gap(x.creatineSince,end)>=7&&took<5&&free('focus','creatine',10))add(4.5,{kind:'focus',key:'creatine',title:'Creatine on 6 of the next 7 days',why:'You took it on '+took+' of the last 7. Keep it next to something you already do every morning.',apply:{key:'creatine',need:6}});
+  if(x.creatineSince&&took>=6)good.push('Creatine on '+took+' of 7 days.');
   if(steps.length>=4&&free('steps',null,13)){
    const g=x.goals.steps;
    if(steps.filter(n=>n>=g).length>=4&&g<10000&&signs.length<2)add(6,{kind:'steps',key:'steps',title:'Step goal up to '+(g+500).toLocaleString('en-US'),why:'You hit '+g.toLocaleString('en-US')+' on '+steps.filter(n=>n>=g).length+' days.',apply:{to:g+500,was:g}});

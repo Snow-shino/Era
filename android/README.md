@@ -9,6 +9,9 @@ The existing Era website is unchanged. This optional Android package bundles its
 4. Long-press a blank area of your home screen, choose Widgets > Era, add the Today widget and drag its resize handles. It defaults to 4×5 where supported; Samsung and other launchers control the available grid. Expand to 4×6 if available. Compact layouts show fewer rows; tapping the header opens the full plan.
 5. Tap a routine checkbox in the widget to mark/undo that day's task. Calendar blocks are read-only. Brain dump opens a quick text capture dialog; use the Inbox to revisit or archive it. Reset day moves unfinished flexible tasks from now onward without changing completed tasks or fixed commitments; unscheduled tasks remain visible in the app.
 
+## Daily reminders
+Routines > Daily reminders has three: morning activation (7:00 AM, Monday to Saturday), workout (6:00 PM, Monday to Saturday) and evening log (9:00 PM, every day). All are off until you switch them on, and each time can be changed. Android asks for notification permission the first time. Tapping one opens the Era tab. They use inexact alarms, so they can ring a few minutes late when the phone is asleep, and they are set again after a restart, an update or a time zone change.
+
 ## Google Calendar
 Open Today > Connect calendar and grant the Android read-calendar permission. Era reads visible busy/tentative events from the Android Calendar Provider (including recurring occurrences); ensure Google Calendar account sync is enabled and the intended calendars are visible in the phone's calendar app. Other synced visible calendars are also included. No Google password, OAuth client, backend or calendar write permission is required. Free, declined and canceled events are ignored; all-day events are informational, not a full-day block. Refresh runs when Era opens, when the widget updates (Android may delay the nominal 30-minute interval), or manually via Refresh calendar. This is not a real-time or server-side integration. Revoking the permission clears the cached events during the next render/refresh.
 
@@ -32,6 +35,7 @@ No third-party runtime libraries. The Gradle asset sync copies the original web 
 - Check, undo, reset, restore usual times; reboot and ensure actions survive. Check that yesterday's widget action cannot change today's task.
 - Create an overlapping recurring Google Calendar event, a free event, a declined event and an all-day event. Sync the phone and refresh Era; verify only appropriate timed busy events block flexible slots. Revoke permission and verify no calendar entries remain.
 - Capture an inbox note; open Era, archive it. Test UI and data migration via an exported legacy backup and CSV export.
+- Turn each reminder on, set it two minutes ahead, lock the phone and check it rings and opens Era. Restart the phone and check it still rings. Deny the permission and check the switch stays off.
 - Test after midnight, timezone changes, and daylight-saving transition days.
 - Test on the actual Samsung launcher and at enlarged font size. Widget update timing and appearance vary by launcher.
 

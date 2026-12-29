@@ -24,15 +24,17 @@ public final class MainActivity extends Activity {
     private boolean resumed; private ScrollView currentScroll;
     private ValueCallback<android.net.Uri[]> filePicker;
     private byte[] pendingExport;
+    private Reminders.Kind pendingReminder;
     private static final int PICK_FILE=30, EXPORT_FILE=31, PROFILE_FILE=32;
     @Override public void onCreate(Bundle b) {
-        super.onCreate(b); store=new TodayStore(this);
+        super.onCreate(b); store=new TodayStore(this);Reminders.scheduleAll(this);
         show("Today"); route(getIntent()); checkUpdates(false);
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); route(i); }
     private void route(Intent i) {
         if(i!=null && "com.era.today.OPEN.DUMP".equals(i.getAction())) { show("Today"); dump(); }
         else if(i!=null && "com.era.today.OPEN.TODAY".equals(i.getAction())) show("Today");
+        else if(i!=null && "com.era.today.OPEN.ERA".equals(i.getAction())) show("Era");
     }
     @Override protected void onResume() { super.onResume(); resumed=true; refreshCalendar(); }
     @Override protected void onPause() { resumed=false; super.onPause(); }
@@ -269,9 +271,34 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] perms,int[] grants) {
         super.onRequestPermissionsResult(code,perms,grants); if(code==22) {show(page);refreshCalendar();}
+        else if(code==23) {
+            Reminders.Kind k=pendingReminder;pendingReminder=null;
+            if(k!=null&&Reminders.allowed(this)) Reminders.set(this,k,true,Reminders.minute(this,k));
+            else if(k!=null) Toast.makeText(this,"Notifications are off for Era. Turn them on in Android settings.",Toast.LENGTH_LONG).show();
+            redraw();
+        }
     }
     private void redraw(){int offset=currentScroll==null?0:currentScroll.getScrollY();show(page);if(currentScroll!=null){ScrollView scroll=currentScroll;scroll.post(()->scroll.scrollTo(0,offset));}}
     private void changed() { TodayWidget.updateAll(this); redraw(); }
+    private void setReminder(Reminders.Kind k,boolean on) {
+        if(!on||Reminders.allowed(this)) {Reminders.set(this,k,on,Reminders.minute(this,k));redraw();return;}
+        if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            pendingReminder=k;requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},23);return;
+        }
+        Toast.makeText(this,"Notifications are off for Era. Turn them on in Android settings.",Toast.LENGTH_LONG).show();redraw();
+    }
+    private void reminders() {
+        section("Daily reminders",null);LinearLayout box=card(content,12);
+        add(box,label("Off until you turn them on. They can ring a few minutes late when the phone is asleep.",13,MUTED),0);
+        for(Reminders.Kind k:Reminders.Kind.values()) {
+            boolean on=Reminders.on(this,k);int at=Reminders.minute(this,k);
+            LinearLayout row=horizontal(),copy=vertical();copy.addView(strong(k.title,15,TEXT));gap(copy,4);copy.addView(label(k.days==127?"Every day":"Monday to Saturday",12,MUTED));weighted(row,copy);
+            Button time=button(Planner.time(at),()->new TimePickerDialog(this,(v,h,m)->{Reminders.set(this,k,Reminders.on(this,k),h*60+m);redraw();},at/60,at%60,android.text.format.DateFormat.is24HourFormat(this)).show());
+            time.setContentDescription("Change time for "+k.title+", now "+Planner.time(at));row.addView(time);
+            Switch sw=new Switch(this);sw.setChecked(on);sw.setMinHeight(dp(48));sw.setPadding(dp(12),0,0,0);sw.setContentDescription(k.title+" reminder");sw.setOnCheckedChangeListener((v,checked)->setReminder(k,checked));row.addView(sw);
+            add(box,row,14);
+        }
+    }
     private void routines() {
         title("Routines");add(content,label("Build your week around what matters.",14,MUTED),8);
         split(content,primary("+ Add routine",()->editRoutine(null,null)),button("Import plan",this::importPicker),20);
@@ -287,6 +314,7 @@ public final class MainActivity extends Activity {
             r.add(new Planner.Routine(UUID.randomUUID().toString(),"Evening wind-down",127,1260,30,false));store.saveRoutines(r);changed();
           }),15);}
         for(Planner.Routine r:items){LinearLayout card=card(content,10);card.setBackground(tapBg(PANEL,16,LINE));LinearLayout row=horizontal();LinearLayout copy=vertical();copy.addView(strong(r.title,16,TEXT));gap(copy,6);copy.addView(label(Planner.time(r.preferred)+" · "+r.duration+"m · "+(r.fixed?"Fixed":r.priority==2?"High priority":r.priority==0?"Optional":"Flexible"),12,MUTED));weighted(row,copy);row.addView(strong("›",24,ORANGE));card.addView(row);card.setOnClickListener(v->editRoutine(r,null));}
+        reminders();
         add(content,button("Planner settings",this::settings),20);
     }
     private void importProfile(android.net.Uri uri) {
