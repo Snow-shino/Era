@@ -1,0 +1,92 @@
+/* Ghost Step is local to the optional Road presentation. Never style old workouts. */
+#road5:has(.gsCard){padding:0;overflow:hidden;border-top:1px solid var(--stroke)}
+.gsCard,.gsRibbon,.gsDisabled{--gs:#ff8848}
+.gsCard{color:var(--text);background:var(--panel);font-family:system-ui,sans-serif}
+.gsHero,.gsRibbon,.gsTease,.gsThumb{position:relative;isolation:isolate;overflow:hidden;background:#101721;color:#fff}
+.gsHero>svg,.gsScene>svg,.gsTease>svg,.gsThumb>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.gsHero:before,.gsRibbon:before,.gsTease:before{content:"";background:linear-gradient(90deg,#081220f5 0%,#0a1422bd 37%,#08142200 80%),linear-gradient(0deg,#0b1729a8,transparent 35%);position:absolute;inset:0;z-index:-1}
+.gsHero{padding:2px 14px 9px;min-height:124px}
+.gsTop,.gsTitleRow,.gsOpen,.gsNav,.gsSwitch,.gsMapItem,.gsDisabled,.gsKeys,.gsShapes,.gsJump{display:flex;align-items:center}
+.gsTop,.gsTitleRow,.gsOpen{justify-content:space-between;gap:8px}
+.gsCard button,.gsDisabled button,.gsJump button,.gsTease button,.gsLink{cursor:pointer;touch-action:manipulation;font-family:inherit;color:inherit;border:0;margin:0;background:transparent;text-align:left}
+.gsSwitch{gap:9px;padding:0 3px 0 0!important;font-size:13px;font-weight:750}
+.gsTrack{display:inline-block;width:34px;height:21px;border-radius:14px;background:var(--muted);padding:3px}
+.gsTrack:before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:#121922}
+.gsSwitch[aria-checked=true] .gsTrack{background:var(--gs)}
+.gsSwitch[aria-checked=true] .gsTrack:before{transform:translateX(13px)}
+.gsDisabled{justify-content:flex-end}
+.gsCard button.gsMapBtn{color:#fff;font-size:12px;font-weight:700;border-radius:16px;padding:6px 10px;box-shadow:0 0 0 1px #ffffff42 inset;background:#080e1bcc;min-height:32px}
+.gsArc,.gsHeading{font-weight:850;letter-spacing:-.045em;line-height:1.1}
+.gsArc{font-size:clamp(22px,6.8vw,31px);margin:4px 0;text-shadow:0 1px 5px #10121a;max-width:90%}
+.gsMeta,.gsMiniText,.gsCount{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:pre}
+.gsMeta{color:var(--gs);font-size:11px;letter-spacing:.025em;font-weight:700}
+.gsRoute{display:flex;gap:4px;margin-top:14px}
+.gsRoute i{flex:1;background:#ffffff42;height:3px;border-radius:3px}
+.gsRoute .here{background:var(--gs)}
+.gsRoute .before{background:#f1f5f9}
+.gsMap{padding:0 12px 8px}
+.gsCard .gsMapItem{width:100%;padding:8px 0;gap:12px;border-bottom:1px solid var(--stroke)}
+.gsMapItem .gsTag{font-size:14px}
+.gsMapItem .gsMeta,.gsMiniText{font-size:11px;color:var(--muted)}
+.gsMapItem .gsMeta{margin-left:auto}
+.gsMapItem[aria-current] .gsTag{color:var(--gs)}
+.gsThumb{width:61px;height:38px;flex:none;border-radius:8px}
+.gsThumb svg{width:115%;left:-10%}
+.gsTask{padding:12px 12px 0}
+.gsTitleRow .gsTitle{margin:0;font-size:clamp(17px,5vw,23px);font-weight:800;letter-spacing:-.038em;line-height:1.13}
+.gsTime,.gsTag,.gsDose{font-weight:750}
+.gsTime{font-size:13px;white-space:nowrap;color:var(--gs)}
+.gsPath{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:11px;align-items:stretch}
+.gsPath button.gsTile,.gsJump .gsMove,.gsCard .gsKey,.gsCard .gsPlay,.gsFace{background:var(--panel2);border-radius:12px;min-width:0;padding:6px 3px 9px;text-align:center;border:1px solid var(--stroke);line-height:1.25}
+.gsPath .gsTile .rfArt,.gsJump .gsMove .rfArt{background:none;margin:auto;padding:0;border-radius:0;color:inherit;width:44px}
+.gsPath .gsTile .rfArt path:first-child,.gsJump .gsMove .rfArt path:first-child{stroke:var(--gs,var(--orange))}
+.gsTiny{font-size:12px;color:var(--muted);margin:3px 0;font-weight:650}
+.gsDose{font-size:clamp(12px,3.4vw,15px);font-variant-numeric:tabular-nums}
+.gsPath .gsTile.gsNow,.gsJump .gsMove.gsNow{border-color:var(--gs,var(--orange));box-shadow:inset 0 0 0 .5px var(--gs,var(--orange));background:color-mix(in srgb,var(--gs,var(--orange)) 9%,var(--panel2))}
+.gsPath .gsNow .gsTiny{color:var(--gs)}
+.gsCue{margin:11px 0;font-size:13px;line-height:1.42;letter-spacing:-.015em}
+.gsCue .gsTag,.gsCue .gsHint{display:inline}
+.gsCue .gsTag{color:var(--gs,var(--orange));margin-right:7px}
+.gsHint{font-size:13px;line-height:1.4;color:var(--text)}
+.gsCard .gsOpen,.gsCard .gsPlay{background:var(--gs);color:#0a1520;width:100%;border-radius:11px;font-size:15px;padding:10px 14px;font-weight:800;min-height:47px}
+.gsCount{font-size:12px;font-weight:700}
+.gsCard>.rfStrip{margin:10px 12px}
+.gsCard>.rfStrip .rfSlot{background:var(--panel2);color:var(--text);padding:6px 0;border:1px solid var(--stroke);text-align:center;border-radius:9px;min-width:0}
+.gsCard>.rfStrip .rfSlot[aria-pressed=true]{border-color:var(--gs);box-shadow:none}
+.gsCard>.rfStrip .rfSymbol{color:var(--gs);line-height:20px;height:20px;font-size:17px}
+.gsLink{font-size:13px;font-weight:650;min-height:42px;line-height:1.4;padding:12px 2px;color:var(--muted)}
+.gsMemory,.gsOriginal,.gsAlt{padding:0 12px;border-top:1px solid var(--stroke)}
+.gsAlt{padding:0;margin:-2px 0 8px}
+.gsAlt[open],.gsOriginal[open],.gsMemory[open]{padding-bottom:10px}
+.gsAlt .gsLink,.gsMemory .gsLink{color:var(--text)}
+.gsOriginal .rfNav button.btn.main,.gsOriginal button.btn.main{background:var(--orange);color:#080e16}
+.gsOriginal button.btn{border:1px solid var(--stroke);padding:7px 10px;background:var(--panel2);border-radius:9px}
+.gsOriginal .rfWeek{padding:8px;border:1px solid var(--stroke);border-radius:8px}
+.gsShapes,.gsKeys{justify-content:center;gap:6px;margin-top:8px}
+.gsCard .gsKey,.gsCard .gsFace,.gsCard .gsPlay{padding:10px;text-align:center}
+.gsCard .gsFace,.gsCard .gsKey{min-height:44px;display:grid;place-items:center;font-size:20px;line-height:22px}
+.gsCard .gsKey{flex:1;color:var(--gs)}
+.gsIcon svg{display:block;width:22px;height:22px}
+.gsRibbon,.gsTease{border-radius:12px;min-height:68px;padding:12px}
+.gsRibbon~.gsCue{margin-top:8px}
+.gsHeading{font-size:20px;margin-top:5px}
+.gsJump{gap:5px;flex-wrap:wrap}
+.gsJump .gsMove{position:relative;padding:4px;min-height:44px;width:44px;border-radius:10px}
+.gsJump .gsMove .rfArt{width:32px}
+.gsTick{position:absolute;bottom:0;right:0;border-radius:50%;padding:1px 5px;font-size:12px;background:var(--green);color:#0a1814}
+.rfSession:has(.gsRibbon) .rfExercise{scroll-margin-top:10px}
+.gsCard button:focus-visible,.gsLink:focus-visible,.gsJump button:focus-visible,.gsSwitch:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media(max-width:355px){.gsPath{gap:4px}.gsCard .gsTask{padding:10px 8px 0}.gsCard>.rfStrip{margin:8px}.gsCard .gsMapItem{gap:7px}.gsTiny{font-size:11px}.gsHero{padding-inline:10px}.gsCard .gsFace{padding:7px}}
+@media(min-width:600px){.gsHero{min-height:152px;padding:8px 18px}.gsArc{margin:12px 0 8px}.gsRoute{margin-top:17px}.gsPath .gsTile .rfArt{width:54px}}
+.gsFoot{display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--stroke);padding:0 12px;gap:0 5px}
+.gsFoot .gsMemory{border:none;padding:0;flex:1}
+.gsFoot .gsMemory[open]{flex-basis:100%;padding-bottom:8px}
+.gsFoot .gsToken{display:inline-flex;gap:3px;vertical-align:middle;margin-left:7px;color:var(--gs)}
+.gsFoot .gsToken svg{width:13px;height:13px}
+.gsFoot .rfExtra{font-size:12px;color:var(--muted);padding:0;min-height:44px}
+.gsRest{display:flex;gap:12px;color:var(--gs);align-items:center;padding:8px 8px 0}
+.gsRest svg{height:38px;width:38px}
+@media(max-width:355px){.gsFoot .gsToken{display:none}}
+.gsRest{padding-bottom:9px}
+.gsTease{margin-bottom:9px}
+.gsCard .gsMiniText{white-space:normal}
