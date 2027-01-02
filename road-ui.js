@@ -148,10 +148,18 @@
  }
  // The interval display follows elapsed time, not timer ticks. It never auto-logs a run.
  let timer=null;
- function intervals(root,it,d){
+ function intervals(root,it,d,p){
+  const speed=window.EraGhostView?.enabled()&&d===now()&&p.target?.offsets&&p.items[0]?.done?p.target:null;
   const [jog,walk]=R.runSeconds[it.level],period=jog+walk,total=it.n*period;
   const row=make('div',{class:'rfTimer'},root),read=line(row,'','rfValue');
   const key=[d,it.level,it.n].join('/');
+  let pace;
+  if(speed&&(!it.entry?.count||timer?.key===key)){
+   pace=button(root,'Optional · Fast feet',()=>{
+    if(timer?.key!==key)timer={key,elapsed:0};
+    timer.quick=!timer.quick;draw();
+   });
+  }
   const go=button(row,'Start',()=>{
    if(timer?.key!==key||timer.elapsed>=total)timer={key,elapsed:0};
    if(timer.since){timer.elapsed+=(Date.now()-timer.since)/1000;delete timer.since}
@@ -163,6 +171,13 @@
    const t=timer?.key===key?timer:null,sec=Math.floor((t?.elapsed||0)+(t?.since?(Date.now()-t.since)/1000:0));
    const round=sec%period,moving=round<jog,left=(moving?jog:period)-round,done=sec>=total;
    read.textContent=done?'Walk 5 min':(moving?'Jog ':'Walk ')+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' · '+(1+Math.floor(sec/period))+'/'+it.n;
+   if(pace){
+    const on=!!t?.quick&&!done;tick(pace,on);pace.disabled=done;
+    pace.textContent=on?'Fast feet · on':'Optional · Fast feet';
+    const start=on?speed.offsets.find(s=>sec>=s&&sec<s+10):undefined;
+    row.dataset.quick=String(start!==undefined);
+    if(start!==undefined)read.textContent='Quick steps · '+(start+10-sec)+'s';
+   }
    if(t&&done){t.elapsed=total;delete t.since}
    go.textContent=done?'Again':t?.since?'Pause':sec?'Resume':'Start';
   }
@@ -171,7 +186,7 @@
  setInterval(()=>{if(!document.hidden)document.querySelector('.rfTimer')?.draw?.()},500);
  function session(host,p,climbBox){
   const d=p.date,r=A().road,rec=r.log?.[d]||{},preview=d>now();
-  const stop=()=>{if(confirm('Stop loading and switch to recovery? Logged work stays.')){record(d).pain=true;update()}};
+  const stop=()=>{if(confirm('Stop loading and switch to recovery? Logged work stays.')){timer=null;record(d).pain=true;update()}};
   const place=make('div',{class:'rfSession'},host);
   if(!p.outside){
   const nav=make('div',{class:'rfPager'},place);
@@ -197,7 +212,7 @@
   }
   if(!preview){
    const bar=make('div',{class:'rfActions'},place);
-   button(bar,'Sore or tired · rest',()=>{record(d).restInstead=true;update()});
+   if(!p.done)button(bar,'Sore or tired · rest',()=>{timer=null;record(d).restInstead=true;update()});
    button(bar,'Pain · stop',stop);
   }
   for(const it of p.items){
@@ -214,6 +229,11 @@
     line(block,goal+(next&&it.level>=it.cap?' · Hold this level':next?' · Next: '+next[0]+' '+next[1]+' × '+next[2]:' · Maintain control'),'athHint');
     if(stat.why&&stat.why!=='Repeat for control')line(block,stat.why,'athHint');
    }
+   if(p.target?.id===it.id&&window.EraGhostView?.enabled()&&d===now()){
+    const t=p.target,aim=make('div',{class:'gsAimRow'},block);
+    line(aim,t.name,'gsGoalName');line(aim,t.goal,'gsGoalValue');
+    line(block,t.tip,'gsHint');
+   }
    if(it.guard)line(block,it.guard,'rfGuard');
    if(['test','run','wall','route','slab','steep','spring'].includes(it.id))line(block,it.cue,'rfBrief');
    else {const how=details(block,'How to do it');line(how,it.cue,'rfBrief')}
@@ -224,7 +244,7 @@
    if(preview)continue;
    const edit=()=>{const q=record(d);return (q.ex??={})[it.id]??={}};
    const count=it.entry?.count||0;
-   if(it.id==='run')intervals(block,it,d);
+   if(it.id==='run')intervals(block,it,d,p);
    if(it.id==='pull'&&!it.strict)line(block,'Feet on a sturdy step or use an assisted machine. Keep at least two good reps in reserve.','athHint');
    if(it.track||it.metric){
     const field=make('label',{class:'rfInput'},block);field.append(it.track||it.metric);
@@ -305,11 +325,47 @@
   if(!R.trained(A().road.log?.[d])||p.done&&!record(d).done)return 'open';
   record(d).done=!p.done;return 'ok';
  }
+ // An incoming day link is a review, never permission for a URL to edit logs.
+ // Only today's active plan can change. Re-check the tab and date at the tap.
+ const restCard=make('section',{class:'panel',id:'restPreview',hidden:'','aria-live':'polite'});
+ $('physicalView').prepend(restCard);
+ function closeRest(){
+  if(location.hash.startsWith('#rest='))history.replaceState(null,'',location.pathname+location.search);
+  restCard.hidden=true;restCard.replaceChildren();
+ }
+ function reviewRest(){
+  restCard.hidden=true;restCard.replaceChildren();
+  if(!location.hash.startsWith('#rest='))return;
+  const hash=location.hash,d=hash.slice(6),s=R.restStatus(A(),d,now(),storage.tests);
+  switchTab('physical');restCard.hidden=false;
+  line(restCard,'ROAD TO 5  /  '+(s==='date'?'REST':label(d)),'eyebrow');
+  const title={date:'This link is not for today',inactive:'No active Road to 5 here',rest:'Already a rest day',complete:'Workout already finished',offer:'Rest today?'};
+  make('h2',{text:title[s]},restCard);
+  if(s==='inactive')line(restCard,'Open in the same browser as your active plan.','rfBrief');
+  if(s==='offer'){
+   const shown=A().road.start;
+   line(restCard,'Keep logged sets and XP. No make-up workout.','rfBrief');
+   button(restCard,'Rest today',()=>{
+    if(location.hash!==hash||d!==now()){reviewRest();return}
+    try{
+     if(!sharedLog.current())throw Error();
+    }catch{return alert('Another tab changed or storage is unavailable. Reload to check today before trying again.')}
+    if(A().road.start!==shown||R.restStatus(A(),d,now(),storage.tests)!=='offer'){reviewRest();return}
+    const log=A().road.log??={},prev=log[d];
+    log[d]={...prev,restInstead:true};
+    if(!save()){if(prev)log[d]=prev;else delete log[d];return}
+    timer=null;closeRest();show(d);window.renderSchedule?.();window.eraRenderGoals?.();window.eraRenderPot?.();renderNudges();
+   },'btn main');
+  }
+  button(restCard,s==='offer'?'Keep workout':'Close',closeRest);
+  restCard.scrollIntoView({block:'start'});
+ }
+ window.addEventListener('hashchange',reviewRest);
  window.eraFlight={setup,session,intro,finish};
  const base=render;render=function(){base.apply(this,arguments);setup()};
  const open=()=>{if(location.hash.startsWith('#road5')){expanded=true;switchTab('physical');setup();banner.scrollIntoView({block:'start'})}};
  let last=now();
  function rollover(){const t=now();if(t!==last&&!document.hidden){if(sel()===last||R.active(A(),t))to(t);last=t;render()}}
  window.addEventListener('hashchange',open);document.addEventListener('visibilitychange',rollover);
- setInterval(rollover,60000);render();open();
+ setInterval(rollover,60000);render();open();reviewRest();
 })();

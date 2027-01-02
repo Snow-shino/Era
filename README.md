@@ -11,6 +11,8 @@ Personal offline app: training, nutrition, boards, videos and studio planning.
 - Daily challenges, weekly quests, monthly fitness tests and a Daily Grind streak, all paying body XP.
 - Weight chart with a 7-day average and a projected estimate toward your goal.
 - Ready-made routines in the logger: the 7-day Climbing & Fitness plan and two boxing workouts.
+- Ghost Step: the switch in Training changes the view of Road to 5, not the workout log. Tap Target to see the standard for the current exercise. Optional tempo pulls and quick-step cues use recent completed, smooth sessions; no extra sets, minutes or XP. All exercise logging still uses Road to 5.
+- Rest-day handoff: open `#rest=YYYY-MM-DD` on the device with the active plan. Only the local current day is eligible. Opening the link never saves a choice. Tap **Rest today** to change the remaining session in Training and Schedule, or **Keep workout** to dismiss. Logged sets keep their XP. **Show planned day** reverses a chosen rest day; a pain hold is separate.
 - Comeback plan: six training days and one rest day for climbing, dry tooling, ice climbing and snowboarding, with a 25-minute version of any session. Every exercise sets its next step from what you log: up after clean sessions, back after misses, pain or a break. Every fourth week is light. Rules are in `athlete-core.js`.
 - Goals & levels: a body part stays at level 0 until you meet its goal, then moves up one small step at a time. Goals are editable. XP still counts the training you logged. Four sport paths and a list of moves that open later.
 - Boss fights: the monthly checks as six bosses, one a day in every fourth, light week. A new record wins, a miss costs nothing.
