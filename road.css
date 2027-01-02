@@ -1,0 +1,59 @@
+/* Flight School: use the active Era palette and large touch targets. */
+.flight,.rfSession{--signal:var(--orange);--dim:var(--panel2);overflow-wrap:anywhere}
+#road5{position:relative;border:1px solid var(--stroke);border-top:3px solid var(--orange);margin:0 0 14px;scroll-margin-top:12px}
+.rfHeader,.rfPager,.rfLead,.rfStart,.rfInput,.rfTimer,.rfWeek,.rfOpt,.rfNav,.rfActions,.rfMarks,.rfProgress,.rfSets{display:flex;gap:9px;align-items:center}
+.rfHeader,.rfStart,.rfInput,.rfTimer,.rfPager,.rfWeek{justify-content:space-between}
+.rfHeader h2{margin:6px 0;font-weight:850;font-size:clamp(23px,6.6vw,32px);letter-spacing:-.04em}
+.rfHeader .eyebrow,.rfNum,.rfValue{font-weight:800;color:var(--signal);font-variant-numeric:tabular-nums}
+.rfSub,.rfDate{font-size:12px;color:var(--muted)}
+.rfPeak{width:41%;color:var(--muted);flex:none}
+.rfPeak svg,.rfArt svg{width:100%;display:block}
+.rfMarks,.rfProgress{gap:5px;margin:10px 0}
+.rfMarks i,.rfProgress i{flex:1;height:6px;border-radius:5px;background:var(--stroke)}
+.rfMarks i{height:10px;transform:skew(-14deg)}
+.rfMarks i.hit,.rfProgress i.hit{background:var(--signal)}
+.rfMarks .rfValue{color:var(--text);margin:0 4px}
+.rfValue{font-size:14px}
+.rfNav,.rfActions,.rfSets,.rfStart,.rfInput,.rfTimer{flex-wrap:wrap;margin:10px 0 5px}
+.rfNav button:first-child,.rfSets button,.rfActions button{flex:1 1 auto}
+.rfMore{margin:10px 0 0;border:0;padding:0}
+.rfMore summary{color:var(--muted);font-size:13px;font-weight:650;padding:6px 0;cursor:pointer}
+.rfMore a{display:block;padding:7px 0;color:var(--text);font-size:14px}
+.rfBrief,.rfGuard,.rfPreview{font-size:14px;line-height:1.5;margin:9px 0}
+.rfGuard,.rfPreview{padding:8px 10px;background:var(--dim);border-radius:8px;font-size:13px}
+.rfGuard{border-left:2px solid var(--signal)}
+.rfPreview{text-align:center;color:var(--muted)}
+.rfMap{margin:10px 0;display:grid;gap:5px}
+.rfWeek{background:var(--dim);border:1px solid var(--stroke);border-radius:10px;padding:9px;font-size:14px;text-align:left;color:var(--text)}
+.rfWTitle{flex:1}
+.rfPager{text-align:center;margin:0 0 12px}
+.rfPager button{font-size:22px;min-width:42px}
+.flight button,.rfSession button{min-height:42px;white-space:normal}
+.rfSession button[aria-pressed=true],.rfWeek[aria-pressed=true]{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
+.rfSets button[aria-pressed=true]{background:var(--green);border-color:var(--green);box-shadow:none;color:#0b2018}
+.rfSession button:disabled{opacity:.52}
+.rfSession label,.flight label{font-size:13px}
+.rfStart input,.rfInput input{color:var(--text);background:var(--dim);border-radius:9px;border:1px solid var(--stroke);padding:9px 7px;min-width:0;max-width:100%;font-size:16px}
+.rfInput input{width:135px;flex:1 0 105px}
+.rfStart input{flex:1;width:134px;min-width:129px}
+.rfOpt{padding:8px 0;line-height:1.4}
+.rfOpt input{width:21px;height:21px;flex:none;accent-color:var(--signal)}
+.rfExercise{padding:16px 0;border-top:1px solid var(--stroke)}
+.rfArt{width:64px;flex:none;padding:4px;border-radius:15px;background:var(--dim);color:var(--text)}
+.rfLead{gap:14px}
+.rfTimer{border:1px solid var(--stroke);border-radius:12px;padding:6px 10px}
+.rfTimer .rfValue{font-size:16px;flex:1 1 auto}
+.rfSession .athHint{font-size:13px}
+.rfExercise .rfMore+.rfMore{margin-top:1px}
+.rfSession>.btn,.flight>.btn{margin:10px 5px 0 0}
+body:has(.rfSession) .eraFab,body:has(.rfStart) #athleteSetup{display:none}
+.rfExtra{display:block;color:var(--muted);font-size:13px;border:0;padding:6px 0;background:none}
+body:has(.rfSession) .workoutSessionPanel{scroll-margin-top:10px}
+@media(max-width:370px){.rfPeak{width:30%}.rfValue{font-size:12px}.rfActions,.rfNav,.rfSets{gap:5px}.rfSession .btn.small,.flight .btn.small{padding:7px}.rfArt{width:50px}}
+.rfStrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.rfSlot{border:1px solid var(--stroke);background:var(--dim);color:var(--text);border-radius:10px;padding:7px 0;font:inherit;text-align:center}
+.rfSlot[aria-pressed=true]{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
+.rfSlot .rfSymbol{font-size:20px;height:26px;line-height:26px;color:var(--signal);font-weight:800}
+.rfSlot .rfDow,.rfSlot .rfWord{font-size:11px}
+.rfSlot .rfDow{color:var(--muted)}
+.rfSlot .rfWord{font-weight:650}

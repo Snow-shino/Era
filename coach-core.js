@@ -30,7 +30,7 @@ const EraCoach=(()=>{
  const waterOn=(x,d)=>sum(x,d,'water')/29.5735295625,proteinOn=(x,d)=>sum(x,d,'protein'),kcalOn=(x,d)=>sum(x,d,'kcal');
  const val=(o,d)=>{const n=Number(o?.[d]);return n>0?n:null};
  const logged=(days,fn)=>days.map(fn).filter(n=>n!=null&&n>0);
- const trained=(x,d)=>{const r=x.athlete.log?.[d];return !!r&&(r.done===true||Object.values(r.ex||{}).some(e=>e&&(e.on===true||(e.sets||[]).some(Boolean))))};
+ const trained=(x,d)=>{if(E.road.trained(x.athlete.road?.log?.[d]))return true;const r=x.athlete.log?.[d];return !!r&&(r.done===true||Object.values(r.ex||{}).some(e=>e&&(e.on===true||(e.sets||[]).some(Boolean))))};
  const COUNT={
   water:{name:'Water',on:(x,d)=>waterOn(x,d)>0},protein:{name:'Protein',on:(x,d)=>proteinOn(x,d)>0},food:{name:'Calories',on:(x,d)=>kcalOn(x,d)>0},
   steps:{name:'Steps',on:(x,d)=>val(x.steps,d)!=null},weight:{name:'Weight',on:(x,d)=>val(x.weights,d)!=null},training:{name:'Your sets',on:trained},
@@ -100,7 +100,7 @@ const EraCoach=(()=>{
  /* ---------- the review ---------- end: the review's date. from: the first day a change applies. */
  function review(x,c,end,from){
   c=normalize(c);x.athlete=E.normalize(x.athlete);
-  const a=x.athlete,on=E.active(a,end),week=span(end,7),full=span(addDays(end,-1),7),good=[],notes=[],pick=[];
+  const a=x.athlete,flight=E.road.active(a,end),on=E.active(a,end)&&!flight,week=span(end,7),full=span(addDays(end,-1),7),good=[],notes=[],pick=[];
   const past=c.reviews.flatMap(r=>r.changes.map(h=>Object.assign({at:r.d},h)));
   // A change that was undone is left alone for twice as long.
   const free=(kind,key,days)=>!past.some(h=>h.kind===kind&&(key==null||h.key===key)&&gap(h.at,end)<(h.undone?days*2:days));
@@ -133,7 +133,10 @@ const EraCoach=(()=>{
 
   const signs=drained(x,end),light=on&&E.isLight(E.weekNo(a,from));
   if(signs.length>=2)notes.push('Recovery looks short: '+signs.join(', ')+'. Nothing gets harder this time. Sleep and food first.');
-  if(!on)notes.push('Your plan has not started yet. Tap Start in Physical and the training part of this review wakes up.');
+  if(flight){
+   const sessions=week.filter(d=>E.road.active(a,d)&&trained(x,d)).length;
+   notes.push('Road to 5: '+sessions+' training days logged this week. Smooth sets drive your next step. Rest if sore.');
+  }else if(!on)notes.push('Your plan has not started yet. Tap Start in Physical and the training part of this review wakes up.');
 
   /* pain on the same exercise twice in two weeks: give it a week off */
   if(on)for(const id of Object.keys(E.EX))if(pains(x,end,[id])>=2&&free('rest',id,14))add(0,{kind:'rest',key:id,title:E.nameOf(id,a)+' takes a week off',why:'It hurt twice in two weeks. If it still hurts after the break, get it looked at.',apply:{until:addDays(from,6)}});
@@ -221,13 +224,14 @@ const EraCoach=(()=>{
  /* ---------- check-in text ---------- built on the device, copied only on a tap. */
  function checkin(x,c,today){
   c=normalize(c);const a=x.athlete=E.normalize(x.athlete),week=span(today,7),out=[],sec=(k,name,on,lines)=>{lines=lines.filter(Boolean);if(lines.length)out.push({k,name,on,lines})};
-  const avg=(l,n=0)=>l.length?mean(l).toFixed(n):null,num=n=>Number(n).toLocaleString('en-US'),on=E.active(a,today);
+  const avg=(l,n=0)=>l.length?mean(l).toFixed(n):null,num=n=>Number(n).toLocaleString('en-US'),on=E.active(a,today)||E.road.active(a,today);
   const tr=[];
   if(on){
-   tr.push('Plan week '+E.weekNo(a,today)+(E.isLight(E.weekNo(a,today))?' (light)':''));
+   if(E.road.active(a,today))tr.push('Road to 5 · week '+E.day(a,today,x.tests).week);else tr.push('Plan week '+E.weekNo(a,today)+(E.isLight(E.weekNo(a,today))?' (light)':''));
    for(const d of week){
-    const p=E.day(a,d,x.tests);if(!p)continue;if(p.rest){if(p.done)tr.push('Sun: rested');continue}
+    const p=E.day(a,d,x.tests);if(!p)continue;if(p.rest){if(p.done)tr.push(p.code+': rested');continue}
     if(!trained(x,d))continue;
+    if(p.road){tr.push(p.code+' '+d.slice(5)+': '+p.items.filter(i=>i.entry?.count).map(i=>i.name+' '+i.entry.count+'/'+i.n+(i.entry.feel?' '+i.entry.feel:'')).join('; '));continue}
     const ex=p.items.filter(i=>i.entry&&i.kind!=='task'&&(i.entry.on||(i.entry.sets||[]).some(Boolean))).map(i=>{
      const e=i.entry,s=(e.sets||[]).filter(Boolean),feel=e.feel==='pain'?' (hurt)':e.feel==='tough'?' (tough)':'';
      if(i.kind==='test')return i.name+' '+E.showBoss(E.BOSS[i.bossKey],e.v);
@@ -237,7 +241,7 @@ const EraCoach=(()=>{
    }
   }
   const lv=E.levels(a,x.tests);tr.push('Bests: '+['back','grip','engine'].map(k=>E.AREA[k].name.toLowerCase()+' '+E.show(k,lv[k].best)+' (level '+lv[k].level+')').join(', '));
-  const gr=week.filter(d=>x.grindFull?.(d)).length;tr.push('Daily Grind finished on '+gr+' of '+week.filter(d=>code(d)!=='Sun').length+' mornings');
+  const gr=week.filter(d=>x.grindFull?.(d)).length;if(!E.road.active(a,today))tr.push('Daily Grind finished on '+gr+' of '+week.filter(d=>code(d)!=='Sun').length+' mornings');
   sec('training','Training',true,tr);
   const G=E.grades(a),cl=(a.climbs||[]).filter(k=>k?.d>=week[0]&&k.d<=today),r=E.round(a);
   sec('climbing','Climbing',true,[G.filter(g=>cl.some(k=>k.g===g)).map(g=>g+' '+cl.filter(k=>k.g===g&&k.s).length+' of '+cl.filter(k=>k.g===g).length+' sent').join(', '),r&&'Clearing '+r.g+': '+r.done+' of '+r.up]);

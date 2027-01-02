@@ -19,13 +19,14 @@ const EraPot=(()=>{
  }
  /* Was anything logged on the training side that day? The morning list alone is not the session. */
  function trained(s,d){
+  if(E.road.trained(s.athlete?.road?.log?.[d]))return true;
   const r=s.athlete?.log?.[d];
   if(r&&(r.done===true||Object.values(r.ex||{}).some(e=>e&&(e.on===true||e.v!=null||(e.sets||[]).some(Boolean)))))return true;
   if((s.athlete?.climbs||[]).some(c=>c?.d===d))return true;
   if((Array.isArray(s.custom)?s.custom:[]).some(c=>c?.date===d))return true;
   const o=s.sessions?.[d];return !!o&&(o.complete===true||Object.values(o.done||{}).some(Boolean));
  }
- const planned=(s,d)=>E.active(s.athlete,d)&&!E.WEEK[E.code(d)].rest;
+ const planned=(s,d)=>E.road.active(s.athlete,d)?!E.road.day(s.athlete,d,s.tests).rest:E.active(s.athlete,d)&&!E.WEEK[E.code(d)].rest;
  /* Days that are over, had a session planned, and have nothing logged. Worked out fresh each time, so a late log clears a miss. */
  function misses(p,s,today){
   p=normalize(p);const out=[];if(!p.on)return out;

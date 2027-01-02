@@ -48,8 +48,9 @@
  D.steps={name:'',xp:8,muscles:{p:['calves','glutes'],s:['quads','hamstrings']},check:stepsHit};
  const DAILY_BY_DAY={Mon:['grind','protein'],Tue:['grind','dyno'],Wed:['grind','session'],Thu:['grind','water'],Fri:['grind','session'],Sat:['grind','bonus'],Sun:['walk','protein']};
  // On the comeback plan the day's own session is the challenge, and on Sunday that is resting.
- const dailyKeys=d=>window.eraAthleteDay?.(d)?(codeOf(d)==='Sun'?['session','protein']:['grind','session']):DAILY_BY_DAY[codeOf(d)]||[];
- const dailyFor=d=>[...dailyKeys(d),'steps'].map(k=>{const c=D[k],key=k+':'+d;const done=c.manual?claimed(key):c.check(d);return {k,key,date:d,name:k==='steps'?'Hit '+stepGoalOn(d).toLocaleString()+' steps (log them tonight)':k==='session'&&codeOf(d)==='Sun'?'Take your rest day':c.name,xp:c.xp,manual:!!c.manual,done,muscles:c.muscles||dayMuscles(d)}});
+ const inFlight=d=>EraAthlete.road.active(storage.athlete,d);
+ const dailyKeys=d=>inFlight(d)?['session','protein']:window.eraAthleteDay?.(d)?(codeOf(d)==='Sun'?['session','protein']:['grind','session']):DAILY_BY_DAY[codeOf(d)]||[];
+ const dailyFor=d=>[...dailyKeys(d),'steps'].map(k=>{const c=D[k],key=k+':'+d;const done=c.manual?claimed(key):c.check(d);return {k,key,date:d,name:k==='steps'?'Hit '+stepGoalOn(d).toLocaleString()+' steps (log them tonight)':k==='session'&&(inFlight(d)?window.eraAthleteDay(d).rest:codeOf(d)==='Sun')?'Take your rest day':c.name,xp:c.xp,manual:!!c.manual,done,muscles:c.muscles||dayMuscles(d)}});
 
  /* ---------- weekly quests (Mon–Sun) ---------- */
  const weekDays=mon=>Array.from({length:7},(_,i)=>addDays(mon,i));
@@ -68,7 +69,7 @@
   const last=hangMax(weekDays(addDays(mon,-7))),target=last?last+5:35,best=hangMax(days);
   const hangDay=days.find(d=>(Number(storage.grind?.[d]?.hangSec)||0)>=target)||null;
   q.push({k:'hang',name:'Dead hang '+target+' sec'+(last?' (last week '+last+')':''),need:target,have:best,unit:' sec',xp:25,muscles:{p:['grip'],s:['back','shoulders']},doneOn:hangDay});
-  return q.map(x=>Object.assign(x,{key:x.k+':'+mon,done:!!x.doneOn&&x.doneOn<=upTo}));
+  return q.filter(x=>!days.some(inFlight)||!['hang','grind6'].includes(x.k)).map(x=>Object.assign(x,{key:x.k+':'+mon,done:!!x.doneOn&&x.doneOn<=upTo}));
  }
 
  /* ---------- monthly tests (one PR award per test per 4-week phase) ---------- */
@@ -117,7 +118,7 @@
   const awards=[];let run=0,prev=null;
   if(dates.length){
    for(let d=dates[0];d<=todayIso();d=addDays(d,1)){
-    if(codeOf(d)==='Sun')continue;
+    if(codeOf(d)==='Sun'||inFlight(d))continue;
     if(grindFull(d)){run++;const m=MILESTONES.find(x=>x[0]===run);if(m)awards.push({id:'streak:'+d,date:d,muscles:GRIND_M,base:m[1],label:run+'-day streak'})}
     else if(d<todayIso())run=0; // today still counts as "in progress"
    }
@@ -161,17 +162,17 @@
   card.replaceChildren();
   const head=make('div',{class:'heading'},card);
   make('h2',{id:'chTitle',text:'Challenges'},head);
-  make('span',{class:'pill streakPill'+(st.current?' hot':''),text:'🔥 Grind '+st.current},head);
+  if(!inFlight(d))make('span',{class:'pill streakPill'+(st.current?' hot':''),text:'🔥 Grind '+st.current},head);
   const sr=make('div',{class:'streakRow','aria-label':'Streaks'},card);
   for(const h of HABITS){const hs=habitStreak(h);make('span',{class:'pill streakPill'+(hs.current?' hot':''),title:hs.next?hs.next[0]-hs.current+' more days for +'+hs.next[1]+' XP':'',text:h.icon+' '+h.name+' '+hs.current},sr)}
-  if(st.next)make('p',{class:'fine',text:'Finish the Daily Grind '+(st.next[0]-st.current)+' more day'+(st.next[0]-st.current===1?'':'s')+' in a row for +'+st.next[1]+' XP. Sundays don’t break it. Steps, protein and water streaks pay XP at 3, 7, 14, 30, 60 and 100 days.'},card);
+  if(!inFlight(d)&&st.next)make('p',{class:'fine',text:'Finish the Daily Grind '+(st.next[0]-st.current)+' more day'+(st.next[0]-st.current===1?'':'s')+' in a row for +'+st.next[1]+' XP. Sundays don’t break it. Steps, protein and water streaks pay XP at 3, 7, 14, 30, 60 and 100 days.'},card);
   make('div',{class:'logLabel',text:'TODAY'},card);
   for(const c of daily)row(card,{name:c.name,done:c.done,xp:c.xp,muscles:c.muscles,manual:c.manual,onClaim:()=>{storage.challenges.claims[c.key]=!c.done;if(!storage.challenges.claims[c.key])delete storage.challenges.claims[c.key];save();refresh()}});
   make('div',{class:'logLabel',text:'THIS WEEK'},card);
   for(const q of weekly)row(card,{name:q.name,done:q.done,xp:q.xp,muscles:q.muscles,progress:q.have/q.need,detail:q.done?'Complete':Math.min(q.have,q.need)+' / '+q.need+(q.unit||'')});
   const wk=weekNo(),tested=Object.values(storage.tests).some(v=>v&&Object.keys(v).length);
   const ap=storage.athlete&&EraAthlete.normalize(storage.athlete),bossDay=ap&&EraAthlete.active(ap,todayIso())?EraAthlete.boss(ap,'plank',todayIso(),storage.tests):null;
-  const tb=make('div',{class:'testPrompt'},card);
+  const tb=make('div',{class:'testPrompt'},card);tb.hidden=inFlight(d);
   make('strong',{text:(bossDay?bossDay.open:wk%4===0)?'Test week: set your monthly records':'Monthly tests'},tb);
   make('span',{class:'fine',text:(tested?'New personal records earn +40 XP once per 4-week phase.':'Log a baseline for +15 XP each, then beat it every 4 weeks for +40.')+(bossDay?bossDay.open?' The boss fights this week count here too.':' Boss week starts '+new Date(bossDay.wakes+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+', and those results count here too.':' Next test week: week '+Math.ceil(wk/4)*4+'.')},tb);
   const go=make('button',{class:'btn small',type:'button',text:'Open tests'},tb);go.onclick=()=>{switchTab('body');setTimeout(()=>$('testCard')?.scrollIntoView({behavior:'smooth',block:'start'}),60)};
@@ -187,6 +188,7 @@
  let testKey='hang';
  function renderTests(){
   testCard.replaceChildren();
+  if(inFlight(todayIso())){make('p',{text:'Road to 5 · follow the checkpoints in Training. No extra max tests.'},testCard);return}
   const head=make('div',{class:'heading'},testCard);make('h2',{id:'testTitle',text:'Fitness tests'},head);
   const plan=storage.athlete&&EraAthlete.active(EraAthlete.normalize(storage.athlete),todayIso());
   if(!plan)make('span',{class:'pill',text:'Week '+weekNo()+' of 16'},head);

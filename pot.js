@@ -22,7 +22,7 @@
    const k=make('div',{class:'potKey'},card);make('span',{class:'pretend',text:'Pretend '+usd(x.pot)},k);if(x.real)make('span',{class:'real',text:'Really saved '+usd(x.real)},k);make('span',{text:'Goal '+usd(x.target)+(x.name?', '+x.name:'')},k);
   }else make('p',{class:'athNote',text:'Its savings goal is gone. Tap Change to pick another.'},card);
   make('p',{class:'potLead',text:x.days.length?count(x.days.length)+(x.over?'.':' so far.'):x.before?'Nothing counts before '+nice(p.start)+'.':x.over?'No misses at all.':'No misses so far.'},card);
-  if(!x.over&&!x.before&&!E.active(storage.athlete,t))make('p',{class:'athNote',text:'Your training plan isn’t running, so nothing counts right now.'},card);
+  if(!x.over&&!x.before&&!E.road.active(storage.athlete,t)&&!E.active(storage.athlete,t))make('p',{class:'athNote',text:'Your training plan isn’t running, so nothing counts right now.'},card);
   if(x.today){
    const r=make('div',{class:'dayRow'},card);make('span',{text:x.today==='done'?'Today’s workout is logged ✓':x.today==='off'?'Today doesn’t count. Rest up.':'Today isn’t logged yet. The 25-minute version counts.'},r);
    if(x.today==='open')btn(r,'I’m hurt or sick',()=>{p.off[t]='hurt';done()});if(x.today==='off')btn(r,'Undo',()=>{delete p.off[t];done()});

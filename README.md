@@ -24,6 +24,16 @@ Personal offline app: training, nutrition, boards, videos and studio planning.
 - Exercise search uses free-exercise-db (public domain). Muscle mapping and audit notes are in [docs/exercise-data.md](docs/exercise-data.md).
 - All data stays on the device. Use Settings → Export backup.
 
+## Road to 5 · climbing block
+In Physical → Training, open **Road to 5**, choose Day 1 and tap **Start plan**.
+The optional link fragment `#road5=YYYY-MM-DD` preselects a local date without activating anything. Pick a Saturday for Sat/Tue morning run-walks, Mon/Fri strength, Wed wall practice and Sun/Thu recovery. The 13-week strip is relative to the chosen start. Schedule → Plan times sets the morning slot.
+
+- Tap each completed set. Rate it Smooth only for controlled, comfortable work with 2–3 reps left. Tough, missing sets, time off and pain can hold or regress the exercise. Never stack missed work. Rest instead if sore. Stop for pain and seek care for persistent symptoms, a pop or swelling.
+- The day-14 pull-up check is optional and readiness-gated, not an outcome guarantee. Log wall grades using V grades to unlock harder projects. Use coached-only settings only when qualified supervision and prerequisites are in place.
+- The block replaces the usual daily activation and sessions, not your data. Pause in Progressions & settings to view the previous plan. Dates stay fixed. After day 91 the previous program is shown again; review its load before resuming.
+- Changes live in `athlete.road` in the same on-device JSON backup. Checkpoint results and boulders use the existing test and climb logs. No cloud sync. Test with `node --test tests/*.cjs`.
+- Training rationale: [return after inactivity](https://www.nsca.com/about-us/position-statements/safe-return-to-training/), [resistance training](https://pubmed.ncbi.nlm.nih.gov/41843416/), [load and climbing injuries](https://pmc.ncbi.nlm.nih.gov/articles/PMC10756908/), [bouldering skills](https://thebmc.co.uk/en/how-to-train-for-bouldering), [run-walk intervals](https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/). Gates and exact doses are conservative programming choices, not medical clearance.
+
 ## Android Today widget
 An optional native Android app with a resizable home-screen planner, recurring routines, direct check-off, brain dump and read-only synced calendar commitments, and daily reminders you can switch on. See [Android setup and testing](android/README.md).
 

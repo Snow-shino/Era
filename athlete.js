@@ -10,11 +10,13 @@
  let picked=null; // {date,id,i}: the set being adjusted
 
  /* ---------- hooks used by the rest of the app ---------- */
+ window.eraRoadActive=d=>E.road.active(A(),d);
  window.eraAthleteDay=d=>E.day(A(),d,tests());
  window.eraPlanGrind=(item,d)=>E.grindDetail(A(),item,d,tests());
  window.eraPlanPullDays=d=>E.pullDays(A(),d);
  // The Schedule tab ticks a session the same way its own button does. 'open' means there is nothing to tick yet.
  window.eraAthleteFinish=d=>{
+  if(E.road.active(A(),d))return window.eraFlight.finish(d);
   const p=E.day(A(),d,tests());if(!p)return 'open';const r=rec(d);
   if(p.rest){if(p.done)delete r.rest;else r.rest=true;return 'ok'}
   if(p.done&&!r.done||!p.done&&!p.count)return 'open';
@@ -147,6 +149,7 @@
   if(!plan)return;
   $('type').textContent=plan.type;$('dayTitle').textContent=plan.title;$('duration').textContent=plan.rest?'Rest':'About '+plan.minutes+' min';
   $('progressLabel').textContent=plan.count+'/'+plan.total;$('progressBar').style.width=Math.round((plan.done?1:plan.count/plan.total)*100)+'%';
+  if(plan.road){window.eraFlight?.session(host,plan,climbBox);return}
   make('p',{class:'athWhy',text:plan.why},host);
   if(plan.resting?.length)make('div',{class:'athNote',text:'Taking a week off: '+plan.resting.join(', ')+'. '+(plan.resting.length>1?'They':'It')+' hurt twice, so your last review rested '+(plan.resting.length>1?'them':'it')+'.'},host);
   if(plan.light&&!plan.rest)make('div',{class:'athNote',text:'Boss week. Same weights, fewer sets, one boss a day. Fight it fresh, right after your warm-up.'},host);
@@ -167,6 +170,7 @@
  function renderIntro(){
   const d=iso(dateFor(selected,week)),on=E.active(A(),d),a=A();
   const eb=document.querySelector('.physicalIntro .eyebrow'),h=document.querySelector('.physicalIntro h1'),sb=document.querySelector('.physicalIntro .sub'),small=$('phase').nextElementSibling;
+  if(E.road.active(a,d)){window.eraFlight?.intro(E.day(a,d,tests()));return}
   if(!on){if(eb.dataset.old){eb.textContent=eb.dataset.old;h.textContent=h.dataset.old;sb.textContent=sb.dataset.old;small.textContent=small.dataset.old}return}
   for(const x of [eb,h,sb,small])if(!x.dataset.old)x.dataset.old=x.textContent;
   const n=E.weekNo(a,d),light=E.isLight(n),wk=E.week(a,d,tests());
@@ -183,6 +187,7 @@
  function renderSetup(){
   const a=A(),t=todayIso(),mon=E.code(t)==='Mon'?t:E.addDays(E.mondayOf(t),7);
   setup.replaceChildren();
+  if(a.road&&!a.road.paused&&E.isDate(a.road.start)&&t<=E.addDays(a.road.start,90)){setup.hidden=true;return}
   if(a.start&&(!a.end||a.end>=t)){
    setup.hidden=a.start<=t;if(!setup.hidden){make('div',{class:'eyebrow',text:'COMEBACK PLAN'},setup);make('h2',{text:'Starts '+shortDate(a.start)},setup);make('p',{class:'athWhy',text:'Until then your current plan stays as it is.'},setup);
     const b=make('button',{class:'btn small main',type:'button',text:'Start today instead'},setup);b.onclick=()=>{begin(t);changed()}}
@@ -277,9 +282,11 @@
     for(const st of row.steps){const b=make(st.auto?'div':'button',Object.assign({class:'athTick'+(st.done?' yes':'')+(st.auto?' auto':'')},st.auto?{}:{type:'button','aria-pressed':String(st.done)}),g);make('i',{text:'✓','aria-hidden':'true'},b);make('span',{text:st.text},b);if(!st.auto)b.onclick=()=>{if(st.done)delete a.path[st.id];else a.path[st.id]=true;changed()}}
    }
   }
+  if(!E.road.active(a,t)){
   const [pb,hb]=panel('goalsBosses','Boss fights','Every fourth week is light, and each day one boss wakes up. Beat your old record to win. A miss costs nothing.');
   const fights=E.BOSSES.map(b=>E.boss(a,b.k,t,tests())),won=fights.reduce((n,x)=>n+x.trophies,0);make('span',{class:'pill',text:'🏆 '+won},hb);
   for(const x of fights){const c=bossHead(make('div',{class:'athGoal'},pb),x);make('div',{class:'athHint',text:x.b.line},c);make('div',{class:'athHint',text:(x.trophies?'Beaten '+x.trophies+(x.trophies===1?' time':' times')+' · ':'')+(x.open?'Awake this week, '+x.b.day:x.wakes?'Sleeping until '+shortDate(E.addDays(E.mondayOf(x.wakes),['Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(x.b.day))):'Start the plan to wake it')},c)}
+  }else panel('roadGoals','Road to 5 · V4','Use Training for your next steps. Your long-term levels stay separate. No max hangs or boss tests during this block.');
   const cs=E.climbStats(a,t),[pc]=panel('goalsClimbs','Climb log',cs.total?'':'Log each problem on climbing days, or here.');
   if(cs.total){
    const st=make('div',{class:'stats'},pc),bx=(l,v,u)=>{const x=make('div',{class:'stat'},st);make('small',{text:l},x);make('b',{text:v},x);make('small',{text:u},x)};
@@ -294,7 +301,7 @@
   make('button',{class:'btn small',type:'button',text:'Save grades'},gr).onclick=()=>{const g=E.parseGrades(gi.value);if(g.length===1){alert('Add at least two grades, or leave it empty.');return}if(g.length)a.grades=g;else delete a.grades;changed()};
   const [p4]=panel('goalsLater','Moves that open later','Good moves from your older plans. Each one opens when your body is ready for it.');
   for(const m of E.LATER){const on=E.gateOpen(m.gate,lv),r=make('div',{class:'athLater'+(on?' open':'')},p4);make('span',{text:m.name},r);make('span',{text:on?'Open':'🔒 '+E.gateText(m.gate)},r)}
-  if(a.start&&(!a.end||a.end>=t)){
+  if(!E.road.active(a,t)&&a.start&&(!a.end||a.end>=t)){
    const [p5]=panel('goalsPlan','Plan','Started '+shortDate(a.start)+'. Your older plan and all its logs are still here.');
    const b=make('button',{class:'btn small',type:'button',text:'Go back to my old plan'},p5);b.onclick=()=>{if(!confirm('Switch back to the older weekly plan from today? Everything you logged stays.'))return;if(a.start>=t){delete a.start;delete a.end}else a.end=E.addDays(t,-1);changed()};
   }
