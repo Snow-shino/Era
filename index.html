@@ -668,7 +668,7 @@ body.drawer-open .drawer{transform:translateX(0)}
   <p>Offline-ready once installed from an HTTPS host. This standalone app stores data only in the browser on your device; it does not sync between devices.</p>
  </section>
 </div><section id="boardsView" role="tabpanel" hidden></section><section id="videosView" role="tabpanel" hidden></section><section id="studioView" role="tabpanel" hidden></section></main><script>
-const APP_VERSION='1.31.1';
+const APP_VERSION='1.31.2';
 // Newer records that travel with a backup. Older backups without them leave what is on the device alone.
 const ERA_EXTRA=['goalLog','sleep','energy','coach','habits','promises','funds','planTimes','pot'];
 const PLAN=[
@@ -859,7 +859,8 @@ function renderWeeklyReview(){
   const doneCount=ath?ath.count:plan.ex.reduce((n,_,j)=>n+(done[j]?1:0),0);
   const enteredSets=Object.entries(s.sets||{}).reduce((n,[index,sets])=>n+(plan.ex[Number(index)]?.[2]==='lift'&&Array.isArray(sets)?sets.filter(x=>x&&Number(x.reps)>0&&x.weight!==''&&x.weight!==undefined).length:0),0);
   const lifted=ath?.road?ath.items.some(x=>x.done&&['pull','row','press','legs','curl'].includes(x.id)):ath?ath.items.some(x=>x.done&&x.kind==='load'):finished&&plan.ex.some(x=>x[2]==='lift')||enteredSets>0||plan.ex.some((x,j)=>x[2]==='lift'&&done[j]);
-  const climbed=ath?.road?athIds.some(id=>['wall','slab','steep','route','bonusWall'].includes(id)):ath?['technique','boulder','easyclimb','mileage'].some(x=>athIds.includes(x)):plan.type==='CLIMBING'&&(finished||(i===0?!!done[1]:i===1?[1,2,3].some(j=>done[j]):[1,2,3].some(j=>done[j])));
+  const importedClimb=window.eraHasClimbLog?.(date);
+  const climbed=importedClimb|| (ath?.road?athIds.some(id=>['wall','slab','steep','route','bonusWall'].includes(id)):ath?['technique','boulder','easyclimb','mileage'].some(x=>athIds.includes(x)):plan.type==='CLIMBING'&&(finished||(i===0?!!done[1]:i===1?[1,2,3].some(j=>done[j]):[1,2,3].some(j=>done[j]))));
   const minutes=Number(s.cardio)||0;
   const dailyNutrition=storage.nutrition?.[date]?.entries||[];
   const dp=dailyNutrition.reduce((n,x)=>n+(Number(x.protein)||0),0),dw=Math.max(0,dailyNutrition.reduce((n,x)=>n+(Number(x.water)||0),0));
@@ -871,11 +872,12 @@ function renderWeeklyReview(){
   const gItems=grindItemsFor(date),gDone=storage.grind?.[date]?.done||{},gCount=gItems.filter(x=>gDone[x.key]===true).length;
   if(gItems.length){grindDays+=gCount===gItems.length?1:0;grindOpenDays+=date<=iso(new Date())?1:0}
   if(gDone.run===true)runMinutes+=Number(storage.grind[date].runMinutes)||14;
+  if(importedClimb&&!extras.some(w=>w.type==='climb'))loggedCount++;
   loggedCount+=extras.length;loggedMinutes+=extras.reduce((n,w)=>n+(Number(w.minutes)>0?Number(w.minutes):0),0);
   const extraSets=extras.reduce((n,w)=>n+(w.type==='strength'?(w.exercises||[]).reduce((m,ex)=>m+(ex.stretch?0:validSetCount(ex.sets)),0):0),0);
   enteredSetsExtra+=extraSets+(ath?.items||[]).reduce((n,x)=>n+(ath.road&&['pull','row','press','legs','curl'].includes(x.id)?x.entry?.count||0:x.kind==='load'?(x.entry?.sets||[]).filter(Boolean).length:0),0);
   runMinutes+=extras.filter(w=>w.type==='run').reduce((n,w)=>n+(Number(w.minutes)>0?Number(w.minutes):0),0);
-  const hasActivity=finished||doneCount>0||enteredSets>0||minutes>0||run>0||extras.length>0||gCount>0;
+  const hasActivity=importedClimb||finished||doneCount>0||enteredSets>0||minutes>0||run>0||extras.length>0||gCount>0;
   if(hasActivity)activityDays++;
   if(finished)completed++;
   if(climbed||extras.some(w=>w.type==='climb'))climbDays++;
@@ -904,7 +906,7 @@ function renderWeeklyReview(){
  stat('Strength sets',liftSets+enteredSetsExtra,'plan sets with reps + weight, plus sets in logged workouts');
  stat('Daily Grind',grindDays+'/'+grindOpenDays,'mornings fully completed, out of Mon–Sat days so far');
  {const sd=[];for(let i=0;i<7;i++){const d=new Date(begin);d.setDate(d.getDate()+i);const v=Number(storage.steps?.[iso(d)]);if(v>0)sd.push(v)}stat('Steps',sd.length?Math.round(sd.reduce((a,b)=>a+b,0)/sd.length).toLocaleString():'—',sd.length?'average on '+sd.length+' logged day'+(sd.length===1?'':'s'):'log steps at the end of each day')}
- stat('Logged workouts',loggedCount,loggedMinutes+' minutes of hikes, runs, lifts and other logged workouts');
+ stat('Logged workouts',loggedCount,loggedCount&&!loggedMinutes?'Duration not provided':loggedMinutes+' recorded minutes of hikes, runs, lifts and other workouts');
  stat('Cardio',cardioMinutes+'m','logged minutes');
  stat('Running',runMinutes+'m','explicit run logs');
  stat('Protein',Math.round(protein)+'g',proteinDays+' logged days');
@@ -1627,4 +1629,4 @@ function renderEraWork(mode){
 
 renderNutrition();
 render();
-</script><script src="./road-core.js"></script><script src="./athlete-core.js"></script><script src="./coach-core.js"></script><script src="./life-core.js"></script><script src="./pot-core.js"></script><script src="./routines.js"></script><script src="./custom-workouts.js"></script><script src="./athlete.js"></script><script src="./daily-grind.js"></script><script src="./nutrition.js"></script><script src="./weight.js"></script><script src="./ux.js"></script><script src="./challenges.js"></script><script src="./coach.js"></script><script src="./life.js"></script><script src="./pot.js"></script><script src="./reset.js"></script><script src="./schedule-plan.js"></script><script src="./schedule.js"></script><script src="./road-ui.js"></script><script src="./meal-log.js"></script></body></html>
+</script><script src="./road-core.js"></script><script src="./athlete-core.js"></script><script src="./coach-core.js"></script><script src="./life-core.js"></script><script src="./pot-core.js"></script><script src="./routines.js"></script><script src="./custom-workouts.js"></script><script src="./athlete.js"></script><script src="./daily-grind.js"></script><script src="./nutrition.js"></script><script src="./weight.js"></script><script src="./ux.js"></script><script src="./challenges.js"></script><script src="./coach.js"></script><script src="./life.js"></script><script src="./pot.js"></script><script src="./reset.js"></script><script src="./schedule-plan.js"></script><script src="./schedule.js"></script><script src="./road-ui.js"></script><script src="./meal-log.js"></script><script src="./climb-log.js"></script></body></html>
