@@ -152,6 +152,62 @@ const EraRoad = (() => {
   const days=g=>new Set(sends.filter(x=>x.g===g).map(x=>x.d)).size;
   return {two:days('V2'),three:days('V3')};
  };
+ // A score to chase within today's prescribed work. A challenge is never a new
+ // exercise and never changes a ladder, the actual set count, or an XP award.
+ function target(p,r){
+  if(p.rest||p.outside||p.done||p.light)return null;
+  const recent=history(r,p.date).reverse().filter(([d])=>gap(p.date,d)<=14);
+  const rec=r.log?.[p.date]||{};
+  const backedOff=x=>x.pain||x.cleared||x.restInstead||Object.values(x.ex||{}).some(v=>['hard','pain'].includes(v?.feel));
+  if(rec.cleared||backedOff(rec)||Object.values(rec.easier||{}).some(Boolean)||
+    recent.some(([d,x])=>gap(p.date,d)<=7&&(x.pain||x.cleared)))return null;
+  const step=id=>p.items.find(it=>it.id===id);
+  function clean(id,item){
+   const pair=recent.filter(([,x])=>x.ex?.[id]?.count).slice(0,2);
+   return pair.length===2&&pair[0][1].ex[id].level===item.level&&
+    pair.every(([,x])=>{const y=x.ex[id];return !backedOff(x)&&!y.light&&!y.strict&&completed(y)&&y.feel==='clean'})&&
+    !recent.some(([d,x])=>gap(p.date,d)<=3&&backedOff(x));
+  }
+  const result=(id,name,goal,tip,extra={})=>({id,name,goal,tip,...extra});
+  if(p.kind==='run'){
+   const run=step('run');
+   if(!run||run.done)return null;
+   if(p.week>=5&&p.day%7===4&&run.level>=4&&clean('run',run)){
+    // Same total time. Both windows are inside jogging, including at the
+    // longer continuous stages. The user chooses them after warming up.
+    const [j,w]=runSeconds[run.level],offsets=w?[j-30,2*j+w-30]:[300,600];
+    return result('run','Fast feet','2 × 10 sec','Fresh legs only. Shorter, quicker steps at easy effort. Flat ground, no sprint.',{offsets});
+   }
+   return result('run','Pacing',run.n>1?run.n+' steady rounds':run.rep+' steady','Keep the last minute as smooth as the first. You can still talk.');
+  }
+  if(p.kind==='wall'){
+   if(!step('slab')||step('slab').done)return null;
+   const last=history(r,p.date).reverse().find(([,x])=>x.ex?.slab?.count&&/^(?:[0-9]|10)$/.test(String(x.ex.slab.load)));
+   const prev=last?Number(last[1].ex.slab.load):null;
+   const aim=prev===null?8:Math.min(10,prev+1);
+   return result('slab','Silent feet',aim+' / 10',prev===null?'Count the first 10 toe placements on easy slab. No retaps.':
+    'Last: '+prev+'/10. Same grade. One try per step, no extra laps.');
+  }
+  const pull=step('pull'),curl=step('curl');
+  if(p.check&&step('test')&&!step('test').done)return null;
+  if(pull&&!pull.done){
+   const dose=pull.strict?pull.n+' × '+pull.strict:pull.dose;
+   if(!pull.strict&&p.week>=3&&pull.cap>2&&clean('pull',pull)){
+    return result('pull','Tempo pulls',dose,'Use the same help. Lower for 3 seconds. Leave 2 clean reps in reserve.');
+   }
+   return result('pull',pull.strict?'Strict pulls':'Assisted pulls',dose,
+    pull.strict?'No swing. Keep a clean rep in reserve.':p.week<=2?'Match all reps without kicking. Keep 3 in reserve. Log the help you used.':'Chin clear, smooth return. Leave 2 good reps. Log the help you used.');
+  }
+  if(curl&&!curl.done)return result('curl','Hammer curls',curl.dose,'Elbows still. Take 2 seconds to lower. Keep the last rep clean.');
+  return null;
+ }
+ function restStatus(a,d,today,tests){
+  if(!valid(d)||d!==today)return 'date';
+  const p=day(a,d,tests);
+  if(!p||p.outside)return 'inactive';
+  if(p.rest)return 'rest';
+  return p.done?'complete':'offer';
+ }
  const ids=['run','off','power','run','wall','off','strength'];
  function day(a,d,tests){
   if(!active(a,d))return null;
@@ -177,11 +233,12 @@ const EraRoad = (() => {
   const finish=()=>{
    p.count=p.rest?Number(!!rec.rest):p.items.filter(x=>x.done).length;
    p.total=p.rest?1:p.items.length;p.done=p.count===p.total||(!p.rest&&!!rec.done&&trained(rec));
+   p.target=target(p,r);
    return p;
   };
   if(p.rest){
    p.title=stop?'Recovery day':slot===1?'Full rest':'Mobility + rest';
-   p.why=stop?'No loading today. A pop, swelling, weakness, or pain that persists or returns needs a clinician. Do not test through it.':
+   p.why=rec.restInstead&&!rec.pain&&!paused?'Rest today. Any logged sets stay saved. No catch-up session.':stop?'No loading today. A pop, swelling, weakness, or pain that persists or returns needs a clinician. Do not test through it.':
      slot===1?(week===2?'Nothing to add. If you have a sports class, let that be your only activity. Take tomorrow easy if sore.':'No required training. Sleep, eat regularly and let your hands recover.'):
      'No pulling, jumping or running. Optional: 2 gentle rounds of 5 ankle rocks per side, 5 hip switches and 5 wall slides. No forced stretch.';
    return finish();
@@ -279,6 +336,6 @@ const EraRoad = (() => {
   const x=ex[it.id]??={};Object.assign(x,{count:Math.min(n,it.n),n:it.n,level:it.level||0,strict:it.strict||0,light,rep:it.rep||it.dose});
   if(x.count<it.n){delete x.feel;delete rec.done}
  }
- return {DAYS,inBlock,hold,active,valid,progress,best,day,trained,phase,weeks,ladders,runSeconds,setCount,completed};
+ return {DAYS,inBlock,restStatus,hold,active,valid,progress,best,day,trained,phase,weeks,ladders,runSeconds,setCount,completed};
 })();
 if(typeof module!=='undefined')module.exports=EraRoad;

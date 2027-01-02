@@ -365,7 +365,14 @@ const EraAthlete=(()=>{
   const earned=a.road?.paused?{...a,road:{...a.road,paused:false}}:a;
   for(const d of Object.keys(a.road?.log||{})){
    if(d>today||!road.inBlock(a,d))continue;
-   const p=road.day(earned,d,tests);
+   // Switching a partial day to rest hides the workout but not earned sets.
+   // Replay only the saved entries for XP, never clear a real recovery hold.
+   const rec=earned.road.log[d];
+   let p=road.day(earned,d,tests);
+   if(p.rest&&rec&&(rec.restInstead||rec.pain)&&road.trained(rec)){
+    const log={...earned.road.log,[d]:{...rec,restInstead:false,pain:false}};
+    p=road.day({...earned,road:{...earned.road,log}},d,tests);
+   }
    for(const it of p.items)if(it.ex.m&&it.entry?.count)out.push({date:d,wall:['wall','route','slab','steep','bonusWall'].includes(it.id),muscles:it.ex.m,base:it.id==='run'?rules.activity(p.runMins*it.entry.count/it.n,'easy'):rules.strength(it.entry.count)});
   }
   if(!a.start)return out;

@@ -225,7 +225,16 @@ if(typeof window!=='undefined')(function(){
     el(b,'gsDose',it.id==='warm'?it.dose.split(' · ')[0]:it.dose);
    }
   }
-  if(!p.rest||m.hold||p.done)cue(task,m);
+  if(p.target&&!future){
+   const t=p.target;
+   const score=el(task,'gsChallenge',null,'details');
+   const summary=el(score,'gsChallengeLine',null,'summary');
+   el(summary,'gsAim','TARGET','span');
+   el(summary,'gsGoalName',t.name,'span');
+   el(summary,'gsGoalValue',t.goal+'  ⌄','span');
+   el(score,'gsHint',t.tip);
+   if(m.option)el(score,'gsHint',m.option);
+  }else if(!p.rest||m.hold||p.done)cue(task,m);
   function open(item){
    show(p.date);
    if(!item)return;
