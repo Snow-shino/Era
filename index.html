@@ -644,6 +644,7 @@ body.drawer-open .drawer{transform:translateX(0)}
   <div class="levelEmblem"><span id="bodyLevelLabel">AT LV 1</span><strong id="bodyLevel">0</strong></div>
   <div class="bodyLevelMeta"><div class="levelTop"><span>TOTAL XP</span><span id="bodyNextLevel">0 / 250 XP</span></div><strong id="bodyTotalXp">0 XP</strong><div class="bodyLevelTrack"><span id="bodyLevelFill"></span></div></div>
  </section>
+ <section class="bodyDetail" id="climbReceipt" aria-label="Latest imported climb XP" hidden></section>
  <div class="bodyModeSelector" aria-label="Body diagram views"><button id="bodyFront" type="button" aria-pressed="true">Front</button><button id="bodyBack" type="button" aria-pressed="false">Back</button></div>
  <section class="muscleStage" aria-label="Interactive muscle progression illustration">
    <div class="figureHalo" aria-hidden="true"></div>
@@ -668,7 +669,7 @@ body.drawer-open .drawer{transform:translateX(0)}
   <p>Offline-ready once installed from an HTTPS host. This standalone app stores data only in the browser on your device; it does not sync between devices.</p>
  </section>
 </div><section id="boardsView" role="tabpanel" hidden></section><section id="videosView" role="tabpanel" hidden></section><section id="studioView" role="tabpanel" hidden></section></main><script src="./tab-store.js"></script><script>
-const APP_VERSION='1.31.3';
+const APP_VERSION='1.31.4';
 // Newer records that travel with a backup. Older backups without them leave what is on the device alone.
 const ERA_EXTRA=['goalLog','sleep','energy','coach','habits','promises','funds','planTimes','pot'];
 const PLAN=[
@@ -1112,6 +1113,14 @@ function customWorkoutAwards(w){
  return out;
 }
 function bodyXPData(){
+ const wallPaid=Object.create(null);
+ function recordWall(date,muscles,base){
+  if(!(base>0))return;
+  const sums=wallPaid[date]??={};
+  for(const key of new Set([...muscles.p,...muscles.s])){
+   sums[key]=(sums[key]||0)+(muscles.p.includes(key)?base:Math.round(base*XP_RULES.secondaryShare));
+  }
+ }
  const xp=Object.fromEntries(BODY_GROUPS.map(g=>[g.key,0]));
  const weekXP=Object.fromEntries(BODY_GROUPS.map(g=>[g.key,0]));
  const cutoff=new Date();cutoff.setHours(0,0,0,0);cutoff.setDate(cutoff.getDate()-27);
@@ -1129,7 +1138,9 @@ function bodyXPData(){
    const loggedSets=ex[2]==='lift'?sets.filter(x=>x&&Number(x.reps)>0&&x.weight!==''&&x.weight!=null).length:0;
    const checked=s.done?.[i]===true;
    if(!checked&&!loggedSets)continue;
-   addMuscleXP(xp,weekXP,dayDate>=cutoff,muscles,strengthXP(loggedSets,checked));
+   const base=strengthXP(loggedSets,checked);
+   addMuscleXP(xp,weekXP,dayDate>=cutoff,muscles,base);
+   if(muscles===CLIMB_MUSCLES||/climbing|bouldering|deadpoint|dyno/i.test(ex[0]))recordWall(date,muscles,base);
   }
  }
  // Quick run logs from the reminders panel use the same Run model as a logged run.
@@ -1140,17 +1151,27 @@ function bodyXPData(){
  }
  for(const w of Array.isArray(storage.custom)?storage.custom:[]){
   if(!w||!/^\d{4}-\d{2}-\d{2}$/.test(w.date||''))continue;
-  for(const award of customWorkoutAwards(w))addMuscleXP(xp,weekXP,inWindow(w.date),award.muscles,award.base);
+  for(const award of customWorkoutAwards(w)){
+   addMuscleXP(xp,weekXP,inWindow(w.date),award.muscles,award.base);
+   if(w.type==='climb')recordWall(w.date,award.muscles,award.base);
+  }
  }
  for(const [date,g] of Object.entries(storage.grind||{})){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;
   for(const award of grindAwards(date,g))addMuscleXP(xp,weekXP,inWindow(date),award.muscles,award.base);
  }
  // Challenges, weekly quests, fitness-test records and streak milestones (challenges.js)
- if(typeof window.eraAthleteAwards==='function')for(const a of window.eraAthleteAwards())addMuscleXP(xp,weekXP,inWindow(a.date),a.muscles,a.base);
+ if(typeof window.eraAthleteAwards==='function')for(const a of window.eraAthleteAwards()){
+  addMuscleXP(xp,weekXP,inWindow(a.date),a.muscles,a.base);
+  if(a.wall)recordWall(a.date,a.muscles,a.base);
+ }
+ const climbXP=window.eraImportedAwards?.(storage.athlete?.climbs,iso(new Date()),wallPaid,ERA_ACTIVITIES.climb,XP_RULES)||[];
+ for(const row of climbXP)for(const [key,n] of Object.entries(row.credit)){
+  xp[key]+=n;if(inWindow(row.date))weekXP[key]+=n;
+ }
  if(typeof window.eraChallengeAwards==='function')for(const a of window.eraChallengeAwards())addMuscleXP(xp,weekXP,inWindow(a.date),a.muscles,a.base);
  const total=Object.values(xp).reduce((a,b)=>a+b,0);
- return {xp,weekXP,total};
+ return {xp,weekXP,total,climbXP};
 }
 function bodyTier(points){
  const perLevel=200;
@@ -1158,7 +1179,8 @@ function bodyTier(points){
 }
 function renderBodyProgress(){
  const root=$('bodyView');if(!root)return;
- const {xp,weekXP,total}=bodyXPData();
+ const {xp,weekXP,total,climbXP}=bodyXPData();
+ window.eraClimbReceipt?.(climbXP);
  const overall=bodyTier(total),levels=window.eraLevels?.()||{},atOne=BODY_GROUPS.filter(g=>levels[g.key]?.level>0).length;
  $('bodyLevel').textContent=atOne+'/'+BODY_GROUPS.length;
  $('bodyTotalXp').textContent=total.toLocaleString()+' XP';
@@ -1168,7 +1190,7 @@ function renderBodyProgress(){
  const layout=['biceps','shoulders','core','triceps','quads','hamstrings','glutes','hips','calves','back','chest','grip'];
  for(const key of layout){
   const meta=BODY_GROUPS.find(g=>g.key===key),lv=levels[key]||{level:0,pct:0},tier={level:lv.level,percent:Math.round(lv.pct*100)};
-  const card=make('button',{class:'muscleCallout'+(selectedBodyMuscle===key?' isSelected':''),type:'button','aria-label':meta.name+' level '+tier.level+' '+tier.percent+' percent to next level'},map);
+  const card=make('button',{class:'muscleCallout'+(selectedBodyMuscle===key?' isSelected':''),type:'button','aria-label':meta.name+' level '+tier.level+' '+tier.percent+' percent to next level, '+xp[key]+' XP'},map);
   make('span',{class:'muscleCalloutLabel',text:meta.name},card);
   make('span',{class:'muscleCalloutValue',text:tier.percent+'%'},card);
   make('span',{class:'muscleCalloutTrend',text:'Lv '+tier.level+' · '+xp[key]+' XP'},card);
@@ -1195,7 +1217,7 @@ function renderBodyProgress(){
   const go=make('button',{class:'btn small',type:'button',text:'Open goals'},detail);go.onclick=()=>switchTab('goals');
  }else detail.hidden=true;
 }
-$('bodyInfo').onclick=()=>alert('Body XP comes from the exercises, sets and workouts you log. Main muscles earn full XP and supporting muscles earn half. Levels are separate: a body part reaches level 1 when you meet its goal, then goes up one small step at a time from your best result. Percentages show how close you are to the next level. Training balance uses the past 28 days.');
+$('bodyInfo').onclick=()=>alert('Body XP comes from the exercises, sets and workouts you log. Main muscles earn full XP and supporting muscles earn half. Imported climbs give 4 XP per send or repeat and 2 per unsent attempt, capped at 45 per primary muscle per day. Overlapping wall training isn’t counted twice. Levels are separate: a body part reaches level 1 when you meet its goal, then goes up one small step at a time from your best result. Percentages show how close you are to the next level. Training balance uses the past 28 days.');
 $('bodyInsight').onclick=()=>{const stats=bodyXPData().weekXP;const sorted=BODY_GROUPS.slice().sort((a,b)=>stats[a.key]-stats[b.key]);selectedBodyMuscle=sorted[0].key;renderBodyProgress();$('bodyDetail').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('bodyFront').onclick=()=>{$('bodyFigure').src='./body-figure.svg';$('bodyFront').setAttribute('aria-pressed','true');$('bodyBack').setAttribute('aria-pressed','false')};
 $('bodyBack').onclick=()=>{$('bodyFigure').src='./body-figure-back.svg';$('bodyFront').setAttribute('aria-pressed','false');$('bodyBack').setAttribute('aria-pressed','true')};
@@ -1647,4 +1669,4 @@ function renderEraWork(mode){
 
 renderNutrition();
 render();
-</script><script src="./road-core.js"></script><script src="./athlete-core.js"></script><script src="./coach-core.js"></script><script src="./life-core.js"></script><script src="./pot-core.js"></script><script src="./routines.js"></script><script src="./custom-workouts.js"></script><script src="./athlete.js"></script><script src="./daily-grind.js"></script><script src="./nutrition.js"></script><script src="./weight.js"></script><script src="./ux.js"></script><script src="./challenges.js"></script><script src="./coach.js"></script><script src="./life.js"></script><script src="./pot.js"></script><script src="./reset.js"></script><script src="./schedule-plan.js"></script><script src="./schedule.js"></script><script src="./road-ui.js"></script><script src="./meal-log.js"></script><script src="./climb-log.js"></script></body></html>
+</script><script src="./road-core.js"></script><script src="./athlete-core.js?v=1.31.4"></script><script src="./coach-core.js"></script><script src="./life-core.js"></script><script src="./pot-core.js"></script><script src="./routines.js"></script><script src="./custom-workouts.js"></script><script src="./athlete.js"></script><script src="./daily-grind.js"></script><script src="./nutrition.js"></script><script src="./weight.js"></script><script src="./ux.js"></script><script src="./challenges.js"></script><script src="./coach.js"></script><script src="./life.js"></script><script src="./pot.js"></script><script src="./reset.js"></script><script src="./schedule-plan.js"></script><script src="./schedule.js"></script><script src="./road-ui.js"></script><script src="./meal-log.js"></script><script src="./climb-log.js?v=1.31.4"></script></body></html>

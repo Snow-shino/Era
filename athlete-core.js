@@ -366,7 +366,7 @@ const EraAthlete=(()=>{
   for(const d of Object.keys(a.road?.log||{})){
    if(d>today||!road.inBlock(a,d))continue;
    const p=road.day(earned,d,tests);
-   for(const it of p.items)if(it.ex.m&&it.entry?.count)out.push({date:d,muscles:it.ex.m,base:it.id==='run'?rules.activity(p.runMins*it.entry.count/it.n,'easy'):rules.strength(it.entry.count)});
+   for(const it of p.items)if(it.ex.m&&it.entry?.count)out.push({date:d,wall:['wall','route','slab','steep','bonusWall'].includes(it.id),muscles:it.ex.m,base:it.id==='run'?rules.activity(p.runMins*it.entry.count/it.n,'easy'):rules.strength(it.entry.count)});
   }
   if(!a.start)return out;
   // The bar hang, pull-up, jump and plank records already pay through the monthly tests; the mile and the edge pay here.
@@ -377,7 +377,7 @@ const EraAthlete=(()=>{
    for(const [id,e] of Object.entries(rec.ex||{})){
     const ex=EX[id];if(!ex?.m)continue;
     if(ex.kind==='task'){if(e.on)out.push({date:d,muscles:ex.m,base:rules.activity(ex.min,ex.rate)});continue}
-    if(ex.kind==='mins'||ex.kind==='stage'){if(e.on)out.push({date:d,muscles:ex.m,base:rules.activity(ex.kind==='mins'?e.sets?.[0]?.r:ex.stages[e.t||0]?.[1],ex.rate)});continue}
+    if(ex.kind==='mins'||ex.kind==='stage'){if(e.on)out.push({date:d,wall:ex.type==='climb',muscles:ex.m,base:rules.activity(ex.kind==='mins'?e.sets?.[0]?.r:ex.stages[e.t||0]?.[1],ex.rate)});continue}
     const n=(e.sets||[]).filter(s=>s&&Number(s.r)>0).length;if(n)out.push({date:d,muscles:ex.m,base:rules.strength(n)});
    }
   }
