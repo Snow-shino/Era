@@ -20,6 +20,8 @@
  let expanded=location.hash.startsWith('#road5'),openMap=false,openSettings=false;
  // Small movement plates. Co-ordinates are in a fixed viewBox; user text is never markup.
  const poses={
+  walk:['M6 66H68','36,22 21,35 18,44 M36,22 42,33 53,33 M36,22 34,43 15,64 22,64 M34,43 47,55 49,65 56,65',37,12],
+  support:['M6 6H68 M7 56H60V66','18,6 17,19 31,26 31,41 22,46 24,55 32,55 M31,26 46,19 47,6 M31,41 42,46 44,55 52,55',32,16],
   pull:['M6 9H70','24,9 19,23 31,30 32,49 21,57 34,65 M31,30 45,23 47,9 M32,49 43,57 54,62',32,21],
   hinge:['M4 66H68','13,38 15,24 42,31 34,48 42,65 M15,24 27,40 M42,31 42,47 48,65',8,21],
   row:['M8 47H33V65 M10 47V65','19,46 20,36 24,27 49,35 54,48 58,66 M24,27 39,24 39,41 M49,35 40,48 38,66 M34,41H44',17,21],
@@ -42,7 +44,9 @@
   wall:['M5 36H14 M53 9H64 M14 65H25 M49 53H59','10,36 22,32 32,34 39,47 48,42 54,53 M32,34 46,24 58,10 M39,47 24,48 20,65',32,24]
  };
  function art(p,it){
-  const id=it.id==='press'?(it.level>=7?'invert':it.level>=3?'pike':'press'):it.id==='spring'&&it.level<2?'land':it.icon;
+  const ghost=window.EraGhostView?.enabled();
+  const id=ghost&&(it.id==='walk'||it.id==='cool')?'walk':
+   ghost&&(it.id==='pull'&&!it.strict||it.id==='prep'||it.id==='test'&&it.name==='Assisted benchmark'||!it.id&&it.icon==='pull')?'support':it.id==='press'?(it.level>=7?'invert':it.level>=3?'pike':'press'):it.id==='spring'&&it.level<2?'land':it.icon;
   const [base,body,x,y]=poses[id]||poses.warm;
   const box=make('div',{class:'rfArt','aria-hidden':'true'},p);
   box.innerHTML='<svg viewBox="0 0 74 74" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="var(--orange)" stroke-width="3" d="'+base+'"/><path stroke="currentColor" stroke-width="4" d="M'+body+'"/>'+(x?'<circle cx="'+x+'" cy="'+y+'" r="5.8" fill="currentColor"/>':'')+'</svg>';
@@ -75,6 +79,7 @@
     line(banner,'Paused · saved sessions stay on this device.');
     button(banner,'Resume original dates',()=>{delete r.paused;update()},'btn small main');return;
    }
+   window.EraGhostView?.teaser(banner,setup);
    if(!expanded){button(banner,'View climbing plan',()=>{expanded=true;setup()});return}
    line(banner,'Start with assisted pulls, easy runs and footwork. Unlock power drills with smooth sessions, not just time.','rfBrief');
    const l=make('label',{class:'rfStart'},banner);l.append('Day 1');
@@ -139,6 +144,7 @@
   ])make('a',{href:url,text:name,rel:'noopener noreferrer',target:'_blank'},refs);
   line(refs,'These principles inform the plan. Its exact doses and gates are coaching choices, not tests of tendon readiness.','athHint');
   button(tools,'Pause · show previous plan',()=>{if(confirm('Switch to your previous plan? Road to 5 dates and logs stay saved.')){r.paused=true;update()}});
+  window.EraGhostView?.decorate(banner,p,{show,today:t,label,start:r.start,art,refresh:render});
  }
  // The interval display follows elapsed time, not timer ticks. It never auto-logs a run.
  let timer=null;
@@ -176,6 +182,7 @@
   button(nav,'›',()=>show(E.addDays(d,1)),'btn small',{'aria-label':'Next program day'}).disabled=p.day===91;
   }else line(place,label(d)+' · Recovery stays on across plans','rfValue');
   if(preview)line(place,'Preview only · targets update from your logs.','rfPreview');
+  window.EraGhostView?.ribbon(place,p,art);
   line(place,p.why,'rfBrief');
   if(p.rest){
    if(!preview){
