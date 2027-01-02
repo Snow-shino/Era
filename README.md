@@ -34,6 +34,11 @@ The optional link fragment `#road5=YYYY-MM-DD` preselects a local date without a
 - Changes live in `athlete.road` in the same on-device JSON backup. Checkpoint results and boulders use the existing test and climb logs. No cloud sync. Test with `node --test tests/*.cjs`.
 - Training rationale: [return after inactivity](https://www.nsca.com/about-us/position-statements/safe-return-to-training/), [resistance training](https://pubmed.ncbi.nlm.nih.gov/41843416/), [load and climbing injuries](https://pmc.ncbi.nlm.nih.gov/articles/PMC10756908/), [bouldering skills](https://thebmc.co.uk/en/how-to-train-for-bouldering), [run-walk intervals](https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/). Gates and exact doses are conservative programming choices, not medical clearance.
 
+## Quick log and nutrition
+Sleep uses separate whole hours and minutes. Existing backup values remain compatible. View the past seven nights alongside energy in Quick log. Road to 5 includes optional feet-supported movement practice later on day one. Logging pain takes priority over switching plans or reaching the end of the block.
+
+Nutrition includes a calorie ring, protein progress and seven days of selectable food logs. The optional chart target is display-only, not a coaching change. A meal link carries a private preview in its URL fragment: only share it with the intended person. Confirm in your usual browser to save to this device. Duplicate item IDs on the same date are skipped. No meal payload is stored in the repository.
+
 ## Android Today widget
 An optional native Android app with a resizable home-screen planner, recurring routines, direct check-off, brain dump and read-only synced calendar commitments, and daily reminders you can switch on. See [Android setup and testing](android/README.md).
 

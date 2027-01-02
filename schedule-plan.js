@@ -19,6 +19,7 @@ const EraSchedule=(()=>{
   if(p?.rest)add('session',at,0,p.road?p.title:'Rest day','No training. It counts toward your week.',p.done,{rest:true});
   else if(p)add('session',at,p.minutes,p.title,(p.short?'25-minute version':'About '+p.minutes+' min')+(p.light?' · Light week':'')+(p.done?'':p.count?' · '+p.count+' of '+p.total+' done':''),p.done);
   else if(x.old)add('session',at,x.old.minutes,x.old.title,x.old.minutes?'About '+x.old.minutes+' min':'No training',x.old.done);
+  if(p?.primer&&!p.rest&&!t.off.includes('session'))add('primer',p.primer.start,p.primer.minutes,p.primer.title,'Optional · '+p.primer.dose,p.primer.done);
   add('log',t.evening,5,'Log your day',x.logLeft?.length?(x.logStarted?'Left: ':'To log: ')+x.logLeft.join(', '):'All in',!x.logLeft?.length);
   if(x.review&&x.review!=='none')add('review',late(t.evening+5),5,'Coach review',x.review==='seen'?'Read':x.review==='ready'?'Ready to read':'One or two changes from your logs',x.review==='seen');
   return p?.morning?out.sort((a,b)=>a.start-b.start):out;
@@ -49,7 +50,7 @@ if(typeof window!=='undefined'&&typeof storage!=='undefined')(function(){
  const toast=t=>{const x=document.querySelector('.eraToast');if(!x)return;x.textContent=t;x.classList.add('show');clearTimeout(x._h);x._h=setTimeout(()=>x.classList.remove('show'),2800)};
  window.eraPlanOpen=(row,d)=>{
   week=monday(noon(d));selected=PLAN[(noon(d).getDay()+6)%7].d;switchTab('physical');render();
-  const el=row.plan==='grind'?$('dailyGrind'):row.plan==='review'?$('coachCard'):row.plan==='session'?document.querySelector('.workoutSessionPanel'):$('dayLog');
+  const el=row.plan==='primer'?document.querySelector('.rfPrimer'):row.plan==='grind'?$('dailyGrind'):row.plan==='review'?$('coachCard'):row.plan==='session'?document.querySelector('.workoutSessionPanel'):$('dayLog');
   el?.scrollIntoView({behavior:'smooth',block:'start'});
  };
  // What the tick on a row does. It uses the same records as the Training page, so the two always agree.
@@ -63,5 +64,5 @@ if(typeof window!=='undefined'&&typeof storage!=='undefined')(function(){
   else{window.eraPlanOpen(row,d);return}
   save();render();renderNutrition();window.renderSchedule?.();
  };
- window.eraPlanTickLabel=row=>row.plan==='session'?(row.rest?'I rested':'Open session'):row.plan==='log'?'Log it now':row.plan==='review'?'Open review':row.plan==='creatine'?'✓  Took it':'✓  Mark all done';
+ window.eraPlanTickLabel=row=>row.plan==='primer'?'Open practice':row.plan==='session'?(row.rest?'I rested':'Open session'):row.plan==='log'?'Log it now':row.plan==='review'?'Open review':row.plan==='creatine'?'✓  Took it':'✓  Mark all done';
 })();

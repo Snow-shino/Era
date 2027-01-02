@@ -90,3 +90,32 @@ test('service worker preloads the training block and the index loads it',()=>{
  const fs=require('node:fs'),read=f=>fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8');
  for(const f of ['road-ui.js','road-core.js','road.css'])for(const page of ['sw.js','index.html'])assert.ok(read(page).includes('./'+f));
 });
+test('day one offers gentle practice separate from the run, never a readiness credit',()=>{
+ const a=create(),rows=()=>S.rows({weekday:5,plan:E.day(a,start)});
+ assert.deepEqual(rows().filter(x=>['session','primer'].includes(x.plan)).map(x=>[x.plan,x.start,x.duration]),[['session',390,20],['primer',990,6]]);
+ a.road.log[start]={primer:true};assert.ok(rows().find(x=>x.plan==='primer').done);
+ assert.equal(E.day(a,start).done,false);assert.equal(R.progress(a.road,'pull',date(2)).level,0);
+ assert.ok(!E.day(a,date(3)).primer);
+ a.road.log[start].pain=true;assert.ok(!rows().some(x=>x.plan==='primer'));
+});
+test('switching programs or expiring cannot bypass a recovery hold, with or without the old plan',()=>{
+ for(const fallback of [false,true])for(const stop of [0,90]){
+  const a=create();if(fallback)a.start=date(-10);
+  a.road.log[date(stop)]={pain:true};a.road.paused=stop===0;
+  for(const i of [stop,stop+2,stop+5]){
+   const p=E.day(a,date(i));assert.ok(p.rest&&p.road);assert.ok(!p.items.length);
+   assert.equal(P.planned({athlete:a},date(i)),false);
+   const row=S.rows({plan:p}).find(x=>x.plan==='session');assert.ok(row.rest);assert.equal(row.duration,0);
+  }
+  assert.ok(!R.active(a,date(-1)));
+  a.road.log[date(stop+2)]={cleared:true};
+  assert.ok(!E.day(a,date(stop+2))?.road);assert.ok(!R.active(a,date(stop+4)));
+  assert.ok(E.day(a,date(stop+1)).rest);
+ }
+});
+test('a normal pause restores legacy training and preserves earned set XP',()=>{
+ const a=create();a.start=date(-10);log(a,2,'pull');
+ const points=()=>E.awards(a,date(2),{strength:n=>n,activity:n=>n},{}).map(x=>x.base);
+ const before=points();assert.ok(before.includes(2));
+ a.road.paused=true;assert.ok(!E.day(a,date(2)).road);assert.deepEqual(points(),before);
+});

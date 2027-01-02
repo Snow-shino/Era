@@ -62,9 +62,46 @@
   const left=[];if(late&&!(Number(storage.steps?.[t])>0))left.push('steps');if(!(storage.sleep[t]>0))left.push('sleep');if(!storage.energy[t])left.push('energy');if(!simple&&!eaten('kcal'))left.push('food');
   make('span',{class:'pill'+(left.length?'':' grindDone'),text:left.length?left.length+' left':'All in ✓'},h);
   window.eraLogTop?.(logCard,t);
-  const r=make('div',{class:'dayRow'},logCard),l=make('label',{},r);make('span',{text:'Sleep last night'},l);
-  const s=make('input',{type:'number',inputmode:'decimal',min:'0',max:'16',step:'0.25',placeholder:'hours','aria-label':'Hours of sleep last night'},l);s.value=storage.sleep[t]||'';
-  s.onchange=()=>{const n=Number(s.value);if(s.value===''){delete storage.sleep[t]}else if(!(n>0&&n<=16)){alert('Enter hours of sleep, like 7.5.');return}else storage.sleep[t]=Math.round(n*4)/4;save();renderLog()};
+  const r=make('div',{class:'dayRow nightRow'},logCard);
+  const leftSide=make('div',{},r);make('span',{text:'Sleep last night'},leftSide);
+  const status=make('small',{'aria-live':'polite'},leftSide);
+  const fields=make('div',{class:'nightFields',role:'group','aria-label':'Sleep last night'},r);
+  const parts=C.sleepParts(storage.sleep[t]);
+  const unit=(i,unit,label)=>{
+   const l=make('label',{},fields);
+   const input=make('input',{type:'text',inputmode:'numeric',placeholder:'00',autocomplete:'off','aria-label':label+' of sleep last night',enterkeyhint:i?'done':'next'},l);
+   input.value=parts[i];l.append(unit);input.onfocus=()=>input.select();return input;
+  };
+  const hours=unit(0,'hr','Hours'),minutes=unit(1,'min','Minutes');
+  function commit(){
+   const v=C.sleepHours(hours.value,minutes.value),bad=Number.isNaN(v);
+   for(const f of [hours,minutes])f.setAttribute('aria-invalid',String(bad));
+   if(bad){status.textContent='Use 0–59 min, up to 16h. Not saved.';return}
+   if(v===null){delete storage.sleep[t]}else storage.sleep[t]=v;
+   save();
+   status.textContent=v===null?'Cleared':'Saved · '+C.sleepText(v);
+   // Don't re-render while moving from hours to minutes: it destroys focus.
+   const n=left.filter(k=>k!=='sleep').length+(v===null?1:0),pill=h.querySelector('.pill');
+   pill.textContent=n?n+' left':'All in ✓';pill.classList.toggle('grindDone',!n);
+   window.renderSchedule?.();drawNights();
+  }
+  hours.onchange=minutes.onchange=commit;
+  hours.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();minutes.focus()}};
+  minutes.onkeydown=e=>{if(e.key==='Enter')minutes.blur()};
+  const history=make('details',{class:'nightHistory'},logCard);
+  make('summary',{text:'Last 7 nights · sleep & energy'},history);
+  const nights=make('div',{},history);
+  function drawNights(){
+   nights.replaceChildren();
+   for(const day of C.span(t,7).reverse()){
+    const n=Number(storage.sleep[day]),row=make('div',{class:'nightLog'},nights);
+    make('span',{text:E.code(day)},row);
+    const bar=make('div',{class:'bar'},row);make('div',{},bar).style.width=Math.max(0,Math.min(100,(n||0)*10))+'%';
+    make('strong',{text:C.sleepText(n)},row);
+    make('span',{text:['—','Low','OK','Good'][storage.energy[day]]||'—'},row);
+   }
+  }
+  drawNights();
   const e=make('div',{class:'dayRow'},logCard);make('span',{text:'Energy today'},e);const g=make('div',{class:'logChips',role:'group','aria-label':'Energy today'},e);
   for(const [v,n] of [[1,'Low'],[2,'OK'],[3,'Good']]){const b=make('button',{class:'chip',type:'button','aria-pressed':String(storage.energy[t]===v),text:n},g);b.onclick=()=>{if(storage.energy[t]===v)delete storage.energy[t];else storage.energy[t]=v;save();renderLog()}}
   const goal=window.eraProteinTarget?.()||100,p=Math.round(eaten('protein')),pr=make('div',{class:'dayRow'},logCard);

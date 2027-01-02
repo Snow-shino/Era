@@ -3,7 +3,14 @@
 const EraRoad = (() => {
  const DAYS=91, gap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
  const valid=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
- const active=(a,d)=>valid(a?.road?.start)&&!a.road.paused&&d>=a.road.start&&gap(a.road.start,d)<DAYS;
+ const inBlock=(a,d)=>valid(a?.road?.start)&&valid(d)&&d>=a.road.start&&gap(a.road.start,d)<DAYS;
+ // Changing plans must never stand in for acknowledging a stop.
+ function hold(a,d){
+  const r=a?.road;if(!valid(r?.start)||!valid(d)||d<r.start)return false;
+  const entry=r.log?.[d];
+  return !!entry?.pain||(!entry?.cleared&&!safe(r,d));
+ }
+ const active=(a,d)=>(inBlock(a,d)&&!a.road.paused)||hold(a,d);
  const names=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
  const phases=['Rebuild','Control','Spring','Flow'];
  const phase=w=>phases[w<=4?0:w<=8?1:w<=12?2:3];
@@ -152,7 +159,8 @@ const EraRoad = (() => {
   const code=names[(new Date(d+'T12:00:00').getDay()+1)%7],kind=ids[slot],light=week%4===0;
   const check=slot===6&&[2,4,6,8,10,12,13].includes(week);
   const paused=!safe(r,d)&&!rec.cleared,stop=paused||rec.pain||rec.restInstead;
-  const p={road:true,date:d,code,week,day:i+1,phase:phase(week),theme:weeks[week-1],light,kind,check,
+  const outside=!inBlock(a,d)||r.paused;
+  const p={road:true,outside,date:d,code,week,day:i+1,phase:phase(week),theme:outside?'Recovery':weeks[week-1],light,kind,check,
    title:'',why:'',type:'RECOVERY',items:[],minutes:0,rest:kind==='off'||!!stop,paused};
   const add=(id,name,dose,cue,n=1,extra={})=>{
    const entry=rec.ex?.[id],m=muscles[id]||muscles[extra.icon];
@@ -188,6 +196,10 @@ const EraRoad = (() => {
    const it=p.items[1],secs=runSeconds[it.level];
    p.runMins=it.n*secs[0]/60;p.minutes=10+Math.ceil((secs[0]+secs[1])*it.n/60);
    add('cool','Walk it out','5 min','Ease back to a stroll. Optional afterwards: 20 seconds each side for calf and hip flexor, twice.',1,{icon:'mobility'});
+   // Optional skill rehearsal: not a strength set or a progression credit.
+   if(i===0&&!easing)p.primer={start:990,minutes:6,title:'Pull-up practice',done:!!rec.primer,
+    dose:'1 × 3 · feet supported',
+    cue:'Only if fresh and pain-free. Walk 3 min, roll shoulders, then stand on a stable step at a bar. Keep both feet planted. Stand up with your legs, gently guiding elbows down. Keep nearly all weight on your feet. No hanging, slow negatives or max attempts. If you feel yesterday’s climb, skip. No bar? Rehearse the motion standing without resistance.'};
    return finish();
   }
   const wall=kind==='wall',power=kind==='power',early=week<=2;
@@ -267,6 +279,6 @@ const EraRoad = (() => {
   const x=ex[it.id]??={};Object.assign(x,{count:Math.min(n,it.n),n:it.n,level:it.level||0,strict:it.strict||0,light,rep:it.rep||it.dose});
   if(x.count<it.n){delete x.feel;delete rec.done}
  }
- return {DAYS,active,valid,progress,best,day,trained,phase,weeks,ladders,runSeconds,setCount,completed};
+ return {DAYS,inBlock,hold,active,valid,progress,best,day,trained,phase,weeks,ladders,runSeconds,setCount,completed};
 })();
 if(typeof module!=='undefined')module.exports=EraRoad;

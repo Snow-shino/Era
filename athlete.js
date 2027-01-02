@@ -187,7 +187,7 @@
  function renderSetup(){
   const a=A(),t=todayIso(),mon=E.code(t)==='Mon'?t:E.addDays(E.mondayOf(t),7);
   setup.replaceChildren();
-  if(a.road&&!a.road.paused&&E.isDate(a.road.start)&&t<=E.addDays(a.road.start,90)){setup.hidden=true;return}
+  if(E.road.hold(a,t)||a.road&&!a.road.paused&&E.isDate(a.road.start)&&t<=E.addDays(a.road.start,90)){setup.hidden=true;return}
   if(a.start&&(!a.end||a.end>=t)){
    setup.hidden=a.start<=t;if(!setup.hidden){make('div',{class:'eyebrow',text:'COMEBACK PLAN'},setup);make('h2',{text:'Starts '+shortDate(a.start)},setup);make('p',{class:'athWhy',text:'Until then your current plan stays as it is.'},setup);
     const b=make('button',{class:'btn small main',type:'button',text:'Start today instead'},setup);b.onclick=()=>{begin(t);changed()}}

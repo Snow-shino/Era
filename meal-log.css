@@ -1,0 +1,34 @@
+.fuel{--warm:var(--orange);--cool:var(--green);font-variant-numeric:tabular-nums;scroll-margin-top:12px}
+.fuelHead,.fuelMain,.foodButtons{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.fuelMain{margin:16px 0}
+.fuelLabel{color:var(--muted);font-size:12px;letter-spacing:.04em;font-weight:600}
+.fuelNumbers{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:4px 0}
+.fuelBig{font-weight:830;letter-spacing:-.045em;font-size:clamp(33px,9vw,48px);line-height:1.12}
+.fuelGoal{color:var(--muted);font-weight:620;font-size:clamp(18px,4.6vw,26px)}
+.fuelRing{display:grid;place-items:center;width:clamp(67px,19vw,95px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--warm) var(--fill),var(--stroke) 0)}
+.fuelRing b{display:grid;place-items:center;border-radius:50%;width:81%;height:81%;background:var(--panel);font-size:16px;color:var(--text)}
+.fuelStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.fuelTile{border-radius:12px;padding:11px 8px;display:grid;gap:3px;background:var(--panel2);overflow-wrap:anywhere}
+.fuelTile b{font-size:clamp(18px,4.8vw,24px)}
+.fuelTile:first-child b{color:var(--cool)}
+.fuelProtein{height:5px;background:var(--stroke);margin:10px 0;border-radius:8px}
+.fuelProtein i{display:block;background:var(--cool);height:100%;border-radius:8px}
+.chartTitle{margin:20px 0 9px}
+.fuelChart{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.fuelColumn{border-radius:10px;color:var(--muted);display:grid;justify-items:center;gap:6px;padding:6px 0;border:1px solid transparent;font-size:12px;background:none}
+.fuelColumn[aria-pressed=true]{background:var(--panel2);color:var(--warm);border-color:var(--stroke);font-weight:750}
+.fuelTrack{border-radius:6px;background:var(--stroke);height:56px;width:44%;display:flex;align-items:flex-end}
+.fuelTrack i{background:currentColor;width:100%;border-radius:6px}
+.fuelTarget summary{font-size:13px;cursor:pointer;color:var(--muted);padding:12px 0 4px}
+.fuelTarget input{background:var(--panel2);border:1px solid var(--stroke);border-radius:10px;width:120px;padding:10px;color:var(--text);font-size:16px}
+.foodButtons{justify-content:flex-start;margin-top:14px}
+.foodEntry{padding:12px 0;border-top:1px solid var(--stroke);overflow-wrap:anywhere}
+.foodName{font-size:15px;font-weight:680}
+.foodSummary,.foodMicro,.foodError{color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px}
+.foodMicro{display:block;font-size:12px}
+.foodTotal,.foodError{color:var(--warm);font-weight:700;line-height:1.45}
+.foodRemove{padding:8px 0;border:0;background:none;font-size:13px;color:var(--muted)}
+#mealReview{border-top:3px solid var(--warm);margin-top:0}
+#mealReview h2{margin:7px 0 14px}
+#mealReview .btn{min-height:46px}
+@media(max-width:360px){.fuelBig{font-size:30px}.fuelGoal{font-size:16px}.fuel .fuelRing{width:58px}.fuelRing b{font-size:13px}}
