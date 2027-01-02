@@ -25,6 +25,7 @@
 - **Strength:** 9 XP per set with reps (max 6 sets), plus 6 XP for checking off a plan exercise. Capped at 32 per exercise. Weight is optional for custom logs, so bodyweight work counts.
 - **Timed blocks** inside a lifting workout (wall time, HIIT) use the activity formula below.
 - **Activities:** minutes × effort (easy 0.6, moderate 0.8, hard 1.0), capped at 45 per workout. Moderate 45 minutes gives about the same XP as the old run log.
+- **Imported climbs:** Score each send or repeat as 4, unsent attempt as 2, capped at 45 base XP per day. Give full credit to grip and back; half rounded to biceps, core and shoulders. Subtract any same-day wall credit per muscle, never below zero. Replay the stored ticks, not gym points or guessed minutes. Removing the import reverses only its extra XP. Skill levels remain separate.
 - **Elevation:** 1 XP per 100 ft of gain goes to glutes and quads, up to 20. This applies to hikes, runs, walks, bikes and snowshoeing.
 - **No XP** for warm-ups, cool-downs, mobility, rest or stretches. This matches the original app.
 - **Quick run logs** from notifications now use the same Run model as a logged run.

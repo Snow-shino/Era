@@ -21,3 +21,31 @@ test('avoid overlaps and reject future dates or malformed workout data',()=>{
  assert.equal(C.parse('#schedule',d),null);
  for(const x of ['#climbs='+d,h+'.20fx',h.replace(d,'2031-02-29'),h+'.<tag>',h.replace(d,'2031-07-03')])assert.throws(()=>C.parse(x,d));
 });
+const groups={p:['grip','back'],s:['biceps','core','shoulders']};
+const rules={secondaryShare:.5,activityCap:45};
+const score=(rows,paid={})=>C.awards(rows,d,paid,groups,rules);
+test('imports pay directly from saved ticks without needing duration, gym points or a plan',()=>{
+ const rows=C.parse(h,d).entries;
+ const before=JSON.stringify(rows);
+ const x=score(rows);
+ assert.deepEqual(x,[{date:d,credit:{grip:14,back:14,biceps:7,core:7,shoulders:7},total:49}]);
+ assert.deepEqual(x,score(rows));assert.equal(JSON.stringify(rows),before);
+ assert.deepEqual(score(rows.map(r=>({...r,points:9999}))),x);
+ assert.deepEqual(score([]),[]);
+});
+test('only saved imports earn these points; no early or duplicate wall credit',()=>{
+ const xs=C.parse(h,d).entries;
+ assert.deepEqual(score([{d,g:'V1',s:true}, {...xs[0],d:'2031-07-03'},{...xs[0],d:'2030-02-30'}]),[]);
+ assert.equal(score(xs,{[d]:{grip:24,back:24,biceps:12,core:12,shoulders:12}})[0].total,0);
+ assert.equal(score(xs,{[d]:{grip:8,back:8,biceps:4,core:4,shoulders:4}})[0].total,21);
+ assert.equal(score(xs,{[d]:{back:100}})[0].total,35);
+});
+test('climb XP uses the daily activity cap, copies across backups and is reversible',()=>{
+ const x=C.parse(h,d).entries[0];
+ const list=Array.from({length:20},()=>({...x}));
+ const saved=JSON.parse(JSON.stringify(list));
+ assert.equal(score(saved)[0].credit.grip,45);
+ assert.equal(score(saved)[0].credit.biceps,23);
+ assert.equal(score(saved.slice(0,2))[0].total,28);
+ assert.equal(score(saved.slice(0,1))[0].total,14);
+});

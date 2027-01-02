@@ -27,7 +27,25 @@ const EraClimbLog=(()=>{
    best:sent.map(x=>x.g).sort((a,b)=>a.localeCompare(b,'en',{numeric:true})).filter(g=>g!=='VB').at(-1)||(sent.length?'VB':'—'),
    points:rows.every(x=>x.points!=null)?rows.reduce((s,x)=>s+Number(x.points),0):null};
  }
- return {parse,imported,status,summary};
+ // Dated imports often have no duration. Score work, not the gym's points
+ // or grade. A timed/plan entry for the same wall day already paid some XP:
+ // top each muscle up to the import value instead of stacking the two.
+ function awards(climbs,today,paid,muscles,rules){
+  const byDay=new Map();
+  for(const x of Array.isArray(climbs)?climbs:[]){
+   if(x?.via!=='climb-log'||!dateOK(x.d)||x.d>today||typeof x.s!=='boolean')continue;
+   byDay.set(x.d,Math.min(rules.activityCap,(byDay.get(x.d)||0)+(x.s?4:2)));
+  }
+  return Array.from(byDay,([date,base])=>{
+   const credit={},already=paid[date]||{};
+   for(const key of new Set([...muscles.p,...muscles.s])){
+    const amount=muscles.p.includes(key)?base:Math.round(base*rules.secondaryShare);
+    credit[key]=Math.max(0,amount-(already[key]||0));
+   }
+   return {date,credit,total:Object.values(credit).reduce((n,x)=>n+x,0)};
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+ }
+ return {parse,imported,status,summary,awards};
 })();
 if(typeof module!=='undefined')module.exports=EraClimbLog;
 if(typeof window!=='undefined'&&typeof storage!=='undefined')(function(){
@@ -36,11 +54,27 @@ if(typeof window!=='undefined'&&typeof storage!=='undefined')(function(){
  const title=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
  const btn=(parent,text,fn,main=false)=>{const b=make('button',{type:'button',class:'btn small'+(main?' main':''),text},parent);b.onclick=fn};
  const clear=()=>{if(location.hash.startsWith('#climbs='))history.replaceState(null,'',location.pathname+location.search);host.hidden=true;host.replaceChildren()};
+ window.eraImportedAwards=C.awards;
+ const xpLabel=x=>x.total?'+'+x.total+' body XP':'Already counted in wall training';
+ function xpLine(parent,d){
+  const x=bodyXPData().climbXP?.find(row=>row.date===d);
+  if(x)make('div',{class:'loggedXp',text:xpLabel(x)},parent);
+ }
+ window.eraClimbReceipt=rows=>{
+  const host=$('climbReceipt'),x=rows[0];
+  if(!host)return;host.replaceChildren();host.hidden=!x;if(!x)return;
+  make('div',{class:'bodyEyebrow',text:'BOULDERING · '+title(x.date)},host);
+  make('strong',{text:xpLabel(x)},host);
+  const chips=make('div',{class:'athPills'},host);
+  for(const [key,n] of Object.entries(x.credit))if(n)make('span',{class:'athTag sent',text:BODY_GROUPS.find(g=>g.key===key).name+' +'+n},chips);
+  make('div',{class:'athHint',text:'XP tracks training. Level percentages track skill goals.'},host);
+ };
  function draw(parent,d,rows){
   const s=C.summary(rows);
   make('div',{class:'eyebrow',text:'BOULDERING · '+title(d)},parent);
   make('h3',{text:s.sent+' / '+rows.length+' sent · Best '+s.best},parent);
   make('p',{class:'athHint',text:s.flashes+(s.flashes===1?' flash · ':' flashes · ')+s.repeats+(s.repeats===1?' repeat':' repeats')+(s.points==null?'':' · '+s.points+' pts')},parent);
+  if(C.imported(storage.athlete,d).length)xpLine(parent,d);
   const group=make('div',{class:'athPills'},parent);
   for(const x of rows)make('span',{class:'athTag'+(x.s?' sent':''),text:[x.color,x.g,x.style].filter(Boolean).join(' · ')},group);
  }
@@ -73,6 +107,7 @@ if(typeof window!=='undefined'&&typeof storage!=='undefined')(function(){
  };
  function open(){
   host.hidden=true;host.replaceChildren();
+  if(location.hash==='#body'){switchTab('body');$('bodyView').scrollIntoView({block:'start'});return}
   if(!location.hash.startsWith('#climbs='))return;
   switchTab('physical');host.hidden=false;
   try{
@@ -87,7 +122,7 @@ if(typeof window!=='undefined'&&typeof storage!=='undefined')(function(){
       commit(d,(rows,state)=>{if(C.status(state,d)!=='new')throw Error();return [...rows,...entries]});
       clear();host.hidden=false;
       make('strong',{role:'status',text:'✓ Saved · '+title(d)},host);
-      btn(host,'View workout',view);host.scrollIntoView({block:'start'});
+      xpLine(host,d);btn(host,'View workout',view);host.scrollIntoView({block:'start'});
      }catch{warn()}
     },true);
     btn(actions,'Cancel',clear);
