@@ -212,19 +212,20 @@
  /* ---------- goals and levels ---------- */
  const gv=$('goalsView');let openArea=null,openSport=null;
  function lvBadge(parent,n){const b=make('div',{class:'athLv'+(n?' on':'')},parent);make('small',{text:'LEVEL'},b);b.append(String(n));return b}
- function goalCard(parent,k,lv){
+ function goalCard(parent,k,lv,onRoad){
   const a=E.AREA[k],x=lv[k],w=make('div',{class:'athGoal','data-area':k},parent),r=make('div',{class:'athRow'},w),c=make('div',{},r);
   const t=make('div',{class:'athName',text:a.name},c);make('span',{class:'athTag'+(a.own?' own':''),text:a.own?'Your goal':A().goals[k]?'Changed by you':'Suggested'},t);
   const target=E.show(k,x.next)+(a.unit==='reps'||a.unit==='pull-ups'?' '+(a.unit==='reps'?'reps':a.unit):''),cmp=a.down?' or faster':'';
-  make('div',{class:'athHint',text:a.label+' · '+(x.level?'level '+(x.level+1)+' at ':'level 1 at ')+target+cmp},c);
+  const label=onRoad&&k==='grip'?'20 mm edge hang (later)':a.label;
+  make('div',{class:'athHint',text:label+' · '+(x.level?'level '+(x.level+1)+' at ':'level 1 at ')+target+cmp},c);
   lvBadge(r,x.level);
   const bar=make('div',{class:'bar'},w);make('div',{},bar).style.width=Math.round(x.pct*100)+'%';
   make('div',{class:'athHint',text:x.tested?'Best so far: '+E.show(k,x.best):'Not tested yet'},w);
   const open=openArea===k,b=make('button',{class:'btn small',type:'button',text:open?'Close':'Log or change','aria-expanded':String(open)},w);b.style.marginTop='8px';b.onclick=()=>{openArea=open?null:k;renderGoals()};
   if(!open)return;
-  make('p',{class:'athHint',text:a.how},w);
+  make('p',{class:'athHint',text:onRoad?'Enter a result you already have. No extra test today.':a.how},w);
   const time=a.unit==='time',row=make('div',{class:'athLog'},w),d=make('input',{type:'date',max:todayIso(),'aria-label':'Date'},row);d.value=todayIso();
-  const i=make('input',{type:'text',inputmode:time?'text':'numeric',placeholder:time?'min:sec':a.unit,'aria-label':a.label+' result'},row),s=make('button',{class:'btn small main',type:'button',text:'Save result'},row);
+  const i=make('input',{type:'text',inputmode:time?'text':'numeric',placeholder:time?'min:sec':a.unit,'aria-label':label+' result'},row),s=make('button',{class:'btn small main',type:'button',text:'Save result'},row);
   s.onclick=()=>{const before=saveResult(k,E.isDate(d.value)?d.value:todayIso(),i.value);if(before)changed(before)};
   const g=make('div',{class:'athLog'},w);g.style.marginTop='8px';const gi=make('input',{type:'text',inputmode:time?'text':'numeric','aria-label':'Level 1 goal for '+a.name},g);gi.value=time?E.clock(x.goal):x.goal;
   const gb=make('button',{class:'btn small',type:'button',text:'Set level 1 goal'},g);gb.onclick=()=>{const n=E.parse(k,gi.value);if(!n){alert(time?'Enter a time like 12:00.':'Enter a number above 0.');return}if(n===a.goal)delete A().goals[k];else A().goals[k]=n;changed()};
@@ -267,11 +268,15 @@
  function renderGoals(){
   if(gv.hidden)return;
   const a=A(),lv=E.levels(a,tests()),t=todayIso();gv.replaceChildren();
-  const [p1]=panel('goalsFirst','Your first goals','Hit a goal and that body part reaches level 1. Every level after that is one small step past your best.');
-  for(const k of ['back','grip','engine'])goalCard(p1,k,lv);weightCard(p1);
+  // Use the same date and recovery holds as Training, regardless of the visual theme.
+  const onRoad=E.road.active(a,t);
+  const [p1]=onRoad
+   ?panel('goalsFirst','Long-term goals','Road to 5 · Check Training for today’s workout or rest day. No max hangs or boss tests.')
+   :panel('goalsFirst','Your first goals','Hit a goal and that body part reaches level 1. Every level after that is one small step past your best.');
+  for(const k of ['back','grip','engine'])goalCard(p1,k,lv,onRoad);weightCard(p1);
   const parts=E.AREAS.filter(x=>x.k!=='engine'),at1=parts.filter(x=>lv[x.k].level>0).length;
   const [p2,h2]=panel('goalsParts','Every body part','These goals are suggestions to get you going. Change any of them.');make('span',{class:'pill',text:at1+' of '+parts.length+' at level 1'},h2);
-  for(const x of E.AREAS)if(!x.own)goalCard(p2,x.k,lv);
+  for(const x of E.AREAS)if(!x.own)goalCard(p2,x.k,lv,onRoad);
   const climbs=E.climbSessions(a,storage.custom),[p3]=panel('goalsSports','Your four sports','Finish every step on a rung to reach that level. Dashed boxes tick themselves from your logs.');
   for(const s of E.SPORTS){
    const x=E.sport(a,s,lv,climbs),dt=make('details',{class:'athSport'},p3);dt.open=openSport===s.k;
@@ -282,11 +287,11 @@
     for(const st of row.steps){const b=make(st.auto?'div':'button',Object.assign({class:'athTick'+(st.done?' yes':'')+(st.auto?' auto':'')},st.auto?{}:{type:'button','aria-pressed':String(st.done)}),g);make('i',{text:'✓','aria-hidden':'true'},b);make('span',{text:st.text},b);if(!st.auto)b.onclick=()=>{if(st.done)delete a.path[st.id];else a.path[st.id]=true;changed()}}
    }
   }
-  if(!E.road.active(a,t)){
+  if(!onRoad){
   const [pb,hb]=panel('goalsBosses','Boss fights','Every fourth week is light, and each day one boss wakes up. Beat your old record to win. A miss costs nothing.');
   const fights=E.BOSSES.map(b=>E.boss(a,b.k,t,tests())),won=fights.reduce((n,x)=>n+x.trophies,0);make('span',{class:'pill',text:'🏆 '+won},hb);
   for(const x of fights){const c=bossHead(make('div',{class:'athGoal'},pb),x);make('div',{class:'athHint',text:x.b.line},c);make('div',{class:'athHint',text:(x.trophies?'Beaten '+x.trophies+(x.trophies===1?' time':' times')+' · ':'')+(x.open?'Awake this week, '+x.b.day:x.wakes?'Sleeping until '+shortDate(E.addDays(E.mondayOf(x.wakes),['Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(x.b.day))):'Start the plan to wake it')},c)}
-  }else panel('roadGoals','Road to 5 · V4','Use Training for your next steps. Your long-term levels stay separate. No max hangs or boss tests during this block.');
+  }
   const cs=E.climbStats(a,t),[pc]=panel('goalsClimbs','Climb log',cs.total?'':'Log each problem on climbing days, or here.');
   if(cs.total){
    const st=make('div',{class:'stats'},pc),bx=(l,v,u)=>{const x=make('div',{class:'stat'},st);make('small',{text:l},x);make('b',{text:v},x);make('small',{text:u},x)};
@@ -299,9 +304,13 @@
   if(!E.usesColors(a)){make('button',{class:'btn small main',type:'button',text:'Use color circuits'},gd).onclick=()=>{a.grades=E.COLOR_GRADES.slice();changed()};make('p',{class:'athHint',text:E.COLORS.map(x=>x[0]+' '+x[1]).join(', ')+'. The ranges are rough and overlap, so check the chart at your gym.'},gd)}
   const gr=make('div',{class:'athLog'},gd),gi=make('input',{type:'text','aria-label':'Grades, easiest to hardest',placeholder:'easy, medium, hard'},gr);gi.style.maxWidth='none';gi.style.flex='1 1 200px';gi.value=Array.isArray(a.grades)?a.grades.join(', '):'';
   make('button',{class:'btn small',type:'button',text:'Save grades'},gr).onclick=()=>{const g=E.parseGrades(gi.value);if(g.length===1){alert('Add at least two grades, or leave it empty.');return}if(g.length)a.grades=g;else delete a.grades;changed()};
-  const [p4]=panel('goalsLater','Moves that open later','Good moves from your older plans. Each one opens when your body is ready for it.');
-  for(const m of E.LATER){const on=E.gateOpen(m.gate,lv),r=make('div',{class:'athLater'+(on?' open':'')},p4);make('span',{text:m.name},r);make('span',{text:on?'Open':'🔒 '+E.gateText(m.gate)},r)}
-  if(!E.road.active(a,t)&&a.start&&(!a.end||a.end>=t)){
+  if(onRoad)return;
+  const [p4]=panel('goalsLater','Older plan milestones','A check marks a level you reached, not an exercise to add.');
+  for(const m of E.LATER){
+   const met=E.gateOpen(m.gate,lv),r=make('div',{class:'athLater'+(met?' open':'')},p4);
+   make('span',{text:m.name},r);make('span',{text:(met?'✓ ':'')+E.gateText(m.gate)},r);
+  }
+  if(a.start&&(!a.end||a.end>=t)){
    const [p5]=panel('goalsPlan','Plan','Started '+shortDate(a.start)+'. Your older plan and all its logs are still here.');
    const b=make('button',{class:'btn small',type:'button',text:'Go back to my old plan'},p5);b.onclick=()=>{if(!confirm('Switch back to the older weekly plan from today? Everything you logged stays.'))return;if(a.start>=t){delete a.start;delete a.end}else a.end=E.addDays(t,-1);changed()};
   }
