@@ -157,7 +157,7 @@ if(typeof window!=='undefined'&&typeof storage!=='undefined')(function(){
      }
      const raw=JSON.stringify(before?snapshot:data);
      localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('Storage');
-     storage={...storage,...JSON.parse(raw)};
+     storage={...storage,...JSON.parse(raw)};sharedLog.adopt(raw);
     }catch{
      review.querySelector('.foodError')||el(review,'p','foodError','Save not confirmed. Check device storage and reload this link to review the log.');return;
     }
@@ -169,17 +169,6 @@ if(typeof window!=='undefined'&&typeof storage!=='undefined')(function(){
   }else btn(review,'View log',clearLink);
   review.scrollIntoView({block:'start'});
  }
- // A link may open a new mobile tab. Mirror saved nutrition there and back
- // so the older open tab doesn't clobber a meal with its next quick log.
- window.addEventListener('storage',event=>{
-  if(event.key!==KEY||!event.newValue)return;
-  try{
-   const data=JSON.parse(event.newValue);
-   if(data.nutrition&&JSON.stringify(storage.nutrition)!==JSON.stringify(data.nutrition)){
-    storage.nutrition=data.nutrition;renderNutrition();window.renderSchedule?.();
-   }
-  }catch{}
- });
  window.addEventListener('hashchange',incoming);
  paint();incoming();
 })();

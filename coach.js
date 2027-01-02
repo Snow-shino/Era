@@ -78,7 +78,7 @@
    for(const f of [hours,minutes])f.setAttribute('aria-invalid',String(bad));
    if(bad){status.textContent='Use 0–59 min, up to 16h. Not saved.';return}
    if(v===null){delete storage.sleep[t]}else storage.sleep[t]=v;
-   save();
+   if(!save()){status.textContent='Not saved';return}
    status.textContent=v===null?'Cleared':'Saved · '+C.sleepText(v);
    // Don't re-render while moving from hours to minutes: it destroys focus.
    const n=left.filter(k=>k!=='sleep').length+(v===null?1:0),pill=h.querySelector('.pill');

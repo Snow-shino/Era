@@ -55,7 +55,7 @@ if(typeof window!=='undefined'&&typeof storage!=='undefined')(function(){
   if(localStorage.getItem(KEY)!==before)throw Error();
   localStorage.setItem(KEY,value);
   if(localStorage.getItem(KEY)!==value)throw Error();
-  storage={...storage,...state};
+  storage={...storage,...state};sharedLog.adopt(value);
   week=monday(new Date(d+'T12:00:00'));selected=EraAthlete.code(d);
   render();window.eraRenderGoals?.();window.renderSchedule?.();
  }
@@ -99,15 +99,5 @@ if(typeof window!=='undefined'&&typeof storage!=='undefined')(function(){
   }catch{make('p',{text:'Invalid climb link. Nothing saved.'},host);btn(host,'Close',clear)}
   host.scrollIntoView({block:'start'});
  }
- window.addEventListener('storage',e=>{
-  if(e.key!==KEY||!e.newValue)return;
-  try{
-   const climbs=JSON.parse(e.newValue)?.athlete?.climbs;
-   if(Array.isArray(climbs)&&JSON.stringify(climbs)!==JSON.stringify(storage.athlete?.climbs)){
-    storage.athlete=EraAthlete.normalize(storage.athlete);storage.athlete.climbs=climbs;
-    render();window.eraRenderGoals?.();
-   }
-  }catch{}
- });
  window.addEventListener('hashchange',open);render();open();
 })();
