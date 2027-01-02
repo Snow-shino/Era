@@ -361,9 +361,11 @@ const EraAthlete=(()=>{
  }
  function awards(a,today,rules,tests){
   a=normalize(a);const out=[],ALL=M(AREAS.filter(x=>x.k!=='engine').map(x=>x.k));
-  for(const [d,r] of Object.entries(a.road?.log||{})){
-   if(d>today||!road.active(a,d))continue;
-   const p=road.day(a,d,tests);
+  // Replay earned sets even while the user is looking at the previous plan.
+  const earned=a.road?.paused?{...a,road:{...a.road,paused:false}}:a;
+  for(const d of Object.keys(a.road?.log||{})){
+   if(d>today||!road.inBlock(a,d))continue;
+   const p=road.day(earned,d,tests);
    for(const it of p.items)if(it.ex.m&&it.entry?.count)out.push({date:d,muscles:it.ex.m,base:it.id==='run'?rules.activity(p.runMins*it.entry.count/it.n,'easy'):rules.strength(it.entry.count)});
   }
   if(!a.start)return out;

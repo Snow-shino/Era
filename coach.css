@@ -31,3 +31,13 @@
 .potBar .real{background:var(--green)}.potBar .pretend{background-color:#ff853855;background-image:repeating-linear-gradient(135deg,var(--orange) 0,var(--orange) 6px,transparent 6px,transparent 10px)}
 .lifeCard .athClimb .bar{background:#0d0f13;border:1px solid var(--stroke)}
 .potKey{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.potKey .pretend::before,.potKey .real::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--orange)}.potKey .real::before{background:var(--green)}
+.nightRow small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.nightFields,.nightRow .nightFields label{display:flex;align-items:center;gap:6px;flex:none}
+.nightFields label{color:var(--muted);font-size:13px}
+.nightFields input{width:48px;min-height:44px;padding:9px 2px;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.nightFields input[aria-invalid=true]{border-color:var(--orange)}
+.nightHistory summary{cursor:pointer;color:var(--muted);font-size:13px;padding:5px 0 12px}
+.nightLog{display:grid;grid-template-columns:36px 1fr 62px 38px;align-items:center;gap:8px;font-size:13px;min-height:29px;font-variant-numeric:tabular-nums}
+.nightLog .bar{margin:0}
+.nightLog span{color:var(--muted)}
+.nightHistory:not([open]){margin-bottom:0}

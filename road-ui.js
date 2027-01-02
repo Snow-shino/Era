@@ -63,6 +63,12 @@
   line(titles,live?(t<d?'STARTS '+label(d).toUpperCase():d<t?'BLOCK COMPLETE':'WEEK '+p.week+' / 13 · '+p.phase.toUpperCase()):'CLIMBING  /  13 WEEKS','eyebrow');
   make('h2',{text:'Road to 5'},titles);
   skyline(top,p?.week||1);
+  if(R.hold(a,t)&&(!live||t>d)){
+   line(titles,'Recovery is still active.','rfSub');
+   button(banner,'Open recovery',()=>show(t),'btn main small');
+   if(r.paused)button(banner,'Resume original dates',()=>{delete r.paused;update()});
+   return;
+  }
   if(!p){
    line(titles,'Pull-ups  /  V4  /  Agility','rfSub');
    if(r?.paused){
@@ -100,10 +106,11 @@
    });
   }
   if(t<d)line(banner,'Start fresh. No need to catch up on the old workout below.','athHint');
+  if(p.primer)button(banner,(p.primer.done?'✓ ':'')+'Later · pull-up practice →',()=>{show(d);document.querySelector('.rfPrimer')?.scrollIntoView({block:'start'})},'btn small');
   const strip=make('div',{class:'rfStrip'},banner);
   const symbols={run:'↝',off:'☾',power:'↟',wall:'△',strength:'◆'};
   const words={run:'Run',off:'Rest',power:'Pull',wall:'Wall',strength:'Pull'};
-  const focus=R.active(a,sel())?sel():d;
+  const focus=R.inBlock(a,sel())?sel():d;
   const first=E.addDays(focus,-((E.day(a,focus,storage.tests).day-1)%7));
   for(let i=0;i<7;i++){
    const when=E.addDays(first,i),s=E.day(a,when,storage.tests),id=s.rest?'off':s.kind;
@@ -160,18 +167,20 @@
   const d=p.date,r=A().road,rec=r.log?.[d]||{},preview=d>now();
   const stop=()=>{if(confirm('Stop loading and switch to recovery? Logged work stays.')){record(d).pain=true;update()}};
   const place=make('div',{class:'rfSession'},host);
+  if(!p.outside){
   const nav=make('div',{class:'rfPager'},place);
   button(nav,'‹',()=>show(E.addDays(d,-1)),'btn small',{'aria-label':'Previous program day'}).disabled=p.day===1;
   const mid=make('div',{},nav);
   line(mid,label(d)+' · Day '+p.day+' / 91','rfValue');
   line(mid,p.theme+(p.light?' · Light':''),'athHint');
   button(nav,'›',()=>show(E.addDays(d,1)),'btn small',{'aria-label':'Next program day'}).disabled=p.day===91;
+  }else line(place,label(d)+' · Recovery stays on across plans','rfValue');
   if(preview)line(place,'Preview only · targets update from your logs.','rfPreview');
   line(place,p.why,'rfBrief');
   if(p.rest){
    if(!preview){
-    if(p.paused)button(place,'I’ve recovered · resume gently',()=>{
-     if(confirm('Resume only if daily movement and warm-up are pain-free, with clinical clearance for an injury.')){record(d).cleared=true;update()}
+    if(p.paused&&!rec.pain&&d===now())button(place,'I’ve recovered · resume gently',()=>{
+     if(confirm('Resume only if daily movement and warm-up are pain-free, with clinical clearance for an injury.'+(p.outside?' The previous plan will appear. Scale it down; don’t restart at full load.':''))){record(d).cleared=true;update()}
     });
     button(place,p.done?'✓ Rested · undo':'I rested',()=>{record(d).rest=!p.done;update()},'btn main');
     if(rec.restInstead&&!rec.pain)button(place,'Show planned day',()=>{delete record(d).restInstead;delete record(d).rest;update()});
@@ -248,6 +257,17 @@
     }
    }
   }
+  if(p.primer){
+   const block=make('section',{class:'rfExercise rfPrimer','data-move':'primer'},place);
+   line(block,'LATER · OPTIONAL · 6 MIN','eyebrow');
+   const head=make('div',{class:'rfLead'},block);art(head,{icon:'pull'});
+   const copy=make('div',{},head);line(copy,p.primer.title,'athName');line(copy,p.primer.dose,'athDose');
+   line(block,p.primer.cue,'rfGuard');
+   if(!preview){
+    button(block,p.primer.done?'✓ Practiced · undo':'Mark practice done',()=>{record(d).primer=!p.primer.done;update()},'btn small');
+    button(block,'Pain · stop',stop,'btn small');
+   }
+  }
   if(!preview&&p.kind==='wall')climbBox(place,d);
   if(!preview){
    const b=button(place,rec.done?'Undo early finish':p.done?'✓ Complete':'Finish with what I did',()=>{record(d).done=!rec.done;update()},'btn main');
@@ -259,6 +279,10 @@
   for(const x of [eb,h,sub,small])if(!x.dataset.old)x.dataset.old=x.textContent;
   eb.textContent='ROAD TO 5 · DAY '+p.day;h.textContent=p.theme;sub.textContent='Climb · Pull · Move';small.textContent='of 13';
   $('phase').textContent=p.week;$('phasePill').textContent=p.phase.toUpperCase();
+  if(p.outside){
+   eb.textContent='RECOVERY';h.textContent='Rest today';sub.textContent='Training on hold';
+   $('phase').textContent='–';small.textContent='on hold';$('phasePill').textContent='REST';
+  }
   const days=E.week(A(),p.date,storage.tests).days;
   $('completed').textContent=days.filter(x=>x?.done&&!x.rest).length;
   $('cardioSum').textContent=days.reduce((s,v)=>s+(v?.items?.find(x=>x.id==='run')?.done&&v.road?v.runMins:0),0);

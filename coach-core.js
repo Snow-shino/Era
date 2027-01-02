@@ -3,6 +3,19 @@
 const EraCoach=(()=>{
  const E=typeof EraAthlete!=='undefined'?EraAthlete:require('./athlete-core.js');
  const {addDays,mondayOf,code,isDate}=E;
+ // Keep the backup format (hours) but parse and display whole minutes.
+ function sleepHours(hours,minutes){
+  const h=String(hours).trim(),m=String(minutes).trim();
+  if(!h&&!m)return null;
+  if(!/^\d{0,2}$/.test(h)||!/^\d{0,2}$/.test(m)||+m>59)return NaN;
+  const total=Number(h)*60+Number(m);
+  return total>0&&total<=960?total/60:NaN;
+ }
+ function sleepParts(hours){
+  const n=Math.round(Number(hours)*60);
+  return n>0&&Number.isFinite(n)?[String(Math.floor(n/60)),String(n%60).padStart(2,'0')]:['',''];
+ }
+ const sleepText=h=>{const [hours,mins]=sleepParts(h);return hours?hours+'h '+mins+'m':'—'};
  const HOUR=18,SLOTS=['Wed','Sun'],MAX=2;
  const mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
  const span=(end,n)=>Array.from({length:n},(_,i)=>addDays(end,i-n+1)); // n days, last one is end
@@ -56,7 +69,7 @@ const EraCoach=(()=>{
   const s=logged(span(end,7),d=>val(x.sleep,d)),en=logged(span(end,7),d=>val(x.energy,d));
   const feel=span(end,10).flatMap(d=>Object.values(x.athlete.log?.[d]?.ex||{})).filter(e=>e?.sets?.some(Boolean)),bad=feel.filter(e=>['tough','pain'].includes(e.feel)).length;
   const signs=[];
-  if(s.length>=3&&mean(s)<6.5)signs.push('sleep averaged '+mean(s).toFixed(1)+' hours');
+  if(s.length>=3&&mean(s)<6.5)signs.push('sleep averaged '+sleepText(mean(s)));
   if(en.filter(n=>n===1).length>=3)signs.push('energy was low on '+en.filter(n=>n===1).length+' days');
   if(feel.length>=6&&bad/feel.length>=.4)signs.push('a lot of sets felt tough');
   return signs;
@@ -248,7 +261,7 @@ const EraCoach=(()=>{
   const w=logged(week,d=>waterOn(x,d)),p=logged(week,d=>proteinOn(x,d)),k=logged(week,d=>kcalOn(x,d)),days=n=>' on '+n+' logged day'+(n===1?'':'s');
   sec('food','Food and water',true,[w.length&&'Water '+avg(w)+' oz a day, goal '+x.goals.water+days(w.length),p.length&&'Protein '+avg(p)+' g a day, goal '+x.goals.protein+days(p.length),k.length&&'Calories '+num(Math.round(mean(k)))+' a day'+(x.food?.kcal?', target '+num(x.food.kcal):'')+days(k.length)]);
   const st=logged(week,d=>val(x.steps,d)),sl=logged(week,d=>val(x.sleep,d)),en=logged(week,d=>val(x.energy,d));
-  sec('recovery','Steps, sleep and energy',true,[st.length&&'Steps '+num(Math.round(mean(st)))+' a day'+days(st.length),sl.length&&'Sleep '+avg(sl,1)+' h a night'+days(sl.length),en.length&&'Energy low '+en.filter(n=>n===1).length+', ok '+en.filter(n=>n===2).length+', good '+en.filter(n=>n===3).length]);
+  sec('recovery','Steps, sleep and energy',true,[st.length&&'Steps '+num(Math.round(mean(st)))+' a day'+days(st.length),sl.length&&'Sleep '+sleepText(mean(sl))+' a night'+days(sl.length),en.length&&'Energy low '+en.filter(n=>n===1).length+', ok '+en.filter(n=>n===2).length+', good '+en.filter(n=>n===3).length]);
   const t=trend(x,today);sec('weight','Weight',true,[t.now&&'7-day average '+t.now.toFixed(1)+' lb'+(t.pct!=null?', '+(t.perWeek>0?'+':'')+t.perWeek.toFixed(1)+' lb a week over two weeks':'')]);
   const last=c.reviews[c.reviews.length-1],fs=focusState(x,c.focus,today);
   sec('review','Last review',true,[last&&last.changes.map(h=>h.title+(h.undone?' (undone)':'')).join('; '),fs&&COUNT[c.focus.key].name+' goal: '+fs.have+' of '+fs.need+' days']);
@@ -258,6 +271,6 @@ const EraCoach=(()=>{
   return out;
  }
  const checkinText=(parts,today)=>['Era check-in, last 7 days to '+today].concat(parts.filter(p=>p.on).flatMap(p=>['',p.name.toUpperCase(),...p.lines.map(l=>'- '+l)])).join('\n');
- return {HOUR,SLOTS,MAX,slot,nextSlot,normalize,due,COUNT,focusState,trend,drained,stall,climbMix,review,checkin,checkinText,span,waterOn,proteinOn,kcalOn};
+ return {sleepHours,sleepParts,sleepText,HOUR,SLOTS,MAX,slot,nextSlot,normalize,due,COUNT,focusState,trend,drained,stall,climbMix,review,checkin,checkinText,span,waterOn,proteinOn,kcalOn};
 })();
 if(typeof module!=='undefined')module.exports=EraCoach;
