@@ -14,14 +14,14 @@ const EraSchedule=(()=>{
  function rows(x){
   const t=times(x.times),out=[],late=m=>Math.min(1435,m),add=(k,start,duration,title,note,done,extra)=>{if(!t.off.includes(k))out.push(Object.assign({id:'plan-'+k,plan:k,start,duration,title,note,done:!!done},extra))};
   if(x.grind?.n)add('grind',t.morning,40,NAMES.grind,x.grind.done>=x.grind.n?'All '+x.grind.n+' done':(x.grind.done?x.grind.done+' of '+x.grind.n+' done':x.grind.n+' items')+(x.grind.move?' · '+x.grind.move:''),x.grind.done>=x.grind.n);
-  add('creatine',x.grind?.n?late(t.morning+40):t.morning,5,'Creatine','The amount is on your label',x.creatine);
-  const at=x.weekday>4?t.weekend:t.weekday,p=x.plan;
-  if(p?.rest)add('session',at,0,'Rest day','No training. It counts toward your week.',p.done,{rest:true});
+  add('creatine',x.grind?.n?late(t.morning+40):x.plan?.morning?late(t.morning+x.plan.minutes):t.morning,5,'Creatine','The amount is on your label',x.creatine);
+  const p=x.plan,at=p?.morning?t.morning:x.weekday>4?t.weekend:t.weekday;
+  if(p?.rest)add('session',at,0,p.road?p.title:'Rest day','No training. It counts toward your week.',p.done,{rest:true});
   else if(p)add('session',at,p.minutes,p.title,(p.short?'25-minute version':'About '+p.minutes+' min')+(p.light?' · Light week':'')+(p.done?'':p.count?' · '+p.count+' of '+p.total+' done':''),p.done);
   else if(x.old)add('session',at,x.old.minutes,x.old.title,x.old.minutes?'About '+x.old.minutes+' min':'No training',x.old.done);
   add('log',t.evening,5,'Log your day',x.logLeft?.length?(x.logStarted?'Left: ':'To log: ')+x.logLeft.join(', '):'All in',!x.logLeft?.length);
   if(x.review&&x.review!=='none')add('review',late(t.evening+5),5,'Coach review',x.review==='seen'?'Read':x.review==='ready'?'Ready to read':'One or two changes from your logs',x.review==='seen');
-  return out;
+  return p?.morning?out.sort((a,b)=>a.start-b.start):out;
  }
  return {DEFAULTS,NAMES,times,rows,valid};
 })();

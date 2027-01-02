@@ -42,7 +42,7 @@
   const S=EraSchedule,t=S.times(storage.planTimes),dialog=el(root,'dialog'),form=el(dialog,'form');
   el(form,'h2','','Training plan on your schedule');el(form,'small','','Titles and lengths follow the plan. Set the times that suit you.');
   const box=el(form,'div','sch-times'),inputs={};
-  for(const [k,n] of [['morning','Morning activation'],['weekday','Training, Monday to Friday'],['weekend','Weekend training or rest'],['evening','Evening log']]){const l=el(box,'label','',n),i=el(l,'input');i.type='time';i.required=true;i.value=hm(t[k]);inputs[k]=i}
+  for(const [k,n] of [['morning','Morning activation or outdoor run'],['weekday','Training, Monday to Friday'],['weekend','Weekend training or rest'],['evening','Evening log']]){const l=el(box,'label','',n),i=el(l,'input');i.type='time';i.required=true;i.value=hm(t[k]);inputs[k]=i}
   const shows={};for(const [k,n] of Object.entries(S.NAMES)){const l=el(form,'label','sch-tick'),i=el(l,'input');i.type='checkbox';i.checked=!t.off.includes(k);el(l,'span','','Show '+n.toLowerCase());shows[k]=i}
   const actions=el(form,'div','sch-line');btn(actions,'sch-btn','Cancel',()=>dialog.close());el(actions,'button','sch-main','Save').type='submit';
   form.onsubmit=e=>{e.preventDefault();const next={off:Object.keys(shows).filter(k=>!shows[k].checked)};for(const k in inputs)next[k]=Math.round(inputs[k].valueAsNumber/60000);storage.planTimes=next;window.save();dialog.close();render()};

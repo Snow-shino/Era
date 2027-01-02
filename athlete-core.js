@@ -1,6 +1,7 @@
 /* Era v1.25 — comeback plan: the plan, the progression rules and the levels. No screen code here, so it can be tested.
    Everything personal (results, weights, start date, goal changes) lives in storage.athlete on the device, never in this file. */
 const EraAthlete=(()=>{
+ const road=typeof EraRoad!=='undefined'?EraRoad:require('./road-core.js');
  const DAY=864e5,noon=d=>new Date(d+'T12:00:00');
  const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
  const addDays=(d,n)=>{const x=noon(d);x.setDate(x.getDate()+n);return iso(x)};
@@ -298,7 +299,7 @@ const EraAthlete=(()=>{
 
  /* ---------- one day ---------- */
  function day(a,date,tests){
-  a=normalize(a);if(!active(a,date))return null;
+  a=normalize(a);if(road.active(a,date))return road.day(a,date,tests);if(!active(a,date))return null;
   const c=code(date),W=WEEK[c],week=weekNo(a,date),light=isLight(week),rec=a.log[date]||{},lv=levels(a,tests);
   const short=rec.short===true,choice=W.choices?(W.choices[rec.choice]?rec.choice:'climb'):null;
   if(W.rest)return {date,code:c,week,light,rest:true,title:W.title,type:W.type,why:W.why,minutes:0,items:[],total:1,count:rec.rest?1:0,done:rec.rest===true};
@@ -360,6 +361,11 @@ const EraAthlete=(()=>{
  }
  function awards(a,today,rules,tests){
   a=normalize(a);const out=[],ALL=M(AREAS.filter(x=>x.k!=='engine').map(x=>x.k));
+  for(const [d,r] of Object.entries(a.road?.log||{})){
+   if(d>today||!road.active(a,d))continue;
+   const p=road.day(a,d,tests);
+   for(const it of p.items)if(it.ex.m&&it.entry?.count)out.push({date:d,muscles:it.ex.m,base:it.id==='run'?rules.activity(p.runMins*it.entry.count/it.n,'easy'):rules.strength(it.entry.count)});
+  }
   if(!a.start)return out;
   // The bar hang, pull-up, jump and plank records already pay through the monthly tests; the mile and the edge pay here.
   for(let m=mondayOf(a.start);m<=today;m=addDays(m,7))for(const [k,mu] of [['engine',RUN],['grip',M(['grip'],['back'])]]){const x=boss(a,k,m,tests);if(x.open&&x.won){const hit=results(a,k,tests).find(y=>y.d>=m&&y.v===x.now);if(hit&&hit.d<=today)out.push({date:hit.d,muscles:mu,base:40})}}
@@ -373,7 +379,7 @@ const EraAthlete=(()=>{
     const n=(e.sets||[]).filter(s=>s&&Number(s.r)>0).length;if(n)out.push({date:d,muscles:ex.m,base:rules.strength(n)});
    }
   }
-  for(let m=mondayOf(a.start);m<=today;m=addDays(m,7))if(week(a,m,tests).steady)out.push({date:addDays(m,6)<=today?addDays(m,6):today,muscles:ALL,base:15});
+  for(let m=mondayOf(a.start);m<=today;m=addDays(m,7))if(!road.active(a,m)&&week(a,m,tests).steady)out.push({date:addDays(m,6)<=today?addDays(m,6):today,muscles:ALL,base:15});
   return out.filter(x=>x.base>0);
  }
 
@@ -413,6 +419,7 @@ const EraAthlete=(()=>{
  ];
  function climbSessions(a,custom){
   const days=new Set((a.climbs||[]).map(x=>x?.d).filter(isDate));for(const [d,x] of Object.entries(a.log||{}))if(['technique','boulder','easyclimb','mileage'].some(id=>x?.ex?.[id]?.on))days.add(d);
+  for(const [d,x] of Object.entries(a.road?.log||{}))if(x?.ex?.wall?.count||x?.ex?.bonusWall?.count)days.add(d);
   return days.size+(Array.isArray(custom)?custom:[]).filter(w=>w?.type==='climb').length;
  }
  function sport(a,s,lv,climbs){
@@ -424,6 +431,6 @@ const EraAthlete=(()=>{
   });
   return {level:reached,rows};
  }
- return {COLORS,COLOR_GRADES,usesColors,gradeLabel,round,ALTS,nameOf,BOSSES,BOSS,boss,showBoss,V_GRADES,grades,parseGrades,climbStats,AREAS,AREA,EX,WEEK,LATER,SPORTS,PACE,WHY,iso,addDays,mondayOf,code,isDate,normalize,active,weekNo,isLight,goalOf,results,level,levels,gateOpen,gateText,show,parse,clock,target,setsFor,dose,day,grindDetail,pullDays,week,awards,climbSessions,sport};
+ return {road,COLORS,COLOR_GRADES,usesColors,gradeLabel,round,ALTS,nameOf,BOSSES,BOSS,boss,showBoss,V_GRADES,grades,parseGrades,climbStats,AREAS,AREA,EX,WEEK,LATER,SPORTS,PACE,WHY,iso,addDays,mondayOf,code,isDate,normalize,active,weekNo,isLight,goalOf,results,level,levels,gateOpen,gateText,show,parse,clock,target,setsFor,dose,day,grindDetail,pullDays,week,awards,climbSessions,sport};
 })();
 if(typeof module!=='undefined')module.exports=EraAthlete;
