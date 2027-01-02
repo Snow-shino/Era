@@ -106,7 +106,8 @@
   const date=iso(dateFor(selected,week));
   const items=storage.custom.filter(w=>w&&w.date===date);
   list.replaceChildren();
-  if(!items.length){make('p',{class:'fine',text:'Hikes, runs, extra lifts, anything outside the plan. Logged workouts earn body XP.'},list);return}
+  const imported=window.eraDrawClimbs?.(list,date);
+  if(!items.length&&!imported){make('p',{class:'fine',text:'Hikes, runs, extra lifts, anything outside the plan. Logged workouts earn body XP.'},list);return}
   for(const w of items){
    const meta=TYPE_META[w.type]||TYPE_META.other;
    const b=make('button',{class:'loggedCard',type:'button','aria-label':'Edit '+meta.name+(w.title?' '+w.title:'')},list);
